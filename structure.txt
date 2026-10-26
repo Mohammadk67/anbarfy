@@ -1,0 +1,556 @@
+Folder PATH listing
+Volume serial number is C86A-B841
+D:.
+|   package-lock.json
+|   package.json
+|   structure.txt
+|   wrangler.json
+|   _worker.js
+|   
++---.wrangler
+|   +---cache
+|   |       wrangler-account.json
+|   |       
+|   \---tmp
++---node_modules
+|   |   .package-lock.json
+|   |   
+|   +---@phosphor-icons
+|   |   \---web
+|   |       |   LICENSE
+|   |       |   package.json
+|   |       |   README.md
+|   |       |   
+|   |       \---src
+|   |           |   index.js
+|   |           |   Phosphor.json
+|   |           |   
+|   |           +---bold
+|   |           |       Phosphor-Bold.svg
+|   |           |       Phosphor-Bold.ttf
+|   |           |       Phosphor-Bold.woff
+|   |           |       Phosphor-Bold.woff2
+|   |           |       selection.json
+|   |           |       style.css
+|   |           |       
+|   |           +---duotone
+|   |           |       Phosphor-Duotone.svg
+|   |           |       Phosphor-Duotone.ttf
+|   |           |       Phosphor-Duotone.woff
+|   |           |       Phosphor-Duotone.woff2
+|   |           |       selection.json
+|   |           |       style.css
+|   |           |       
+|   |           +---fill
+|   |           |       Phosphor-Fill.svg
+|   |           |       Phosphor-Fill.ttf
+|   |           |       Phosphor-Fill.woff
+|   |           |       Phosphor-Fill.woff2
+|   |           |       selection.json
+|   |           |       style.css
+|   |           |       
+|   |           +---light
+|   |           |       Phosphor-Light.svg
+|   |           |       Phosphor-Light.ttf
+|   |           |       Phosphor-Light.woff
+|   |           |       Phosphor-Light.woff2
+|   |           |       selection.json
+|   |           |       style.css
+|   |           |       
+|   |           +---regular
+|   |           |       Phosphor.svg
+|   |           |       Phosphor.ttf
+|   |           |       Phosphor.woff
+|   |           |       Phosphor.woff2
+|   |           |       selection.json
+|   |           |       style.css
+|   |           |       
+|   |           \---thin
+|   |                   Phosphor-Thin.svg
+|   |                   Phosphor-Thin.ttf
+|   |                   Phosphor-Thin.woff
+|   |                   Phosphor-Thin.woff2
+|   |                   selection.json
+|   |                   style.css
+|   |                   
+|   \---vazirmatn
+|       |   AUTHORS.txt
+|       |   CHANGELOG.md
+|       |   OFL.txt
+|       |   package.json
+|       |   README.md
+|       |   Vazirmatn-font-face.css
+|       |   Vazirmatn-Variable-font-face.css
+|       |   
+|       +---fonts
+|       |   +---ttf
+|       |   |       Vazirmatn-Black.ttf
+|       |   |       Vazirmatn-Bold.ttf
+|       |   |       Vazirmatn-ExtraBold.ttf
+|       |   |       Vazirmatn-ExtraLight.ttf
+|       |   |       Vazirmatn-Light.ttf
+|       |   |       Vazirmatn-Medium.ttf
+|       |   |       Vazirmatn-Regular.ttf
+|       |   |       Vazirmatn-SemiBold.ttf
+|       |   |       Vazirmatn-Thin.ttf
+|       |   |       
+|       |   +---variable
+|       |   |       Vazirmatn[wght].ttf
+|       |   |       
+|       |   \---webfonts
+|       |           Vazirmatn-Black.woff2
+|       |           Vazirmatn-Bold.woff2
+|       |           Vazirmatn-ExtraBold.woff2
+|       |           Vazirmatn-ExtraLight.woff2
+|       |           Vazirmatn-Light.woff2
+|       |           Vazirmatn-Medium.woff2
+|       |           Vazirmatn-Regular.woff2
+|       |           Vazirmatn-SemiBold.woff2
+|       |           Vazirmatn-Thin.woff2
+|       |           Vazirmatn[wght].woff2
+|       |           
+|       +---misc
+|       |   +---Farsi-Digits
+|       |   |   |   Vazirmatn-FD-font-face.css
+|       |   |   |   
+|       |   |   \---fonts
+|       |   |       +---ttf
+|       |   |       |       Vazirmatn-FD-Black.ttf
+|       |   |       |       Vazirmatn-FD-Bold.ttf
+|       |   |       |       Vazirmatn-FD-ExtraBold.ttf
+|       |   |       |       Vazirmatn-FD-ExtraLight.ttf
+|       |   |       |       Vazirmatn-FD-Light.ttf
+|       |   |       |       Vazirmatn-FD-Medium.ttf
+|       |   |       |       Vazirmatn-FD-Regular.ttf
+|       |   |       |       Vazirmatn-FD-SemiBold.ttf
+|       |   |       |       Vazirmatn-FD-Thin.ttf
+|       |   |       |       
+|       |   |       \---webfonts
+|       |   |               Vazirmatn-FD-Black.woff2
+|       |   |               Vazirmatn-FD-Bold.woff2
+|       |   |               Vazirmatn-FD-ExtraBold.woff2
+|       |   |               Vazirmatn-FD-ExtraLight.woff2
+|       |   |               Vazirmatn-FD-Light.woff2
+|       |   |               Vazirmatn-FD-Medium.woff2
+|       |   |               Vazirmatn-FD-Regular.woff2
+|       |   |               Vazirmatn-FD-SemiBold.woff2
+|       |   |               Vazirmatn-FD-Thin.woff2
+|       |   |               
+|       |   +---Farsi-Digits-Non-Latin
+|       |   |   |   Vazirmatn-FD-NL-font-face.css
+|       |   |   |   
+|       |   |   \---fonts
+|       |   |       +---ttf
+|       |   |       |       Vazirmatn-FD-NL-Black.ttf
+|       |   |       |       Vazirmatn-FD-NL-Bold.ttf
+|       |   |       |       Vazirmatn-FD-NL-ExtraBold.ttf
+|       |   |       |       Vazirmatn-FD-NL-ExtraLight.ttf
+|       |   |       |       Vazirmatn-FD-NL-Light.ttf
+|       |   |       |       Vazirmatn-FD-NL-Medium.ttf
+|       |   |       |       Vazirmatn-FD-NL-Regular.ttf
+|       |   |       |       Vazirmatn-FD-NL-SemiBold.ttf
+|       |   |       |       Vazirmatn-FD-NL-Thin.ttf
+|       |   |       |       
+|       |   |       \---webfonts
+|       |   |               Vazirmatn-FD-NL-Black.woff2
+|       |   |               Vazirmatn-FD-NL-Bold.woff2
+|       |   |               Vazirmatn-FD-NL-ExtraBold.woff2
+|       |   |               Vazirmatn-FD-NL-ExtraLight.woff2
+|       |   |               Vazirmatn-FD-NL-Light.woff2
+|       |   |               Vazirmatn-FD-NL-Medium.woff2
+|       |   |               Vazirmatn-FD-NL-Regular.woff2
+|       |   |               Vazirmatn-FD-NL-SemiBold.woff2
+|       |   |               Vazirmatn-FD-NL-Thin.woff2
+|       |   |               
+|       |   +---Non-Latin
+|       |   |   |   Vazirmatn-NL-font-face.css
+|       |   |   |   
+|       |   |   \---fonts
+|       |   |       +---ttf
+|       |   |       |       Vazirmatn-NL-Black.ttf
+|       |   |       |       Vazirmatn-NL-Bold.ttf
+|       |   |       |       Vazirmatn-NL-ExtraBold.ttf
+|       |   |       |       Vazirmatn-NL-ExtraLight.ttf
+|       |   |       |       Vazirmatn-NL-Light.ttf
+|       |   |       |       Vazirmatn-NL-Medium.ttf
+|       |   |       |       Vazirmatn-NL-Regular.ttf
+|       |   |       |       Vazirmatn-NL-SemiBold.ttf
+|       |   |       |       Vazirmatn-NL-Thin.ttf
+|       |   |       |       
+|       |   |       +---variable
+|       |   |       |       Vazirmatn-NL[wght].ttf
+|       |   |       |       
+|       |   |       \---webfonts
+|       |   |               Vazirmatn-NL-Black.woff2
+|       |   |               Vazirmatn-NL-Bold.woff2
+|       |   |               Vazirmatn-NL-ExtraBold.woff2
+|       |   |               Vazirmatn-NL-ExtraLight.woff2
+|       |   |               Vazirmatn-NL-Light.woff2
+|       |   |               Vazirmatn-NL-Medium.woff2
+|       |   |               Vazirmatn-NL-Regular.woff2
+|       |   |               Vazirmatn-NL-SemiBold.woff2
+|       |   |               Vazirmatn-NL-Thin.woff2
+|       |   |               Vazirmatn-NL[wght].woff2
+|       |   |               
+|       |   +---UI
+|       |   |   |   Vazirmatn-UI-font-face.css
+|       |   |   |   
+|       |   |   \---fonts
+|       |   |       +---ttf
+|       |   |       |       Vazirmatn-UI-Black.ttf
+|       |   |       |       Vazirmatn-UI-Bold.ttf
+|       |   |       |       Vazirmatn-UI-ExtraBold.ttf
+|       |   |       |       Vazirmatn-UI-ExtraLight.ttf
+|       |   |       |       Vazirmatn-UI-Light.ttf
+|       |   |       |       Vazirmatn-UI-Medium.ttf
+|       |   |       |       Vazirmatn-UI-Regular.ttf
+|       |   |       |       Vazirmatn-UI-SemiBold.ttf
+|       |   |       |       Vazirmatn-UI-Thin.ttf
+|       |   |       |       
+|       |   |       \---webfonts
+|       |   |               Vazirmatn-UI-Black.woff2
+|       |   |               Vazirmatn-UI-Bold.woff2
+|       |   |               Vazirmatn-UI-ExtraBold.woff2
+|       |   |               Vazirmatn-UI-ExtraLight.woff2
+|       |   |               Vazirmatn-UI-Light.woff2
+|       |   |               Vazirmatn-UI-Medium.woff2
+|       |   |               Vazirmatn-UI-Regular.woff2
+|       |   |               Vazirmatn-UI-SemiBold.woff2
+|       |   |               Vazirmatn-UI-Thin.woff2
+|       |   |               
+|       |   +---UI-Farsi-Digits
+|       |   |   |   Vazirmatn-UI-FD-font-face.css
+|       |   |   |   
+|       |   |   \---fonts
+|       |   |       +---ttf
+|       |   |       |       Vazirmatn-UI-FD-Black.ttf
+|       |   |       |       Vazirmatn-UI-FD-Bold.ttf
+|       |   |       |       Vazirmatn-UI-FD-ExtraBold.ttf
+|       |   |       |       Vazirmatn-UI-FD-ExtraLight.ttf
+|       |   |       |       Vazirmatn-UI-FD-Light.ttf
+|       |   |       |       Vazirmatn-UI-FD-Medium.ttf
+|       |   |       |       Vazirmatn-UI-FD-Regular.ttf
+|       |   |       |       Vazirmatn-UI-FD-SemiBold.ttf
+|       |   |       |       Vazirmatn-UI-FD-Thin.ttf
+|       |   |       |       
+|       |   |       \---webfonts
+|       |   |               Vazirmatn-UI-FD-Black.woff2
+|       |   |               Vazirmatn-UI-FD-Bold.woff2
+|       |   |               Vazirmatn-UI-FD-ExtraBold.woff2
+|       |   |               Vazirmatn-UI-FD-ExtraLight.woff2
+|       |   |               Vazirmatn-UI-FD-Light.woff2
+|       |   |               Vazirmatn-UI-FD-Medium.woff2
+|       |   |               Vazirmatn-UI-FD-Regular.woff2
+|       |   |               Vazirmatn-UI-FD-SemiBold.woff2
+|       |   |               Vazirmatn-UI-FD-Thin.woff2
+|       |   |               
+|       |   +---UI-Farsi-Digits-Non-Latin
+|       |   |   |   Vazirmatn-UI-FD-NL-font-face.css
+|       |   |   |   
+|       |   |   \---fonts
+|       |   |       +---ttf
+|       |   |       |       Vazirmatn-UI-FD-NL-Black.ttf
+|       |   |       |       Vazirmatn-UI-FD-NL-Bold.ttf
+|       |   |       |       Vazirmatn-UI-FD-NL-ExtraBold.ttf
+|       |   |       |       Vazirmatn-UI-FD-NL-ExtraLight.ttf
+|       |   |       |       Vazirmatn-UI-FD-NL-Light.ttf
+|       |   |       |       Vazirmatn-UI-FD-NL-Medium.ttf
+|       |   |       |       Vazirmatn-UI-FD-NL-Regular.ttf
+|       |   |       |       Vazirmatn-UI-FD-NL-SemiBold.ttf
+|       |   |       |       Vazirmatn-UI-FD-NL-Thin.ttf
+|       |   |       |       
+|       |   |       \---webfonts
+|       |   |               Vazirmatn-UI-FD-NL-Black.woff2
+|       |   |               Vazirmatn-UI-FD-NL-Bold.woff2
+|       |   |               Vazirmatn-UI-FD-NL-ExtraBold.woff2
+|       |   |               Vazirmatn-UI-FD-NL-ExtraLight.woff2
+|       |   |               Vazirmatn-UI-FD-NL-Light.woff2
+|       |   |               Vazirmatn-UI-FD-NL-Medium.woff2
+|       |   |               Vazirmatn-UI-FD-NL-Regular.woff2
+|       |   |               Vazirmatn-UI-FD-NL-SemiBold.woff2
+|       |   |               Vazirmatn-UI-FD-NL-Thin.woff2
+|       |   |               
+|       |   \---UI-Non-Latin
+|       |       |   Vazirmatn-UI-NL-font-face.css
+|       |       |   
+|       |       \---fonts
+|       |           +---ttf
+|       |           |       Vazirmatn-UI-NL-Black.ttf
+|       |           |       Vazirmatn-UI-NL-Bold.ttf
+|       |           |       Vazirmatn-UI-NL-ExtraBold.ttf
+|       |           |       Vazirmatn-UI-NL-ExtraLight.ttf
+|       |           |       Vazirmatn-UI-NL-Light.ttf
+|       |           |       Vazirmatn-UI-NL-Medium.ttf
+|       |           |       Vazirmatn-UI-NL-Regular.ttf
+|       |           |       Vazirmatn-UI-NL-SemiBold.ttf
+|       |           |       Vazirmatn-UI-NL-Thin.ttf
+|       |           |       
+|       |           \---webfonts
+|       |                   Vazirmatn-UI-NL-Black.woff2
+|       |                   Vazirmatn-UI-NL-Bold.woff2
+|       |                   Vazirmatn-UI-NL-ExtraBold.woff2
+|       |                   Vazirmatn-UI-NL-ExtraLight.woff2
+|       |                   Vazirmatn-UI-NL-Light.woff2
+|       |                   Vazirmatn-UI-NL-Medium.woff2
+|       |                   Vazirmatn-UI-NL-Regular.woff2
+|       |                   Vazirmatn-UI-NL-SemiBold.woff2
+|       |                   Vazirmatn-UI-NL-Thin.woff2
+|       |                   
+|       \---Round-Dots
+|           |   Vazirmatn-RD-font-face.css
+|           |   
+|           +---fonts
+|           |   +---ttf
+|           |   |       Vazirmatn-RD-Black.ttf
+|           |   |       Vazirmatn-RD-Bold.ttf
+|           |   |       Vazirmatn-RD-ExtraBold.ttf
+|           |   |       Vazirmatn-RD-ExtraLight.ttf
+|           |   |       Vazirmatn-RD-Light.ttf
+|           |   |       Vazirmatn-RD-Medium.ttf
+|           |   |       Vazirmatn-RD-Regular.ttf
+|           |   |       Vazirmatn-RD-SemiBold.ttf
+|           |   |       Vazirmatn-RD-Thin.ttf
+|           |   |       
+|           |   +---variable
+|           |   |       Vazirmatn-RD[wght].ttf
+|           |   |       
+|           |   \---webfonts
+|           |           Vazirmatn-RD-Black.woff2
+|           |           Vazirmatn-RD-Bold.woff2
+|           |           Vazirmatn-RD-ExtraBold.woff2
+|           |           Vazirmatn-RD-ExtraLight.woff2
+|           |           Vazirmatn-RD-Light.woff2
+|           |           Vazirmatn-RD-Medium.woff2
+|           |           Vazirmatn-RD-Regular.woff2
+|           |           Vazirmatn-RD-SemiBold.woff2
+|           |           Vazirmatn-RD-Thin.woff2
+|           |           Vazirmatn-RD[wght].woff2
+|           |           
+|           \---misc
+|               +---Farsi-Digits
+|               |   |   Vazirmatn-RD-FD-font-face.css
+|               |   |   
+|               |   \---fonts
+|               |       +---ttf
+|               |       |       Vazirmatn-RD-FD-Black.ttf
+|               |       |       Vazirmatn-RD-FD-Bold.ttf
+|               |       |       Vazirmatn-RD-FD-ExtraBold.ttf
+|               |       |       Vazirmatn-RD-FD-ExtraLight.ttf
+|               |       |       Vazirmatn-RD-FD-Light.ttf
+|               |       |       Vazirmatn-RD-FD-Medium.ttf
+|               |       |       Vazirmatn-RD-FD-Regular.ttf
+|               |       |       Vazirmatn-RD-FD-SemiBold.ttf
+|               |       |       Vazirmatn-RD-FD-Thin.ttf
+|               |       |       
+|               |       \---webfonts
+|               |               Vazirmatn-RD-FD-Black.woff2
+|               |               Vazirmatn-RD-FD-Bold.woff2
+|               |               Vazirmatn-RD-FD-ExtraBold.woff2
+|               |               Vazirmatn-RD-FD-ExtraLight.woff2
+|               |               Vazirmatn-RD-FD-Light.woff2
+|               |               Vazirmatn-RD-FD-Medium.woff2
+|               |               Vazirmatn-RD-FD-Regular.woff2
+|               |               Vazirmatn-RD-FD-SemiBold.woff2
+|               |               Vazirmatn-RD-FD-Thin.woff2
+|               |               
+|               +---Farsi-Digits-Non-Latin
+|               |   |   Vazirmatn-RD-FD-NL-font-face.css
+|               |   |   
+|               |   \---fonts
+|               |       +---ttf
+|               |       |       Vazirmatn-RD-FD-NL-Black.ttf
+|               |       |       Vazirmatn-RD-FD-NL-Bold.ttf
+|               |       |       Vazirmatn-RD-FD-NL-ExtraBold.ttf
+|               |       |       Vazirmatn-RD-FD-NL-ExtraLight.ttf
+|               |       |       Vazirmatn-RD-FD-NL-Light.ttf
+|               |       |       Vazirmatn-RD-FD-NL-Medium.ttf
+|               |       |       Vazirmatn-RD-FD-NL-Regular.ttf
+|               |       |       Vazirmatn-RD-FD-NL-SemiBold.ttf
+|               |       |       Vazirmatn-RD-FD-NL-Thin.ttf
+|               |       |       
+|               |       \---webfonts
+|               |               Vazirmatn-RD-FD-NL-Black.woff2
+|               |               Vazirmatn-RD-FD-NL-Bold.woff2
+|               |               Vazirmatn-RD-FD-NL-ExtraBold.woff2
+|               |               Vazirmatn-RD-FD-NL-ExtraLight.woff2
+|               |               Vazirmatn-RD-FD-NL-Light.woff2
+|               |               Vazirmatn-RD-FD-NL-Medium.woff2
+|               |               Vazirmatn-RD-FD-NL-Regular.woff2
+|               |               Vazirmatn-RD-FD-NL-SemiBold.woff2
+|               |               Vazirmatn-RD-FD-NL-Thin.woff2
+|               |               
+|               +---Non-Latin
+|               |   |   Vazirmatn-RD-NL-font-face.css
+|               |   |   
+|               |   \---fonts
+|               |       +---ttf
+|               |       |       Vazirmatn-RD-NL-Black.ttf
+|               |       |       Vazirmatn-RD-NL-Bold.ttf
+|               |       |       Vazirmatn-RD-NL-ExtraBold.ttf
+|               |       |       Vazirmatn-RD-NL-ExtraLight.ttf
+|               |       |       Vazirmatn-RD-NL-Light.ttf
+|               |       |       Vazirmatn-RD-NL-Medium.ttf
+|               |       |       Vazirmatn-RD-NL-Regular.ttf
+|               |       |       Vazirmatn-RD-NL-SemiBold.ttf
+|               |       |       Vazirmatn-RD-NL-Thin.ttf
+|               |       |       
+|               |       +---variable
+|               |       |       Vazirmatn-RD-NL[wght].ttf
+|               |       |       
+|               |       \---webfonts
+|               |               Vazirmatn-RD-NL-Black.woff2
+|               |               Vazirmatn-RD-NL-Bold.woff2
+|               |               Vazirmatn-RD-NL-ExtraBold.woff2
+|               |               Vazirmatn-RD-NL-ExtraLight.woff2
+|               |               Vazirmatn-RD-NL-Light.woff2
+|               |               Vazirmatn-RD-NL-Medium.woff2
+|               |               Vazirmatn-RD-NL-Regular.woff2
+|               |               Vazirmatn-RD-NL-SemiBold.woff2
+|               |               Vazirmatn-RD-NL-Thin.woff2
+|               |               Vazirmatn-RD-NL[wght].woff2
+|               |               
+|               +---UI
+|               |   |   Vazirmatn-RD-UI-font-face.css
+|               |   |   
+|               |   \---fonts
+|               |       +---ttf
+|               |       |       Vazirmatn-RD-UI-Black.ttf
+|               |       |       Vazirmatn-RD-UI-Bold.ttf
+|               |       |       Vazirmatn-RD-UI-ExtraBold.ttf
+|               |       |       Vazirmatn-RD-UI-ExtraLight.ttf
+|               |       |       Vazirmatn-RD-UI-Light.ttf
+|               |       |       Vazirmatn-RD-UI-Medium.ttf
+|               |       |       Vazirmatn-RD-UI-Regular.ttf
+|               |       |       Vazirmatn-RD-UI-SemiBold.ttf
+|               |       |       Vazirmatn-RD-UI-Thin.ttf
+|               |       |       
+|               |       \---webfonts
+|               |               Vazirmatn-RD-UI-Black.woff2
+|               |               Vazirmatn-RD-UI-Bold.woff2
+|               |               Vazirmatn-RD-UI-ExtraBold.woff2
+|               |               Vazirmatn-RD-UI-ExtraLight.woff2
+|               |               Vazirmatn-RD-UI-Light.woff2
+|               |               Vazirmatn-RD-UI-Medium.woff2
+|               |               Vazirmatn-RD-UI-Regular.woff2
+|               |               Vazirmatn-RD-UI-SemiBold.woff2
+|               |               Vazirmatn-RD-UI-Thin.woff2
+|               |               
+|               +---UI-Farsi-Digits
+|               |   |   Vazirmatn-RD-UI-FD-font-face.css
+|               |   |   
+|               |   \---fonts
+|               |       +---ttf
+|               |       |       Vazirmatn-RD-UI-FD-Black.ttf
+|               |       |       Vazirmatn-RD-UI-FD-Bold.ttf
+|               |       |       Vazirmatn-RD-UI-FD-ExtraBold.ttf
+|               |       |       Vazirmatn-RD-UI-FD-ExtraLight.ttf
+|               |       |       Vazirmatn-RD-UI-FD-Light.ttf
+|               |       |       Vazirmatn-RD-UI-FD-Medium.ttf
+|               |       |       Vazirmatn-RD-UI-FD-Regular.ttf
+|               |       |       Vazirmatn-RD-UI-FD-SemiBold.ttf
+|               |       |       Vazirmatn-RD-UI-FD-Thin.ttf
+|               |       |       
+|               |       \---webfonts
+|               |               Vazirmatn-RD-UI-FD-Black.woff2
+|               |               Vazirmatn-RD-UI-FD-Bold.woff2
+|               |               Vazirmatn-RD-UI-FD-ExtraBold.woff2
+|               |               Vazirmatn-RD-UI-FD-ExtraLight.woff2
+|               |               Vazirmatn-RD-UI-FD-Light.woff2
+|               |               Vazirmatn-RD-UI-FD-Medium.woff2
+|               |               Vazirmatn-RD-UI-FD-Regular.woff2
+|               |               Vazirmatn-RD-UI-FD-SemiBold.woff2
+|               |               Vazirmatn-RD-UI-FD-Thin.woff2
+|               |               
+|               +---UI-Farsi-Digits-Non-Latin
+|               |   |   Vazirmatn-RD-UI-FD-NL-font-face.css
+|               |   |   
+|               |   \---fonts
+|               |       +---ttf
+|               |       |       Vazirmatn-RD-UI-FD-NL-Black.ttf
+|               |       |       Vazirmatn-RD-UI-FD-NL-Bold.ttf
+|               |       |       Vazirmatn-RD-UI-FD-NL-ExtraBold.ttf
+|               |       |       Vazirmatn-RD-UI-FD-NL-ExtraLight.ttf
+|               |       |       Vazirmatn-RD-UI-FD-NL-Light.ttf
+|               |       |       Vazirmatn-RD-UI-FD-NL-Medium.ttf
+|               |       |       Vazirmatn-RD-UI-FD-NL-Regular.ttf
+|               |       |       Vazirmatn-RD-UI-FD-NL-SemiBold.ttf
+|               |       |       Vazirmatn-RD-UI-FD-NL-Thin.ttf
+|               |       |       
+|               |       \---webfonts
+|               |               Vazirmatn-RD-UI-FD-NL-Black.woff2
+|               |               Vazirmatn-RD-UI-FD-NL-Bold.woff2
+|               |               Vazirmatn-RD-UI-FD-NL-ExtraBold.woff2
+|               |               Vazirmatn-RD-UI-FD-NL-ExtraLight.woff2
+|               |               Vazirmatn-RD-UI-FD-NL-Light.woff2
+|               |               Vazirmatn-RD-UI-FD-NL-Medium.woff2
+|               |               Vazirmatn-RD-UI-FD-NL-Regular.woff2
+|               |               Vazirmatn-RD-UI-FD-NL-SemiBold.woff2
+|               |               Vazirmatn-RD-UI-FD-NL-Thin.woff2
+|               |               
+|               \---UI-Non-Latin
+|                   |   Vazirmatn-RD-UI-NL-font-face.css
+|                   |   
+|                   \---fonts
+|                       +---ttf
+|                       |       Vazirmatn-RD-UI-NL-Black.ttf
+|                       |       Vazirmatn-RD-UI-NL-Bold.ttf
+|                       |       Vazirmatn-RD-UI-NL-ExtraBold.ttf
+|                       |       Vazirmatn-RD-UI-NL-ExtraLight.ttf
+|                       |       Vazirmatn-RD-UI-NL-Light.ttf
+|                       |       Vazirmatn-RD-UI-NL-Medium.ttf
+|                       |       Vazirmatn-RD-UI-NL-Regular.ttf
+|                       |       Vazirmatn-RD-UI-NL-SemiBold.ttf
+|                       |       Vazirmatn-RD-UI-NL-Thin.ttf
+|                       |       
+|                       \---webfonts
+|                               Vazirmatn-RD-UI-NL-Black.woff2
+|                               Vazirmatn-RD-UI-NL-Bold.woff2
+|                               Vazirmatn-RD-UI-NL-ExtraBold.woff2
+|                               Vazirmatn-RD-UI-NL-ExtraLight.woff2
+|                               Vazirmatn-RD-UI-NL-Light.woff2
+|                               Vazirmatn-RD-UI-NL-Medium.woff2
+|                               Vazirmatn-RD-UI-NL-Regular.woff2
+|                               Vazirmatn-RD-UI-NL-SemiBold.woff2
+|                               Vazirmatn-RD-UI-NL-Thin.woff2
+|                               
+\---public
+    |   .wranglerignore
+    |   api.js
+    |   app2.js
+    |   config.js
+    |   crm.js
+    |   db.js
+    |   icon.svg
+    |   index.html
+    |   manifest.json
+    |   map.js
+    |   notes.js
+    |   service-worker.js
+    |   style.css
+    |   
+    +---fonts
+    |   \---vazirmatn
+    |           Vazirmatn-Bold.woff2
+    |           Vazirmatn-ExtraBold.woff2
+    |           Vazirmatn-Regular.woff2
+    |           
+    +---icons
+    |       logo.png
+    |       package.svg
+    |       receipt.svg
+    |       squares-four.svg
+    |       users.svg
+    |       warehouse.svg
+    |       
+    \---phosphor
+        |   index.js
+        |   Phosphor.json
+        |   
+        \---regular
+                Phosphor.svg
+                Phosphor.ttf
+                Phosphor.woff
+                Phosphor.woff2
+                selection.json
+                style.css
+                

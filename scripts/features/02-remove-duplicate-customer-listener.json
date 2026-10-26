@@ -1,0 +1,12 @@
+{
+  "description": "فاز 1.4 - حذف event listener تکراری دکمه ذخیره مشتری",
+  "operations": [
+    {
+      "file": "public/app2.js",
+      "type": "replace",
+      "search": "$('#saveCustomerBtn').addEventListener('click', saveCustomer);\r\n  $('#saveCustomerBtn').addEventListener('click', saveCustomer);",
+      "replace": "$('#saveCustomerBtn').addEventListener('click', saveCustomer);",
+      "note": "یک خط تکراری حذف شد"
+    }
+  ]
+}

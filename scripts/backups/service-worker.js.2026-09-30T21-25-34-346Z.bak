@@ -1,0 +1,82 @@
+const CACHE_VERSION = 'v1790803243004';
+const CACHE_NAME = 'anbar-' + CACHE_VERSION;
+
+const PRECACHE = [
+  './',
+  './index.html',
+  './style.css',
+  './app2.js',
+  './api.js',
+  './db.js',
+  './crm.js',
+  './config.js',
+  './notes.js',
+  './map.js',
+  './manifest.json',
+  './icon.svg'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(c => Promise.allSettled(PRECACHE.map(u => c.add(u))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  // API bypass
+  if (url.pathname.startsWith('/api/')) return;
+  if (req.method !== 'GET') return;
+  if (url.hostname.includes('supabase.co')) return;
+
+  const isOwn = url.hostname === self.location.hostname;
+  const isCdn = ['cdn.jsdelivr.net', 'unpkg.com'].includes(url.hostname);
+  if (!isOwn && !isCdn) return;
+
+  // ⭐ Navigation requests: Network-First با Timeout 3 ثانیه
+  if (req.mode === 'navigate') {
+    event.respondWith(
+      Promise.race([
+        fetch(req).then(res => {
+          if (res && res.status === 200) {
+            const clone = res.clone();
+            caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+          }
+          return res;
+        }),
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('timeout')), 3000)
+        )
+      ])
+      .catch(() => caches.match(req, { ignoreSearch: true }))
+      .then(cached => cached || caches.match('./index.html'))
+    );
+    return;
+  }
+
+  // ⭐ سایر درخواست‌ها: Network-First ساده
+  event.respondWith(
+    fetch(req)
+      .then(res => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(req, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }))
+  );
+});
+

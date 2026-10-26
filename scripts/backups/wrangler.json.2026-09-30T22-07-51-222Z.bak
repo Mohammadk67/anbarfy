@@ -1,0 +1,16 @@
+{
+  "name": "diar-anbar",
+  "main": "_worker.js",
+  "compatibility_date": "2024-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "anbarplastic-db",
+      "database_id": "168a5d8e-7322-4047-affe-474c75e0af7e"
+    }
+  ]
+}

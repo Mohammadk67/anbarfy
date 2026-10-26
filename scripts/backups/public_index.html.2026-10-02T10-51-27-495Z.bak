@@ -1,0 +1,339 @@
+<!-- v101 --><!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#4f46e5">
+  <title>انبار پلاستیک</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
+  <link rel="stylesheet" href="phosphor/regular/style.css">
+<style>
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn/Vazirmatn-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('fonts/vazirmatn/Vazirmatn-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+</style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.min.css">
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+
+  <div id="splashScreen" class="splash-screen">
+    <img src="icons/logo.png" alt="دیارگستر" class="splash-logo">
+    <div class="splash-text">پخش و توزیع دیار گستر</div>
+  </div>
+
+  <div id="loginScreen" class="login-screen" hidden>
+    <div class="login-box">
+      <div class="login-logo">
+        <img src="icons/logo.png" alt="دیارگستر" style="width:120px;height:auto">
+      </div>
+      <h1 class="login-title">دیار گستر</h1>
+      <p class="login-sub">سیستم مدیریت انبار — برای ورود، ایمیل و رمزت رو وارد کن</p>
+      <form id="loginForm" autocomplete="on">
+        <label>
+          ایمیل
+          <input id="loginEmail" type="email" inputmode="email" autocomplete="username" required placeholder="admin@anbar.local">
+        </label>
+        <label>
+          رمز عبور
+          <input id="loginPassword" type="password" autocomplete="current-password" required placeholder="••••••••">
+        </label>
+        <div id="loginError" class="login-error" hidden></div>
+        <button id="loginBtn" type="submit" class="btn-primary">
+          <i class="ph ph-sign-in"></i> ورود
+        </button>
+      </form>
+      <div class="login-footer">
+        <span id="netBadge" class="net-badge"><i class="ph ph-hourglass"></i></span>
+      </div>
+    </div>
+  </div>
+
+  <div id="appShell" class="app-shell" hidden>
+    <header id="appHeader">
+      <img src="icons/logo.png" alt="دیارگستر" class="header-logo">
+      <h1 id="pageTitle">داشبورد</h1>
+      <span id="pendingBadge" class="pending-badge" hidden><i class="ph ph-hourglass"></i></span>
+      <span id="syncStatus" class="sync-status"><i class="ph ph-hourglass"></i></span>
+      <button id="offlineIconBtn" class="header-search-btn" style="display:none;background:linear-gradient(135deg,#fbbf24,#d97706);color:#fff" title="حالت آفلاین">
+        <i class="ph ph-wifi-slash"></i>
+      </button>
+      <button id="globalSearchBtn" class="header-search-btn" title="جستجوی سراسری">
+        <i class="ph ph-magnifying-glass"></i>
+      </button>
+            <button id="themeToggleBtn" class="theme-toggle-btn" title="تغییر تم">
+        <i class="ph ph-moon"></i>
+      </button>
+      <button id="userBtn" class="user-btn" title="حساب کاربری">
+        <i class="ph ph-user-circle"></i>
+      </button>
+    </header>
+
+    <main id="main">
+
+      <!-- ═══════ داشبورد ═══════ -->
+      <section class="page active" id="page-dashboard">
+        <div class="welcome-card">
+          <div class="welcome-row">
+            <div>
+              <div class="welcome-label">خوش آمدی</div>
+              <div class="welcome-name" id="welcomeName">—</div>
+            </div>
+            <div class="welcome-role" id="welcomeRole">—</div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card stat-clickable" data-stat="products">
+            <span class="stat-label"><i class="ph ph-package"></i> کالاها</span>
+            <b id="dashStatProducts">۰</b>
+          </div>
+          <div class="stat-card stat-clickable" data-stat="value">
+            <span class="stat-label"><i class="ph ph-coins"></i> ارزش موجودی</span>
+            <b id="dashStatValue">۰</b>
+          </div>
+          <div class="stat-card stat-clickable" data-stat="low">
+            <span class="stat-label"><i class="ph ph-warning"></i> کم‌موجود</span>
+            <b id="dashStatLow">۰</b>
+          </div>
+          <div class="stat-card stat-clickable" data-stat="warehouses">
+            <span class="stat-label"><i class="ph ph-warehouse"></i> انبارها</span>
+            <b id="dashStatWarehouses">۰</b>
+          </div>
+        </div>
+
+        <h2 class="section-title"><i class="ph ph-sun-horizon"></i> کارهای امروز</h2>
+        <div id="dashTodayTasks" class="list"></div>
+
+        <h2 class="section-title"><i class="ph ph-warehouse"></i> موجودی انبارها</h2>
+        <div id="dashWarehouses" class="list"></div>
+
+        <h2 class="section-title"><i class="ph ph-warning"></i> هشدار کمبود موجودی</h2>
+        <div id="dashLowStock" class="list"></div>
+      </section>
+
+      <!-- ═══════ کالاها ═══════ -->
+      <section class="page" id="page-products">
+        <div class="page-header">
+          <h2 class="page-title"><i class="ph ph-package"></i> کالاها</h2>
+          <button id="addProductBtn" class="btn-add"><i class="ph ph-plus"></i> کالا</button>
+        </div>
+        <div class="tab-bar" id="productTabs">
+          <button class="tab-btn active" data-ptab="active"><i class="ph ph-check-circle"></i> فعال</button>
+          <button class="tab-btn" data-ptab="archived"><i class="ph ph-archive"></i> آرشیو</button>
+        </div>
+        <div class="bulk-toolbar" id="bulkToolbar">
+          <label class="bulk-check-all">
+            <input type="checkbox" id="bulkSelectAll">
+            <span>انتخاب همه</span>
+          </label>
+          <span class="bulk-count" id="bulkCount">۰ انتخاب</span>
+          <div class="bulk-actions">
+            <button class="bulk-btn" data-bulk="price" disabled><i class="ph ph-currency-circle-dollar"></i> قیمت</button>
+            <button class="bulk-btn" data-bulk="category" disabled><i class="ph ph-tag"></i> دسته</button>
+            <button class="bulk-btn" data-bulk="archive" disabled><i class="ph ph-archive"></i> آرشیو</button>
+            <button class="bulk-btn danger" data-bulk="clear" disabled><i class="ph ph-x"></i></button>
+          </div>
+        </div>
+        <input id="productSearch" class="search-input" type="search" placeholder="جستجو در کالاها...">
+        <div id="productsList" class="list"></div>
+      </section>
+
+      <!-- ═══════ انبار ═══════ -->
+      <section class="page" id="page-inout">
+        <div id="pendingBanner" class="pending-banner" hidden>
+          <span><i class="ph ph-hourglass"></i> <b id="pendingBannerCount">۰</b> عملیات در انتظار سینک</span>
+          <button id="syncNowBtn" class="sync-now-btn"><i class="ph ph-arrows-clockwise"></i> سینک الان</button>
+        </div>
+        <div id="pendingList" class="pending-list" hidden></div>
+
+        <div class="tab-bar" id="ioTabs">
+          <button class="tab-btn active" data-iotab="inout"><i class="ph ph-arrows-down-up"></i> ورود / خروج</button>
+          <button class="tab-btn" data-iotab="transfer"><i class="ph ph-arrows-left-right"></i> انتقال</button>
+          <button class="tab-btn" data-iotab="stock"><i class="ph ph-chart-bar"></i> موجودی</button>
+        </div>
+
+        <div id="ioPanel"></div>
+
+        <h2 class="section-title"><i class="ph ph-clipboard-text"></i> تاریخچهٔ اخیر</h2>
+        <div class="filter-tabs">
+          <button class="filter-tab active" data-range="all">همه</button>
+          <button class="filter-tab" data-range="today">امروز</button>
+          <button class="filter-tab" data-range="week">۷ روز اخیر</button>
+          <button class="filter-tab" data-range="month">۳۰ روز اخیر</button>
+        </div>
+        <input id="historySearch" class="search-input small" type="search" placeholder="جستجو در تاریخچه...">
+        <div id="ioHistory" class="list"></div>
+      </section>
+
+      <!-- ═══════ فاکتورها ═══════ -->
+      <section class="page" id="page-invoices">
+  <div class="page-header">
+    <h2 class="page-title"><i class="ph ph-receipt"></i> فاکتورها</h2>
+    <button id="newInvoiceBtn" class="btn-add"><i class="ph ph-plus"></i> فاکتور</button>
+    <button id="quickInvoiceBtn" class="btn-add" style="background:linear-gradient(135deg,#fbbf24,#d97706)"><i class="ph ph-lightning"></i> سریع</button>
+    <button id="newQuotationBtn" class="btn-add" style="display:none;background:linear-gradient(135deg,#f97316,#ea580c)"><i class="ph ph-file-text"></i> پیش‌فاکتور</button>
+  </div>
+
+  <div class="tab-bar" id="invoiceModeTabs" style="margin-bottom:14px">
+    <button class="tab-btn active" data-imode="invoices"><i class="ph ph-receipt"></i> فاکتورها</button>
+    <button class="tab-btn" data-imode="quotations"><i class="ph ph-file-text"></i> پیش‌فاکتورها</button>
+  </div>
+
+  <input id="invoiceSearch" class="search-input" type="search" placeholder="جستجو در فاکتورها...">
+
+  <div class="filter-tabs" id="invoiceFilters">
+    <button class="filter-tab active" data-ifilter="all"><i class="ph ph-list"></i> همه</button>
+    <button class="filter-tab" data-ifilter="sale"><i class="ph ph-shopping-bag"></i> فروش</button>
+    <button class="filter-tab" data-ifilter="credit"><i class="ph ph-calendar-clock"></i> بدهکاری</button>
+    <button class="filter-tab" data-ifilter="cash"><i class="ph ph-money"></i> نقدی</button>
+  </div>
+
+  <div class="filter-tabs" id="quotationFilters" style="display:none">
+    <button class="filter-tab active" data-qfilter="all"><i class="ph ph-list"></i> همه</button>
+    <button class="filter-tab" data-qfilter="draft"><i class="ph ph-pencil"></i> پیش‌نویس</button>
+    <button class="filter-tab" data-qfilter="sent"><i class="ph ph-paper-plane"></i> ارسال شده</button>
+    <button class="filter-tab" data-qfilter="accepted"><i class="ph ph-check-circle"></i> تأیید شده</button>
+    <button class="filter-tab" data-qfilter="rejected"><i class="ph ph-x-circle"></i> رد شده</button>
+  </div>
+
+  <div id="invoicesList" class="list"></div>
+  <div id="quotationsList" class="list" style="display:none"></div>
+</section>
+
+      <!-- ═══════ مشتریان ═══════ -->
+      <section class="page" id="page-customers">
+        <div class="page-header">
+          <h2 class="page-title"><i class="ph ph-users"></i> مشتریان</h2>
+          <button id="addCustomerBtn" class="btn-add"><i class="ph ph-plus"></i> مشتری</button>
+        </div>
+        <div class="tab-bar" id="partyTabs">
+          <button class="tab-btn active" data-party="customers"><i class="ph ph-users"></i> مشتریان</button>
+          <button class="tab-btn" data-party="suppliers"><i class="ph ph-truck"></i> تأمین‌کنندگان</button>
+        </div>
+        <input id="customerSearch" class="search-input" type="search" placeholder="جستجو در مشتریان...">
+        <div id="customersList" class="list"></div>
+      </section>
+      <!-- ═══════ فضای کاری ═══════ -->
+      <section class="page" id="page-workspace">
+        <h2 class="page-title"><i class="ph ph-squares-four"></i> فضای کاری</h2>
+        <div class="workspace-grid">
+          <button class="workspace-tile" data-ws="notes">
+            <i class="ph ph-notebook"></i>
+            <span>یادداشت‌ها</span>
+          </button>
+          <button class="workspace-tile" data-ws="warehouses">
+            <i class="ph ph-warehouse"></i>
+            <span>مدیریت انبارها</span>
+          </button>
+          <button class="workspace-tile" data-ws="reports">
+            <i class="ph ph-chart-line-up"></i>
+            <span>گزارش‌ها</span>
+          </button>
+          <button class="workspace-tile" data-ws="advanced">
+            <i class="ph ph-rocket"></i>
+            <span>پیشرفته</span>
+          </button>
+          <button class="workspace-tile" data-ws="audit">
+            <i class="ph ph-clipboard-text"></i>
+            <span>گزارش تغییرات</span>
+          </button>
+          <button class="workspace-tile" data-ws="crm">
+            <i class="ph ph-funnel"></i>
+            <span>مدیریت فروش</span>
+          </button>
+          <button class="workspace-tile" data-ws="webauthn">
+            <i class="ph ph-fingerprint"></i>
+            <span>ورود بیومتریک</span>
+          </button>
+          <button class="workspace-tile" data-ws="backup">
+            <i class="ph ph-telegram-logo"></i>
+            <span>پشتیبان تلگرام</span>
+          </button>
+          <button class="workspace-tile" data-ws="settings">
+            <i class="ph ph-gear"></i>
+            <span>تنظیمات</span>
+          </button>
+        </div>
+      </section>
+
+
+    </main>
+
+    <nav id="bottomNav">
+      <button class="nav-item active" data-page="dashboard">
+        <i class="ph ph-squares-four nav-icon"></i>
+        <small>داشبورد</small>
+      </button>
+      <button class="nav-item" data-page="products">
+        <i class="ph ph-package nav-icon"></i>
+        <small>کالاها</small>
+      </button>
+      <button class="nav-item" data-page="inout">
+        <i class="ph ph-warehouse nav-icon"></i>
+        <small>انبار</small>
+      </button>
+      <button class="nav-item" data-page="invoices">
+        <i class="ph ph-receipt nav-icon"></i>
+        <small>فاکتور</small>
+      </button>
+      <button class="nav-item" data-page="customers">
+        <i class="ph ph-users nav-icon"></i>
+        <small>مشتریان</small>
+      </button>
+      <button class="nav-item" data-page="workspace">
+        <i class="ph ph-squares-four nav-icon"></i>
+        <small>بیشتر</small>
+      </button>
+    </nav>
+  </div>
+
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modalTitle">—</h3>
+        <button id="modalClose" type="button"><i class="ph ph-x"></i></button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <div id="printArea"></div>
+  <div id="toast" class="toast"></div>
+
+  <script src="api.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/html3pdf@0.12.2/dist/html3pdf.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script type="module" src="app2.js"></script>
+</body>
+</html>

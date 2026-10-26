@@ -1,0 +1,11 @@
+{
+  "description": "برگرداندن تست hello-world — حذف کامنت اول فایل",
+  "operations": [
+    {
+      "file": "public/app2.js",
+      "type": "delete",
+      "search": "// ✅ تست سیستم اسکریپت‌نویسی — این خط بعداً حذف خواهد شد\n",
+      "note": "حذف خط تست"
+    }
+  ]
+}

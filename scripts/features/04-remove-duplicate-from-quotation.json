@@ -1,0 +1,10 @@
+{
+  "description": "فاز 1.4 - حذف تکرار بلوک from_quotation",
+  "operations": [
+    {
+      "file": "public/app2.js",
+      "type": "delete",
+      "search": "  if (d._from_quotation) {\n    const srcQ = state.quotations.find(x => x.id === d._from_quotation);\n    if (srcQ) {\n      await pushOp({\n        type: 'quotation_upsert',\n        payload: {\n          quotation: {\n            ...srcQ,\n            status: 'converted',\n            converted_invoice_id: invoiceId,\n            converted_at: new Date().toISOString(),\n            _existing: true\n          },\n          items: null\n        }\n      });\n    }\n  }\n  state.invDraft = null;"
+    }
+  ]
+}

@@ -1,0 +1,706 @@
+/* ═══════════════════════════════════════════════════════════
+   theme.css — Apple Glass + Dark Mode + Accent Borders
+   این فایل بعد از style.min.css لود می‌شود و فقط override می‌کند
+   ═══════════════════════════════════════════════════════════ */
+
+/* ─── CSS Variables — حالت روشن (پیش‌فرض) ─── */
+:root {
+  /* رنگ‌های پایه */
+  --theme-bg: #eef2ff;
+  --theme-bg-2: #faf5ff;
+  --theme-surface: rgba(255, 255, 255, 0.72);
+  --theme-surface-solid: #ffffff;
+  --theme-surface-hover: rgba(255, 255, 255, 0.85);
+  --theme-text: #0f0d2e;
+  --theme-text-muted: #6b7280;
+  --theme-text-soft: #4b5563;
+  --theme-border: rgba(255, 255, 255, 0.95);
+  --theme-border-soft: rgba(79, 70, 229, 0.12);
+  --theme-shadow: 0 8px 32px rgba(79, 70, 229, 0.08);
+  --theme-shadow-lg: 0 20px 60px rgba(79, 70, 229, 0.12);
+  --theme-blur: 24px;
+  --theme-saturate: 180%;
+
+  /* رنگ‌های accent */
+  --theme-primary: #4f46e5;
+  --theme-accent: #8b5cf6;
+  --theme-success: #059669;
+  --theme-danger: #dc2626;
+  --theme-warn: #d97706;
+
+  /* نوار متناقض (Contrast Accent) */
+  --accent-bar-color: #0f0d2e;  /* روشن → تیره */
+  --accent-bar-width: 4px;
+  --accent-bar-radius: 4px;
+}
+
+/* ─── Dark Mode — خودکار بر اساس تنظیمات سیستم ─── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --theme-bg: #0f172a;
+    --theme-bg-2: #1e1b4b;
+    --theme-surface: rgba(30, 41, 59, 0.72);
+    --theme-surface-solid: #1e293b;
+    --theme-surface-hover: rgba(30, 41, 59, 0.85);
+    --theme-text: #e5e7eb;
+    --theme-text-muted: #94a3b8;
+    --theme-text-soft: #cbd5e1;
+    --theme-border: rgba(255, 255, 255, 0.12);
+    --theme-border-soft: rgba(139, 92, 246, 0.2);
+    --theme-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    --theme-shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
+    --accent-bar-color: #fbbf24;  /* تاریک → روشن */
+  }
+}
+
+/* ─── Dark Mode — دستی (وقتی کاربر سوییچ می‌زنه) ─── */
+:root[data-theme="dark"] {
+  --theme-bg: #0f172a;
+  --theme-bg-2: #1e1b4b;
+  --theme-surface: rgba(30, 41, 59, 0.72);
+  --theme-surface-solid: #1e293b;
+  --theme-surface-hover: rgba(30, 41, 59, 0.85);
+  --theme-text: #e5e7eb;
+  --theme-text-muted: #94a3b8;
+  --theme-text-soft: #cbd5e1;
+  --theme-border: rgba(255, 255, 255, 0.12);
+  --theme-border-soft: rgba(139, 92, 246, 0.2);
+  --theme-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  --theme-shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.5);
+  --accent-bar-color: #fbbf24;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۱. بدنه اصلی — Apple Glass Background
+   ═══════════════════════════════════════════════════════════ */
+body {
+  background:
+    radial-gradient(circle at 0% 0%, var(--theme-bg) 0%, transparent 55%),
+    radial-gradient(circle at 100% 0%, var(--theme-bg-2) 0%, transparent 55%),
+    radial-gradient(circle at 50% 100%, var(--theme-bg) 0%, transparent 55%),
+    linear-gradient(135deg, var(--theme-bg) 0%, var(--theme-bg-2) 100%) !important;
+  background-attachment: fixed !important;
+  color: var(--theme-text);
+  transition: background 0.3s ease, color 0.3s ease;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۲. هدر — شیشه‌ای
+   ═══════════════════════════════════════════════════════════ */
+#appHeader {
+  background: var(--theme-surface) !important;
+  -webkit-backdrop-filter: blur(var(--theme-blur)) saturate(var(--theme-saturate)) !important;
+  backdrop-filter: blur(var(--theme-blur)) saturate(var(--theme-saturate)) !important;
+  border-bottom: 1px solid var(--theme-border) !important;
+  box-shadow: var(--theme-shadow) !important;
+}
+
+#pageTitle {
+  color: var(--theme-text) !important;
+  -webkit-text-fill-color: var(--theme-text) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۳. نوار پایین — شیشه‌ای
+   ═══════════════════════════════════════════════════════════ */
+#bottomNav {
+  background: var(--theme-surface) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(var(--theme-saturate)) !important;
+  backdrop-filter: blur(28px) saturate(var(--theme-saturate)) !important;
+  border: 1px solid var(--theme-border) !important;
+  box-shadow: var(--theme-shadow-lg) !important;
+}
+
+.nav-item {
+  color: var(--theme-text-muted);
+}
+
+.nav-item .nav-icon {
+  color: var(--theme-text-muted);
+}
+
+.nav-item.active {
+  color: var(--theme-primary);
+}
+
+.nav-item.active .nav-icon {
+  color: var(--theme-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۴. کارت‌ها و آیتم‌ها — شیشه‌ای + نوار متناقض
+   ═══════════════════════════════════════════════════════════ */
+.item,
+.stat-card,
+.wh-card,
+.low-item,
+.invoice-card,
+.card,
+.io-panel,
+.io-history-item,
+.inv-section,
+.inv-item,
+.settings-section,
+.workspace-tile,
+.customer-profile-header,
+.cust-info-row,
+.timeline-item,
+.reminder-card,
+.note-card,
+.role-card,
+.receipt-card {
+  background: var(--theme-surface) !important;
+  -webkit-backdrop-filter: blur(var(--theme-blur)) saturate(var(--theme-saturate)) !important;
+  backdrop-filter: blur(var(--theme-blur)) saturate(var(--theme-saturate)) !important;
+  border: 1px solid var(--theme-border) !important;
+  box-shadow: var(--theme-shadow) !important;
+  color: var(--theme-text);
+  transition: background 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+/* نوار متناقض — سمت راست (inline-start در RTL) */
+.item,
+.stat-card,
+.invoice-card,
+.timeline-item,
+.reminder-card,
+.note-card,
+.settings-section,
+.workspace-tile {
+  border-inline-start: var(--accent-bar-width) solid var(--accent-bar-color) !important;
+}
+
+/* نوار نازک‌تر برای آیتم‌های خیلی کوچک */
+.low-item,
+.cust-info-row {
+  border-inline-start: 3px solid var(--accent-bar-color) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۵. متن‌ها
+   ═══════════════════════════════════════════════════════════ */
+.item-title,
+.welcome-name,
+.customer-header-name,
+.customer-balance-value,
+.profile-name,
+h1, h2, h3 {
+  color: var(--theme-text);
+}
+
+.item-sub,
+.welcome-label,
+.customer-balance-label,
+.stat-label,
+.cust-info-label,
+.section-title {
+  color: var(--theme-text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۶. مودال — شیشه‌ای
+   ═══════════════════════════════════════════════════════════ */
+.modal-content {
+  background: var(--theme-surface-solid) !important;
+  color: var(--theme-text);
+}
+
+[data-theme="dark"] .modal-content {
+  background: var(--theme-surface-solid) !important;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۷. فرم‌ها
+   ═══════════════════════════════════════════════════════════ */
+.form-input,
+.form-group select,
+.search-input,
+.prod-picker-display,
+.login-box input {
+  background: var(--theme-surface-solid) !important;
+  border-color: var(--theme-border-soft) !important;
+  color: var(--theme-text) !important;
+}
+
+.form-input:focus,
+.search-input:focus {
+  border-color: var(--theme-primary) !important;
+}
+
+.form-group label {
+  color: var(--theme-text-soft);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۸. تب‌بار
+   ═══════════════════════════════════════════════════════════ */
+.tab-bar {
+  background: var(--theme-border-soft) !important;
+}
+
+.tab-btn {
+  color: var(--theme-text-muted);
+}
+
+.tab-btn.active {
+  background: var(--theme-surface-solid) !important;
+  color: var(--theme-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۹. Empty State
+   ═══════════════════════════════════════════════════════════ */
+.empty-state {
+  color: var(--theme-text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۱۰. اسکرول‌بار سفارشی
+   ═══════════════════════════════════════════════════════════ */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--theme-border-soft);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--theme-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۱۱. سوییچ Dark Mode
+   ═══════════════════════════════════════════════════════════ */
+.theme-toggle-btn {
+  background: var(--theme-surface);
+  border: 1px solid var(--theme-border);
+  color: var(--theme-text);
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  font-size: 16px;
+  transition: 0.2s;
+}
+.theme-toggle-btn:active {
+  transform: scale(0.94);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۱۲. متن‌های خاص
+   ═══════════════════════════════════════════════════════════ */
+.pending-op,
+.pending-list {
+  background: var(--theme-surface) !important;
+  color: var(--theme-text);
+}
+
+.pending-op-name {
+  color: var(--theme-text);
+}
+
+.prod-picker-item,
+.cust-picker-item,
+.gs-item {
+  background: var(--theme-surface-solid);
+  border-color: var(--theme-border-soft);
+  color: var(--theme-text);
+}
+
+.prod-picker-item-title,
+.cust-picker-item-title,
+.gs-title {
+  color: var(--theme-text);
+}
+
+.prod-picker-item-sub,
+.cust-picker-item-sub,
+.gs-sub {
+  color: var(--theme-text-muted);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۱۳. استثناها — چیزهایی که نباید تغییر کنن
+   ═══════════════════════════════════════════════════════════ */
+/* فاکتور چاپی */
+#printArea,
+#printArea * {
+  background: #fff !important;
+  color: #000 !important;
+  backdrop-filter: none !important;
+  border-inline-start: none !important;
+}
+
+/* سود/زیان، رنگ‌های وضعیت */
+.stock-badge.ok,
+.cust-badge.active { color: var(--theme-success) !important; }
+.stock-badge.bad,
+.cust-badge.risk { color: var(--theme-danger) !important; }
+.stock-badge.warn,
+.cust-badge.followup { color: var(--theme-warn) !important; }
+
+/* ═══════════════════════════════════════════════════════════
+   ۱۴. Transition Smooth
+   ═══════════════════════════════════════════════════════════ */
+* {
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   fix-85 — Splash + Toast + Skeleton
+   ═══════════════════════════════════════════════════════════ */
+
+/* ═══════════════════════════════════════════════════════════
+   ۱. SPLASH مدرن
+   ═══════════════════════════════════════════════════════════ */
+.splash-screen {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(139, 92, 246, 0.15) 0%, transparent 60%),
+    radial-gradient(circle at 50% 60%, rgba(79, 70, 229, 0.1) 0%, transparent 50%),
+    linear-gradient(160deg, #f5f3ff 0%, #ede9fe 100%) !important;
+  overflow: hidden;
+}
+
+:root[data-theme="dark"] .splash-screen {
+  background:
+    radial-gradient(circle at 50% 40%, rgba(139, 92, 246, 0.2) 0%, transparent 60%),
+    radial-gradient(circle at 50% 60%, rgba(79, 70, 229, 0.15) 0%, transparent 50%),
+    linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%) !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .splash-screen {
+    background:
+      radial-gradient(circle at 50% 40%, rgba(139, 92, 246, 0.2) 0%, transparent 60%),
+      radial-gradient(circle at 50% 60%, rgba(79, 70, 229, 0.15) 0%, transparent 50%),
+      linear-gradient(160deg, #0f172a 0%, #1e1b4b 100%) !important;
+  }
+}
+
+/* لوگو */
+.splash-screen .splash-logo {
+  width: 200px;
+  max-width: 65vw;
+  height: auto;
+  filter: drop-shadow(0 20px 60px rgba(79, 70, 229, 0.4));
+  animation: splashFloatModern 3s ease-in-out infinite;
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes splashFloatModern {
+  0%, 100% {
+    transform: translateY(0) scale(1);
+    filter: drop-shadow(0 20px 60px rgba(79, 70, 229, 0.4));
+  }
+  50% {
+    transform: translateY(-12px) scale(1.03);
+    filter: drop-shadow(0 28px 80px rgba(139, 92, 246, 0.5));
+  }
+}
+
+/* متن */
+.splash-screen .splash-text {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  color: var(--theme-primary);
+  position: relative;
+  padding-bottom: 22px;
+  text-align: center;
+  z-index: 2;
+  animation: splashTextIn 1s ease-out;
+}
+
+@keyframes splashTextIn {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.splash-screen .splash-text::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 50px;
+  height: 3px;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--theme-primary), var(--theme-accent));
+  animation: splashLineModern 2.5s ease-in-out infinite;
+}
+
+@keyframes splashLineModern {
+  0%, 100% { width: 50px; opacity: 1; }
+  50% { width: 100px; opacity: 0.6; }
+}
+
+/* حلقه چرخشی زیر متن */
+.splash-screen::after {
+  content: '';
+  position: absolute;
+  bottom: calc(env(safe-area-inset-bottom) + 60px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid rgba(79, 70, 229, 0.15);
+  border-top-color: var(--theme-primary);
+  animation: splashSpin 0.9s linear infinite;
+}
+
+@keyframes splashSpin {
+  to { transform: translateX(-50%) rotate(360deg); }
+}
+
+/* حلقه‌های تزئینی */
+.splash-screen::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(79, 70, 229, 0.08) 0%, transparent 30%),
+    radial-gradient(circle at 85% 80%, rgba(139, 92, 246, 0.08) 0%, transparent 30%);
+  animation: splashBgPulse 4s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes splashBgPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۲. TOAST زیبا
+   ═══════════════════════════════════════════════════════════ */
+.toast {
+  position: fixed !important;
+  bottom: calc(env(safe-area-inset-bottom) + 110px) !important;
+  left: 50% !important;
+  transform: translateX(-50%) translateY(30px) scale(0.9) !important;
+  background: var(--theme-surface-solid) !important;
+  color: var(--theme-text) !important;
+  padding: 14px 22px !important;
+  border-radius: 16px !important;
+  font-size: 13.5px !important;
+  font-weight: 700 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+  z-index: 400 !important;
+  max-width: 90vw !important;
+  text-align: center !important;
+  box-shadow:
+    0 20px 60px rgba(0, 0, 0, 0.15),
+    0 4px 12px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  border: 1.5px solid var(--theme-border) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+  backdrop-filter: blur(24px) saturate(180%) !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+
+.toast.show {
+  opacity: 1 !important;
+  transform: translateX(-50%) translateY(0) scale(1) !important;
+}
+
+.toast.success {
+  background: linear-gradient(135deg, #059669, #10b981) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.toast.error {
+  background: linear-gradient(135deg, #dc2626, #ef4444) !important;
+  color: #fff !important;
+  border-color: rgba(255, 255, 255, 0.2) !important;
+}
+
+.toast i {
+  font-size: 18px !important;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۳. SKELETON LOADING
+   (به صورت خودکار روی لیست‌های خالی نمایش داده میشه)
+   ═══════════════════════════════════════════════════════════ */
+.list:empty::before {
+  content: '';
+  display: block;
+  height: 78px;
+  border-radius: 16px;
+  background: linear-gradient(
+    90deg,
+    rgba(79, 70, 229, 0.06) 0%,
+    rgba(79, 70, 229, 0.12) 50%,
+    rgba(79, 70, 229, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s ease-in-out infinite;
+  border-inline-start: 4px solid var(--accent-bar-color);
+  opacity: 0.7;
+}
+
+.list:empty::after {
+  content: '';
+  display: block;
+  height: 78px;
+  border-radius: 16px;
+  background: linear-gradient(
+    90deg,
+    rgba(79, 70, 229, 0.06) 0%,
+    rgba(79, 70, 229, 0.12) 50%,
+    rgba(79, 70, 229, 0.06) 100%
+  );
+  background-size: 200% 100%;
+  animation: skeletonShimmer 1.5s ease-in-out infinite 0.15s;
+  border-inline-start: 4px solid var(--accent-bar-color);
+  opacity: 0.5;
+  margin-top: 10px;
+}
+
+@keyframes skeletonShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+:root[data-theme="dark"] .list:empty::before,
+:root[data-theme="dark"] .list:empty::after {
+  background: linear-gradient(
+    90deg,
+    rgba(139, 92, 246, 0.08) 0%,
+    rgba(139, 92, 246, 0.18) 50%,
+    rgba(139, 92, 246, 0.08) 100%
+  );
+  background-size: 200% 100%;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .list:empty::before,
+  :root:not([data-theme="light"]) .list:empty::after {
+    background: linear-gradient(
+      90deg,
+      rgba(139, 92, 246, 0.08) 0%,
+      rgba(139, 92, 246, 0.18) 50%,
+      rgba(139, 92, 246, 0.08) 100%
+    );
+    background-size: 200% 100%;
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۴. EMPTY STATE زیباتر
+   ═══════════════════════════════════════════════════════════ */
+.empty-state {
+  padding: 60px 20px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  color: var(--theme-text-muted) !important;
+  animation: emptyStateFade 0.5s ease-out;
+}
+
+.empty-state i {
+  font-size: 56px !important;
+  display: block !important;
+  margin-bottom: 16px !important;
+  opacity: 0.35 !important;
+  animation: emptyStateFloat 3s ease-in-out infinite;
+  color: var(--theme-primary) !important;
+}
+
+@keyframes emptyStateFade {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes emptyStateFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۵. صفحه‌ها — انیمیشن ورود نرم‌تر
+   ═══════════════════════════════════════════════════════════ */
+.page.active {
+  animation: pageEnterModern 0.35s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+
+@keyframes pageEnterModern {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۶. آیتم‌ها — ورود با تأخیر مرحله‌ای
+   ═══════════════════════════════════════════════════════════ */
+.list > .item,
+.list > .invoice-card,
+.list > .wh-card,
+.list > .low-item {
+  animation: itemEnterModern 0.3s ease-out backwards;
+}
+
+.list > *:nth-child(1) { animation-delay: 0.02s; }
+.list > *:nth-child(2) { animation-delay: 0.04s; }
+.list > *:nth-child(3) { animation-delay: 0.06s; }
+.list > *:nth-child(4) { animation-delay: 0.08s; }
+.list > *:nth-child(5) { animation-delay: 0.1s; }
+.list > *:nth-child(6) { animation-delay: 0.12s; }
+.list > *:nth-child(7) { animation-delay: 0.14s; }
+.list > *:nth-child(8) { animation-delay: 0.16s; }
+.list > *:nth-child(n+9) { animation-delay: 0.18s; }
+
+@keyframes itemEnterModern {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   ۷. Splash Fade Out نرم‌تر
+   ═══════════════════════════════════════════════════════════ */
+.splash-screen.fade-out {
+  opacity: 0 !important;
+  transform: scale(1.05);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* ═══ fix-88 — Bulk Actions ═══ */
+.bulk-toolbar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 10px; background: var(--theme-surface); -webkit-backdrop-filter: blur(var(--theme-blur)) saturate(var(--theme-saturate)); backdrop-filter: blur(var(--theme-blur)) saturate(var(--theme-saturate)); border: 1px solid var(--theme-border); border-inline-start: 4px solid var(--accent-bar-color); border-radius: 14px; box-shadow: var(--theme-shadow); flex-wrap: wrap; }
+.bulk-check-all { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--theme-text); cursor: pointer; user-select: none; flex-shrink: 0; }
+.bulk-check-all input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--theme-primary); cursor: pointer; }
+.bulk-count { font-size: 11.5px; font-weight: 700; color: var(--theme-text-muted); background: var(--theme-border-soft); padding: 3px 10px; border-radius: 8px; flex-shrink: 0; }
+.bulk-actions { display: flex; gap: 5px; margin-inline-start: auto; flex-wrap: wrap; }
+.bulk-btn { background: var(--theme-surface-solid); color: var(--theme-text); border: 1px solid var(--theme-border-soft); padding: 6px 12px; border-radius: 10px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; transition: 0.2s; }
+.bulk-btn:active { transform: scale(0.95); }
+.bulk-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.bulk-btn.danger { color: var(--theme-danger); border-color: rgba(220,38,38,0.3); }
+.bulk-btn i { font-size: 13px; }
+.bulk-checkbox { width: 20px; height: 20px; accent-color: var(--theme-primary); flex-shrink: 0; cursor: pointer; margin-inline-end: 8px; }
+.item.bulk-selected { border: 2px solid var(--theme-primary) !important; background: rgba(79, 70, 229, 0.08) !important; }

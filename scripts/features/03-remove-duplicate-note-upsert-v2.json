@@ -1,0 +1,12 @@
+{
+  "description": "فاز 1.4 - حذف بلوک تکراری note_upsert (نسخه LF)",
+  "operations": [
+    {
+      "file": "public/app2.js",
+      "type": "replace",
+      "search": "delete state.quotationItems[op.payload.id];\n  break;\n}\n    case 'note_upsert': {\n      const { _existing, ...note } = op.payload;\n      const idx = state.notes.findIndex(x => x.id === note.id);\n      if (idx >= 0) state.notes[idx] = { ...state.notes[idx], ...note, _pending: true };\n      else state.notes.unshift({ ...note, _pending: true });\n      break;\n    }\n    case 'note_delete':\n      state.notes = state.notes.filter(x => x.id !== op.payload.id);\n      break;\n    case 'payment_delete':",
+      "replace": "delete state.quotationItems[op.payload.id];\n  break;\n}\n    case 'payment_delete':",
+      "note": "حذف بلوک تکراری - نسخه LF"
+    }
+  ]
+}
