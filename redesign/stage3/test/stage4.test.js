@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createApp } from '../src/core.js';
 import { vazirmatnArabicWoff2Base64, vazirmatnLatinWoff2Base64 } from '../src/font.js';
+import { appJs } from '../src/ui.js';
 
 const fontAssets = { get: async key => Buffer.from(key.includes('arabic') ? vazirmatnArabicWoff2Base64 : vazirmatnLatinWoff2Base64, 'base64') };
 const migration = ['0001_stage1.sql', '0002_stage2_onboarding.sql', '0003_stage3_inventory.sql', '0004_stage3_corrections.sql','0005_stage4_purchases.sql']
@@ -260,4 +261,8 @@ test('stage 4 suppliers purchases payments returns ledger isolation admin and mo
   assert.match(r.data, /خرید و تأمین‌کننده همین کسب‌وکار/);
   r = await call(app, '/admin');
   assert.match(r.data, /محیط آزمایشی مرحله ۴/);
+});
+
+test('served client JavaScript parses as a classic script', () => {
+  assert.doesNotThrow(() => new Function(appJs));
 });

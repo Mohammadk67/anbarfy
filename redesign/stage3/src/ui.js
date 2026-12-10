@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261211-stage4';
+export const ASSET_VERSION = '20261211-stage4-fix1';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -235,7 +235,8 @@ if(page==='app'){
    +'<div class="grid"><div class="stat"><span>مالک</span><b>'+esc(a.ownerName)+'</b></div><div class="stat"><span>نوع کسب‌وکار</span><b>'+esc(o?o.tradeLabel:'تنظیم نشده')+'</b></div><div class="stat"><span>وضعیت دسترسی</span><b>'+esc(a.accessLabel)+'</b></div><div class="stat"><span>پایان دسترسی</span><b>'+esc(faDate(a.accessUntil))+'</b></div></div>'
    +invHtml
    +(o?'<details class="panel"><summary>بخش‌هایی که برای شما آماده شده است</summary><ul class="preview-list">'+o.preview.map(x=>'<li>'+icon('check')+'<span>'+esc(x)+'</span></li>').join('')+'</ul><div class="actions"><button class="button secondary" id="edit-setup">'+icon('pencil')+'تغییر راه‌اندازی</button></div></details>':'')
-   +'<details class="panel"><summary>بخش‌های بعدی</summary>'<p class="muted" style="text-align:center">این بخش‌ها هنوز فعال نیستند و در مرحله‌های بعد، یکی‌یکی اضافه می‌شوند</p><div class="module-grid">'
+   +'<details class="panel"><summary>بخش‌های بعدی</summary>'
+   +'<p class="muted" style="text-align:center">این بخش‌ها هنوز فعال نیستند و در مرحله‌های بعد، یکی‌یکی اضافه می‌شوند</p><div class="module-grid">'
    +upcoming.map(m=>'<div class="module">'+icon(m[0])+'<b>'+m[1]+'</b><span class="pill warn">به‌زودی، هنوز فعال نیست</span></div>').join('')
    +'</div></details></section>';
   bindNav();
