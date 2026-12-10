@@ -523,16 +523,12 @@ export function createApp(options) {
             SUM(CASE WHEN tenant_id IS NOT NULL THEN 1 ELSE 0 END) customer_sessions,
             SUM(CASE WHEN platform_admin_id IS NOT NULL THEN 1 ELSE 0 END) admin_sessions
             FROM sessions WHERE revoked_at IS NULL AND expires_at>?`, [now]);
-          const security = await db.all(`SELECT seq,tenant_id,actor_type,action,result,entity_type,entity_id,reason,created_at
-            FROM audit_events WHERE result<>'success' ORDER BY seq DESC LIMIT 10`);
-          const recent = await db.all(`SELECT seq,tenant_id,actor_type,action,result,entity_type,entity_id,created_at
-            FROM audit_events ORDER BY seq DESC LIMIT 10`);
-          const mapEvent = r => ({ seq: r.seq, tenantId: r.tenant_id, actorType: r.actor_type, action: r.action, result: r.result, entityType: r.entity_type, entityId: r.entity_id, reason: r.reason || null, createdAt: r.created_at });
+          const security = await db.first(`SELECT COUNT(*) c FROM audit_events WHERE result<>'success'`);
           return json({ ok: true, environment: options.environment || 'staging', stage: 3, assetVersion: ASSET_VERSION,
             registrations: { pending: Number(reg.pending || 0), approved: Number(reg.approved || 0), rejected: Number(reg.rejected || 0) },
             businesses: { total: tenants.length, byAccess, expiringSoon, incompleteOnboarding },
             sessions: { customer: Number(sessions.customer_sessions || 0), admin: Number(sessions.admin_sessions || 0) },
-            recentSecurityEvents: security.map(mapEvent), recentActivity: recent.map(mapEvent) });
+            securityEvents: Number(security.c || 0) });
         });
       }
       const tenantDetail = path.match(/^\/api\/admin\/tenants\/([^/]+)$/);
@@ -543,11 +539,9 @@ export function createApp(options) {
           if (!rows.length) throw new HttpError(404, 'not_found', 'کسب‌وکار پیدا نشد');
           const r = rows[0];
           await audit(meta, { tenantId: id, actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.tenant_detail_view', entityType: 'tenant', entityId: id });
-          const recentAudit = await db.all('SELECT seq,actor_type,action,result,entity_type,entity_id,reason,created_at FROM audit_events WHERE tenant_id=? ORDER BY seq DESC LIMIT 15', [id]);
           return json({ ok: true, item: { ...mapAdminTenant(r), address: await cipher.decrypt(r.address), postalCode: await cipher.decrypt(r.postal_code),
             onboardingAnswers: r.onboarding_answers_json ? JSON.parse(r.onboarding_answers_json) : null,
-            onboardingPreview: r.onboarding_features_json ? previewForFeatures(JSON.parse(r.onboarding_features_json)) : [],
-            recentAudit: recentAudit.map(x => ({ seq: x.seq, actorType: x.actor_type, action: x.action, result: x.result, entityType: x.entity_type, entityId: x.entity_id, reason: x.reason, createdAt: x.created_at })) } });
+            onboardingPreview: r.onboarding_features_json ? previewForFeatures(JSON.parse(r.onboarding_features_json)) : [] } });
         });
       }
       if (req.method === 'GET' && path.startsWith('/api/admin/export/')) {
@@ -588,16 +582,21 @@ export function createApp(options) {
         const tradeId = url.searchParams.get('tradeId') || '';
         const onboardingStatus = url.searchParams.get('onboardingStatus') || '';
         const subscriptionStatus = url.searchParams.get('subscriptionStatus') || '';
+        const expiringSoon = url.searchParams.get('expiringSoon') || '';
+        const activeSessionsOnly = url.searchParams.get('activeSessionsOnly') || '';
         if (access && !['trial','active','expired','suspended'].includes(access)) throw new HttpError(400, 'validation', 'وضعیت دسترسی معتبر نیست');
         if (onboardingStatus && !['complete','incomplete'].includes(onboardingStatus)) throw new HttpError(400, 'validation', 'وضعیت راه‌اندازی معتبر نیست');
         if (subscriptionStatus && !['trial','active','expired'].includes(subscriptionStatus)) throw new HttpError(400, 'validation', 'وضعیت اشتراک معتبر نیست');
+        if ((expiringSoon && expiringSoon !== '1') || (activeSessionsOnly && activeSessionsOnly !== '1')) throw new HttpError(400, 'validation', 'فیلتر کسب‌وکار معتبر نیست');
         return withLock(async () => {
-          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.tenants_view', entityType: 'tenant', after: { query: url.searchParams.get('q') || '', accessState: access, tradeId, onboardingStatus, subscriptionStatus } });
+          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.tenants_view', entityType: 'tenant', after: { query: url.searchParams.get('q') || '', accessState: access, tradeId, onboardingStatus, subscriptionStatus, expiringSoon: expiringSoon === '1', activeSessionsOnly: activeSessionsOnly === '1' } });
           let items = (await adminTenantRows('(t.business_name LIKE ? OR t.owner_full_name LIKE ? OR t.contact_phone_e164 LIKE ? OR t.city LIKE ? OR t.province LIKE ? OR o.trade_label LIKE ?)', [q,q,q,q,q,q])).map(mapAdminTenant);
           if (access) items = items.filter(x => x.accessState === access);
           if (tradeId) items = items.filter(x => x.tradeId === tradeId);
           if (onboardingStatus) items = items.filter(x => x.onboardingStatus === onboardingStatus);
           if (subscriptionStatus) items = items.filter(x => x.subscriptionStatus === subscriptionStatus);
+          if (expiringSoon === '1') { const now = nowFn(); items = items.filter(x => x.accessState !== 'suspended' && x.accessUntil > now && x.accessUntil <= now + 3 * DAY); }
+          if (activeSessionsOnly === '1') items = items.filter(x => x.activeSessions > 0);
           return json({ ok: true, items });
         });
       }
@@ -608,12 +607,14 @@ export function createApp(options) {
         const result = url.searchParams.get('result') || '';
         const fromRaw = url.searchParams.get('from') || '';
         const toRaw = url.searchParams.get('to') || '';
+        const securityOnly = url.searchParams.get('securityOnly') || '';
         if (result && !['success','failure','denied'].includes(result)) throw new HttpError(400, 'validation', 'نتیجه ممیزی معتبر نیست');
+        if (securityOnly && securityOnly !== '1') throw new HttpError(400, 'validation', 'فیلتر امنیتی ممیزی معتبر نیست');
         const from = fromRaw ? Date.parse(fromRaw) : null;
         const to = toRaw ? Date.parse(toRaw) : null;
         if ((fromRaw && Number.isNaN(from)) || (toRaw && Number.isNaN(to))) throw new HttpError(400, 'validation', 'بازه تاریخ ممیزی معتبر نیست');
         return withLock(async () => {
-          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.audit_view', entityType: 'audit_event', after: { query: url.searchParams.get('q') || '', tenantId, action, result, from: fromRaw, to: toRaw } });
+          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.audit_view', entityType: 'audit_event', after: { query: url.searchParams.get('q') || '', tenantId, action, result, from: fromRaw, to: toRaw, securityOnly: securityOnly === '1' } });
           const all = await db.all('SELECT * FROM audit_events ORDER BY seq ASC LIMIT 5000');
           let chainValid = true; let prev = 'GENESIS';
           for (const r of all) {
@@ -625,7 +626,8 @@ export function createApp(options) {
             WHERE (action LIKE ? OR entity_type LIKE ? OR actor_type LIKE ? OR entity_id LIKE ?)
               AND (?='' OR tenant_id=?) AND (?='' OR action=?) AND (?='' OR result=?)
               AND (? IS NULL OR created_at>=?) AND (? IS NULL OR created_at<=?)
-            ORDER BY seq DESC LIMIT 200`, [q,q,q,q,tenantId,tenantId,action,action,result,result,from,from,to,to]);
+              AND (?=0 OR result<>'success')
+            ORDER BY seq DESC LIMIT 200`, [q,q,q,q,tenantId,tenantId,action,action,result,result,from,from,to,to,securityOnly === '1' ? 1 : 0]);
           return json({ ok: true, chainValid, items: rows.map(r => ({ seq:r.seq,id:r.id,tenantId:r.tenant_id,actorType:r.actor_type,actorUserId:r.actor_user_id,platformAdminId:r.platform_admin_id,action:r.action,result:r.result,entityType:r.entity_type,entityId:r.entity_id,before:r.before_json?JSON.parse(r.before_json):null,after:r.after_json?JSON.parse(r.after_json):null,reason:r.reason,eventHash:r.event_hash,prevHash:r.prev_hash,createdAt:r.created_at })) });
         });
       }

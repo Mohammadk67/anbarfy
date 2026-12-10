@@ -231,7 +231,7 @@ test('stage 3 inventory ledger, warehouses, low stock, no-delete, photo, admin a
   // UI carries stage 3, Vazirmatn, Lucide inventory nav and barcode fallback text.
   r = await call(app, '/app');
   assert.match(r.data, /محیط آزمایشی مرحله ۳/);
-  r = await call(app, '/assets/app.js?v=20261211-stage3-fix2');
+  r = await call(app, '/assets/app.js?v=20261211-stage3-fix3');
   assert.match(r.data, /کالا و موجودی/);
   assert.match(r.data, /BarcodeDetector/);
   assert.match(r.data, /بارکد را دستی وارد کنید/);
@@ -330,6 +330,7 @@ test('stage 3 corrections: prominent quantity, category counts, idempotency, edi
   assert.equal(r.data.businesses.total, 2); assert.equal(r.data.registrations.approved, 2);
   assert.equal(r.data.businesses.byAccess.trial, 2); assert.ok(r.data.sessions.customer >= 2);
   assert.equal(r.data.activeProducts, undefined); assert.doesNotMatch(JSON.stringify(r.data.businesses),/lowStock|activeProducts|activeWarehouses/);
+  assert.equal(typeof r.data.securityEvents, 'number'); assert.equal(r.data.recentSecurityEvents, undefined); assert.equal(r.data.recentActivity, undefined);
   // filters + detail (inventory only inside detail)
   r = await call(app, '/api/admin/tenants?accessState=trial&tradeId=auto-parts&onboardingStatus=complete', { cookie:admin.cookie });
   assert.equal(r.data.items.length,1); assert.equal(r.data.items[0].id,a.tenantId);
@@ -337,7 +338,7 @@ test('stage 3 corrections: prominent quantity, category counts, idempotency, edi
   r = await call(app, `/api/admin/tenants/${a.tenantId}`, { cookie:admin.cookie }); assert.equal(r.res.status,200);
   assert.equal(r.data.item.address,'خیابان اصلی، پلاک یک'); assert.equal(r.data.item.postalCode,'1234567890');
   assert.equal(r.data.item.tradeLabel,'قطعه‌فروشی خودرو'); assert.ok(r.data.item.inventory.activeProducts>=2);
-  assert.ok(Array.isArray(r.data.item.recentAudit));
+  assert.equal(r.data.item.recentAudit, undefined);
   // registrations filter
   r = await call(app, '/api/admin/registrations?status=approved', { cookie:admin.cookie }); assert.equal(r.data.items.length,2);
   r = await call(app, '/api/admin/registrations?status=pending', { cookie:admin.cookie }); assert.equal(r.data.items.length,0);
@@ -357,10 +358,24 @@ test('stage 3 corrections: prominent quantity, category counts, idempotency, edi
   assert.equal(r.res.status,200,JSON.stringify(r.data)); assert.ok(r.data.tenant.revokedSessions>=1);
   r = await call(app, '/api/me', { cookie:a.cookie }); assert.equal(r.res.status,401);
   assert.ok(sqlite.prepare("SELECT COUNT(*) c FROM audit_events WHERE action='admin.tenant_revoke-sessions'").get().c===1);
+  // Overview box destinations have real server filters; audit is separate from overview.
+  r = await call(app, '/api/admin/tenants?activeSessionsOnly=1', { cookie:admin.cookie });
+  assert.ok(r.data.items.length>=1); assert.ok(r.data.items.every(x=>x.activeSessions>0));
+  r = await call(app, '/api/admin/tenants?expiringSoon=1', { cookie:admin.cookie });
+  assert.equal(r.data.items.length,0); // both trials end in 15 days, outside the 3-day window
+  r = await call(app, '/api/admin/tenants?expiringSoon=bogus', { cookie:admin.cookie }); assert.equal(r.res.status,400);
+  r = await call(app, '/api/admin/audit?securityOnly=1', { cookie:admin.cookie });
+  assert.ok(r.data.items.every(x=>x.result!=='success'));
+  r = await call(app, '/api/admin/audit?securityOnly=bogus', { cookie:admin.cookie }); assert.equal(r.res.status,400);
+  r = await call(app, '/admin');
+  assert.ok(r.data.indexOf('class="tabs admin-tabs"') < r.data.indexOf('id="admin-overview"'), 'admin nav must stay above overview content');
+  assert.ok(r.data.indexOf('class="tabs admin-tabs"') < r.data.indexOf('id="admin-list-section"'), 'admin nav must stay above list sections');
   // UI strings for corrections
-  r = await call(app, '/assets/app.js?v=20261211-stage3-fix2');
+  r = await call(app, '/assets/app.js?v=20261211-stage3-fix3');
   for (const s of ['چقدر از این کالا دارید','افزودن دسته و انتخاب آن','مدیریت دسته‌های کالا','تعداد موجودی فعلی این کالا','نمای کلی عملیات','جزئیات کامل','قطع نشست‌های مالک']) assert.ok(r.data.includes(s), s);
   assert.doesNotMatch(r.data, /وضعیت راه‌اندازی و موجودی مرحله/);
+  for (const s of ['data-admin-target','registrationStatus','tenantSpecial','expiringSoon','activeSessions','auditSecurityOnly','switchAdminTab','openAdminSection','admin-list-section']) assert.ok(r.data.includes(s), s);
+  assert.doesNotMatch(r.data, /رویدادهای امنیتی و دسترسی ناموفق اخیر|آخرین فعالیت‌های سامانه|آخرین ممیزی همین کسب‌وکار/);
   assert.match(r.data, /const setupTab=onboarding\?'':/);
   assert.match(r.data, /id="edit-setup"/);
 });
