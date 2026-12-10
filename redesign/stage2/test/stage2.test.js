@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createApp } from '../src/core.js';
+import { vazirmatnArabicWoff2Base64, vazirmatnLatinWoff2Base64 } from '../src/font.js';
+const fontAssets = { get: async key => Buffer.from(key.includes('arabic') ? vazirmatnArabicWoff2Base64 : vazirmatnLatinWoff2Base64, 'base64') };
 import { resolveOnboarding, publicCatalog } from '../src/onboarding.js';
 
 const migration =
@@ -24,7 +26,7 @@ function makeApp() {
       catch (e) { sqlite.exec('ROLLBACK'); throw e; }
     }
   };
-  const app = createApp({ db, now: () => now, passwordIterations: 1000, adminSetupCodeHash: setupHash, dataEncryptionKey: Buffer.alloc(32, 7).toString('base64url'), environment: 'test' });
+  const app = createApp({ db, now: () => now, passwordIterations: 1000, adminSetupCodeHash: setupHash, dataEncryptionKey: Buffer.alloc(32, 7).toString('base64url'), environment: 'test', fontAssets });
   return { app, sqlite };
 }
 async function call(app, path, { method = 'GET', body, cookie, csrf } = {}) {

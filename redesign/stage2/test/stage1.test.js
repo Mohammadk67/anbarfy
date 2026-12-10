@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { createApp } from '../src/core.js';
+import { vazirmatnArabicWoff2Base64, vazirmatnLatinWoff2Base64 } from '../src/font.js';
+const fontAssets = { get: async key => Buffer.from(key.includes('arabic') ? vazirmatnArabicWoff2Base64 : vazirmatnLatinWoff2Base64, 'base64') };
 
 const migration = fs.readFileSync(new URL('../migrations/0001_stage1.sql', import.meta.url), 'utf8') + fs.readFileSync(new URL('../migrations/0002_stage2_onboarding.sql', import.meta.url), 'utf8');
 const setupHash = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'; // sha256("hello")
@@ -21,7 +23,7 @@ function makeApp() {
     }
   };
   const key = Buffer.alloc(32, 7).toString('base64url');
-  const app = createApp({ db, now: () => now, passwordIterations: 1000, adminSetupCodeHash: setupHash, dataEncryptionKey: key, environment: 'test' });
+  const app = createApp({ db, now: () => now, passwordIterations: 1000, adminSetupCodeHash: setupHash, dataEncryptionKey: key, environment: 'test', fontAssets });
   return { app, sqlite, advance: ms => { now += ms; }, now: () => now };
 }
 async function call(app, path, { method='GET', body, cookie, csrf } = {}) {

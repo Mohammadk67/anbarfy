@@ -1,6 +1,5 @@
 import { pageHtml, appCss, appJs, provinces } from './ui.js';
 import { publicCatalog, resolveOnboarding, previewForFeatures, OnboardingValidationError } from './onboarding.js';
-import { vazirmatnArabicWoff2Base64, vazirmatnLatinWoff2Base64 } from './font.js';
 
 const DAY = 86400000;
 const enc = new TextEncoder();
@@ -263,7 +262,9 @@ export function createApp(options) {
     if (req.method === 'GET' && path === '/assets/app.css') return new Response(appCss, { headers: headers({ 'content-type': 'text/css; charset=utf-8', 'cache-control': 'public,max-age=3600' }) });
     if (req.method === 'GET' && path === '/assets/app.js') return new Response(appJs, { headers: headers({ 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public,max-age=3600' }) });
     if (req.method === 'GET' && (path === '/assets/vazirmatn-arabic.woff2' || path === '/assets/vazirmatn-latin.woff2')) {
-      const bytes = b64urlDecode((path.includes('arabic') ? vazirmatnArabicWoff2Base64 : vazirmatnLatinWoff2Base64).replace(/\+/g, '-').replace(/\//g, '_'));
+      const key = path.includes('arabic') ? 'vazirmatn-arabic.woff2' : 'vazirmatn-latin.woff2';
+      const bytes = options.fontAssets ? await options.fontAssets.get(key) : null;
+      if (!bytes) throw new HttpError(404, 'not_found', 'فونت پیدا نشد');
       return new Response(bytes, { headers: headers({ 'content-type': 'font/woff2', 'cache-control': 'public,max-age=31536000,immutable' }) });
     }
     if (req.method === 'GET' && path === '/healthz') return json({ ok: true, stage: 2, environment: options.environment || 'staging' });

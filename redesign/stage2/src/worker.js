@@ -15,7 +15,8 @@ export default {
       db: d1Adapter(env.DB),
       environment: env.ENVIRONMENT || 'staging',
       adminSetupCodeHash: env.ADMIN_SETUP_CODE_HASH || '',
-      dataEncryptionKey: env.DATA_ENCRYPTION_KEY || ''
+      dataEncryptionKey: env.DATA_ENCRYPTION_KEY || '',
+      fontAssets: env.FONT_ASSETS ? { get: key => env.FONT_ASSETS.get(key, 'arrayBuffer') } : null
     });
     return app.fetch(request);
   }

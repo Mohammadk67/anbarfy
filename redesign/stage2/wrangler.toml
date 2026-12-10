@@ -11,3 +11,7 @@ binding = "DB"
 database_name = "anbar-redesign-stage1-staging-db"
 database_id = "7f349d2e-2911-4684-8008-e609fd85ae87"
 migrations_dir = "migrations"
+
+[[kv_namespaces]]
+binding = "FONT_ASSETS"
+id = "1996a7e5ec8a4e0fb9031bf084ae4c99"
