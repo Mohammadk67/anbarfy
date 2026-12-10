@@ -15,3 +15,6 @@ migrations_dir = "migrations"
 [[kv_namespaces]]
 binding = "FONT_ASSETS"
 id = "1996a7e5ec8a4e0fb9031bf084ae4c99"
+
+[ai]
+binding = "AI"

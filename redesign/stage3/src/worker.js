@@ -16,7 +16,8 @@ export default {
       environment: env.ENVIRONMENT || 'staging',
       adminSetupCodeHash: env.ADMIN_SETUP_CODE_HASH || '',
       dataEncryptionKey: env.DATA_ENCRYPTION_KEY || '',
-      fontAssets: env.FONT_ASSETS ? { get: key => env.FONT_ASSETS.get(key, 'arrayBuffer') } : null
+      fontAssets: env.FONT_ASSETS ? { get: key => env.FONT_ASSETS.get(key, 'arrayBuffer') } : null,
+      ai: env.AI || null
     });
     return app.fetch(request);
   }

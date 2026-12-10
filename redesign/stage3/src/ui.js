@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261211-stage4-fix1';
+export const ASSET_VERSION = '20261211-stage4-ai1';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -108,7 +108,7 @@ export function pageHtml(path) {
     <section id="admin-auth" class="card narrow"><div class="hero-icon">${icon('shieldCheck')}</div><h1>پنل مدیر کل</h1><div id="admin-auth-body"><p>در حال بررسی…</p></div></section>
     <section id="admin-panel" class="hidden">
       <div class="card admin-card"><div class="row between"><div><h1>مدیر کل</h1><p id="admin-name" class="muted"></p></div><button id="admin-logout" class="button secondary small">${icon('logOut')}<span>خروج</span></button></div>
-      <nav class="tabs admin-tabs" aria-label="بخش‌های مدیر کل"><button type="button" data-tab="overview" class="tab active">نمای کلی</button><button type="button" data-tab="registrations" class="tab">ثبت‌نام‌ها</button><button type="button" data-tab="tenants" class="tab">کسب‌وکارها</button><button type="button" data-tab="audit" class="tab">ممیزی</button></nav>
+      <nav class="tabs admin-tabs" aria-label="بخش‌های مدیر کل"><button type="button" data-tab="overview" class="tab active">نمای کلی</button><button type="button" data-tab="registrations" class="tab">ثبت‌نام‌ها</button><button type="button" data-tab="tenants" class="tab">کسب‌وکارها</button><button type="button" data-tab="ai" class="tab">هوش مصنوعی</button><button type="button" data-tab="audit" class="tab">ممیزی</button></nav>
       <section id="admin-overview" class="admin-summary" aria-live="polite"><p class="muted">در حال دریافت نمای کلی عملیات…</p></section>
       <section id="admin-list-section" class="hidden">
       <h2 id="admin-section-title"></h2>
@@ -171,6 +171,7 @@ details.panel{border:1px solid #dfe5ea;border-radius:14px;padding:14px;margin:14
 .sticky-actions{position:sticky;bottom:12px;z-index:3;background:rgba(255,255,255,.96);border:1px solid #dfe5ea;border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(20,35,50,.12)}
 .balance-payable{color:#b42318;font-weight:900}.balance-credit{color:#087f6f;font-weight:900}
 details.panel>summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px}
+.ai-card{border:2px solid #087f6f;background:linear-gradient(180deg,#eaf7f3,#fff);border-radius:18px;padding:18px;margin:16px 0;text-align:center}.ai-card h2{margin:4px 0}.ai-card .hero-icon{margin:0}.ai-card .hero-icon .icon{width:46px;height:46px}.ai-summary{white-space:pre-wrap;text-align:center;font-weight:650}.ai-recommendations{text-align:right;margin:12px auto;max-width:760px;padding-right:22px}.ai-recommendations li{margin:7px 0}.ai-status{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.ai-usage-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-top:12px;text-align:right}.ai-usage-form label{display:grid;gap:5px;font-weight:650}.ai-usage-form input,.ai-usage-form select{width:100%;border:1px solid #bfcbd5;border-radius:10px;padding:10px;font:inherit;background:#fff}
 @media(max-width:760px){
  .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  .app-nav,.admin-tabs{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-wrap:nowrap;gap:4px;margin:0;padding:7px;background:rgba(255,255,255,.97);border:1px solid #cfd9e1;border-radius:18px;box-shadow:0 10px 30px rgba(20,35,50,.18)}
@@ -200,7 +201,7 @@ const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="current
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const faDigits=v=>String(v??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const faDate=v=>v?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
-async function api(path,options={}){const headers={'content-type':'application/json',...(options.headers||{})};if(csrf&&options.method&&options.method!=='GET')headers['x-csrf-token']=csrf;const r=await fetch(path,{...options,headers,credentials:'same-origin'});let data={};try{data=await r.json()}catch{}if(data.csrfToken)csrf=data.csrfToken;if(!r.ok)throw new Error(data.error?.message||'خطایی رخ داد');return data}
+async function api(path,options={}){const headers={'content-type':'application/json',...(options.headers||{})};if(csrf&&options.method&&options.method!=='GET')headers['x-csrf-token']=csrf;const r=await fetch(path,{...options,headers,credentials:'same-origin'});let data={};try{data=await r.json()}catch{}if(data.csrfToken)csrf=data.csrfToken;if(!r.ok){const err=new Error(data.error?.message||'خطایی رخ داد');err.status=r.status;err.code=data.error?.code;throw err}return data}
 function msg(text,ok=false){const el=$('#message')||$('#admin-message');if(el){el.textContent=text;el.className='message '+(ok?'ok':'error')}}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
 const page=document.body.dataset.page;
@@ -212,11 +213,48 @@ if(page==='app'){
  const state={step:1,tradeId:'',tradeLabel:'',answers:{},preview:null,editing:false};
  function nav(active){
   const setupTab=onboarding?'':'<button class="tab '+(active==='setup'?'active':'')+'" data-nav="setup">'+icon('settings')+'راه‌اندازی کسب‌وکار</button>';
-  return '<nav class="app-nav"><button class="tab '+(active==='home'?'active':'')+'" data-nav="home">'+icon('layoutDashboard')+'خانه</button><button class="tab '+(active==='inventory'?'active':'')+'" data-nav="inventory">'+icon('package')+'کالا و موجودی</button><button class="tab '+(active==='purchases'?'active':'')+'" data-nav="purchases">'+icon('truck')+'خرید</button><button class="tab '+(active==='warehouses'?'active':'')+'" data-nav="warehouses">'+icon('warehouse')+'انبارها</button>'+setupTab+'<button class="tab" id="logout">'+icon('logOut')+'خروج</button></nav>';
+  return '<nav class="app-nav"><button class="tab '+(active==='home'?'active':'')+'" data-nav="home">'+icon('layoutDashboard')+'خانه</button><button class="tab '+(active==='inventory'?'active':'')+'" data-nav="inventory">'+icon('package')+'کالا و موجودی</button><button class="tab '+(active==='purchases'?'active':'')+'" data-nav="purchases">'+icon('truck')+'خرید</button><button class="tab '+(active==='ai'?'active':'')+'" data-nav="ai">'+icon('sparkles')+'تحلیل هوشمند</button><button class="tab '+(active==='warehouses'?'active':'')+'" data-nav="warehouses">'+icon('warehouse')+'انبارها</button>'+setupTab+'<button class="tab" id="logout">'+icon('logOut')+'خروج</button></nav>';
  }
  function bindNav(){
-  $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='setup')startSetup(true);else if(b.dataset.nav==='inventory')renderInventory();else if(b.dataset.nav==='purchases')renderPurchases();else if(b.dataset.nav==='warehouses')renderWarehouses();else renderDashboard()}));
+  $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='setup')startSetup(true);else if(b.dataset.nav==='inventory')renderInventory();else if(b.dataset.nav==='purchases')renderPurchases();else if(b.dataset.nav==='ai')renderAi();else if(b.dataset.nav==='warehouses')renderWarehouses();else renderDashboard()}));
   const lo=$('#logout');if(lo)lo.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:'{}'})}finally{location.href='/login'}});
+ }
+
+ let aiData=null;
+ function aiMetricCards(m){
+  return '<div class="grid"><div class="stat"><span>کالای فعال</span><b>'+faDigits(m.activeProducts)+'</b></div><div class="stat"><span>کم‌موجود</span><b>'+faDigits(m.lowStock)+'</b></div><div class="stat"><span>موجودی صفر</span><b>'+faDigits(m.outOfStock)+'</b></div><div class="stat"><span>فاکتور خرید باز</span><b>'+faDigits(m.openInvoices)+'</b></div><div class="stat"><span>مانده خرید باز</span><b>'+faDigits(m.openToman.toLocaleString('en-US'))+' تومان</b></div><div class="stat"><span>سررسیدگذشته</span><b>'+faDigits(m.overdueOpenInvoices)+'</b></div></div>';
+ }
+ function aiCardHtml(d,full){
+  if(!d)return '<section class="ai-card"><div class="hero-icon">'+icon('sparkles')+'</div><h2>تحلیل هوشمند</h2><p class="muted">در حال دریافت شاخص‌های تحلیل…</p></section>';
+  const m=d.metrics,st=d.settings,u=d.usage,a=d.analysis;
+  let body='';
+  if(!st.enabled)body='<p class="message error">این ماژول برای حساب شما فعال نیست و در بسته فعلی شما گنجانده نشده است</p><p class="muted">برای فعال‌سازی با مدیر سامانه هماهنگ کنید</p>';
+  else{
+   body=aiMetricCards(m);
+   if(a)body+='<div class="ai-status"><span class="pill '+(a.source==='ai'?'ok':'warn')+'">'+(a.source==='ai'?'تحلیل هوش مصنوعی':'تحلیل داخلی قطعی')+'</span><span class="pill">آخرین تحلیل: '+esc(faDate(a.createdAt))+'</span></div><p class="ai-summary">'+esc(a.summary)+'</p>'+(a.recommendations.length?'<ul class="ai-recommendations">'+a.recommendations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'');
+   else body+='<p class="muted">هنوز تحلیلی ساخته نشده است؛ با دکمه زیر بر اساس موجودی، خرید و تأمین‌کننده تحلیل بگیرید</p>';
+   if(!d.serviceAvailable)body+='<p class="pill warn">سرویس هوش مصنوعی فعلاً در دسترس نیست و تحلیل داخلی قطعی جای آن را می‌گیرد</p>';
+   body+='<div class="actions"><button class="button" id="ai-generate">'+icon('sparkles')+(a?'به‌روزرسانی تحلیل':'ساخت تحلیل هوشمند')+'</button>'+(full?'':'<button class="button secondary" id="ai-open">باز کردن بخش تحلیل</button>')+'</div>'
+    +'<p class="muted">سهمیه امروز: '+faDigits(u.requestsToday)+' از '+faDigits(st.dailyQuota)+' و این ماه: '+faDigits(u.requestsMonth)+' از '+faDigits(st.monthlyQuota)+'</p><p id="ai-message" class="message" role="status"></p>';
+  }
+  if(full)body+='<details class="panel"><summary>همه شاخص‌های قطعی مبنای تحلیل</summary><div class="meta"><span>انبار فعال '+faDigits(m.activeWarehouses)+'</span><span>دسته فعال '+faDigits(m.activeCategories)+'</span><span>حرکت موجودی هفت روز اخیر '+faDigits(m.movements7d)+'</span><span>تأمین‌کننده فعال '+faDigits(m.activeSuppliers)+'</span><span>پیش‌نویس خرید '+faDigits(m.draftPurchases)+'</span><span>خرید نهایی '+faDigits(m.finalizedPurchases)+'</span><span>پرداخت سی روز اخیر '+faDigits(m.payments30d)+'</span><span>برگشت خرید نهایی '+faDigits(m.finalizedReturns)+'</span></div><p class="muted">عددها از داده واقعی سامانه محاسبه می‌شوند و مدل فقط آن‌ها را توضیح می‌دهد؛ نام اشخاص، کالا و تأمین‌کننده برای مدل فرستاده نمی‌شود</p></details>';
+  return '<section class="ai-card" aria-label="ماژول تحلیل هوشمند"><div class="hero-icon">'+icon('sparkles')+'</div><h2>تحلیل هوشمند</h2><p class="muted">دستیار هوش مصنوعی موجودی، خرید و تأمین‌کننده شما</p>'+body+'</section>';
+ }
+ function bindAiCard(full){
+  const open=$('#ai-open');if(open)open.addEventListener('click',()=>renderAi());
+  const btn=$('#ai-generate');if(!btn)return;
+  btn.addEventListener('click',async()=>{
+   btn.disabled=true;btn.textContent='در حال ساخت تحلیل…';
+   try{const d=await api('/api/ai/analysis',{method:'POST',body:JSON.stringify({refresh:true})});aiData=d;
+    const box=$('#ai-card-box');if(box){box.innerHTML=aiCardHtml(aiData,full);bindAiCard(full);const m=$('#ai-message');if(m){m.textContent=d.message;m.className='message ok'}}
+   }catch(e){btn.disabled=false;btn.innerHTML=icon('sparkles')+'تلاش دوباره برای تحلیل';const m=$('#ai-message');if(m){m.textContent=e.code==='ai_quota_exceeded'?'سهمیه تحلیل این دوره تمام شده است و تحلیل قبلی همچنان در دسترس است':e.message;m.className='message error'}}
+  });
+ }
+ async function renderAi(){
+  root.innerHTML='<section class="card">'+nav('ai')+'<p class="message">در حال دریافت تحلیل هوشمند…</p></section>';bindNav();
+  try{aiData=await api('/api/ai/overview');
+   root.innerHTML='<section class="card">'+nav('ai')+'<div id="ai-card-box">'+aiCardHtml(aiData,true)+'</div></section>';bindNav();bindAiCard(true);
+  }catch(e){root.innerHTML='<section class="card">'+nav('ai')+'<p class="message error">'+esc(e.message)+'</p></section>';bindNav()}
  }
  async function renderDashboard(){
   const a=account,o=onboarding;
@@ -230,16 +268,18 @@ if(page==='app'){
     +'<details class="panel"><summary>'+icon('history')+' آخرین حرکت‌های موجودی</summary>'+recentHtml(inv.recentMovements)+'</details>';
    }catch(e){invHtml='<p class="message error">'+esc(e.message)+'</p>'}
   }
-  const upcoming=[['receiptText','فروش و مشتری'],['chartColumn','گزارش و تحلیل']];
+  try{aiData=await api('/api/ai/overview')}catch(e){aiData=null}
+  const upcoming=[['receiptText','فروش و مشتری']];
   root.innerHTML='<section class="card">'+nav('home')+'<div class="hero-icon">'+icon('warehouse')+'</div><h1>'+esc(a.businessName)+'</h1><p class="muted" style="text-align:center">داشبورد کسب‌وکار شما</p>'
    +'<div class="grid"><div class="stat"><span>مالک</span><b>'+esc(a.ownerName)+'</b></div><div class="stat"><span>نوع کسب‌وکار</span><b>'+esc(o?o.tradeLabel:'تنظیم نشده')+'</b></div><div class="stat"><span>وضعیت دسترسی</span><b>'+esc(a.accessLabel)+'</b></div><div class="stat"><span>پایان دسترسی</span><b>'+esc(faDate(a.accessUntil))+'</b></div></div>'
+   +'<div id="ai-card-box">'+aiCardHtml(aiData,false)+'</div>'
    +invHtml
    +(o?'<details class="panel"><summary>بخش‌هایی که برای شما آماده شده است</summary><ul class="preview-list">'+o.preview.map(x=>'<li>'+icon('check')+'<span>'+esc(x)+'</span></li>').join('')+'</ul><div class="actions"><button class="button secondary" id="edit-setup">'+icon('pencil')+'تغییر راه‌اندازی</button></div></details>':'')
    +'<details class="panel"><summary>بخش‌های بعدی</summary>'
    +'<p class="muted" style="text-align:center">این بخش‌ها هنوز فعال نیستند و در مرحله‌های بعد، یکی‌یکی اضافه می‌شوند</p><div class="module-grid">'
    +upcoming.map(m=>'<div class="module">'+icon(m[0])+'<b>'+m[1]+'</b><span class="pill warn">به‌زودی، هنوز فعال نیست</span></div>').join('')
    +'</div></details></section>';
-  bindNav();
+  bindNav();bindAiCard(false);
   const e=$('#edit-setup');if(e)e.addEventListener('click',()=>startSetup(true));
   const g=$('#go-inventory');if(g)g.addEventListener('click',()=>renderInventory());
  }
@@ -784,7 +824,7 @@ if(page==='app'){
 }
 if(page==='admin'){
  let tab='overview', adminTenants=[], auditTenantId='';
- const filters={registrationStatus:'',accessState:'',tradeId:'',onboardingStatus:'',subscriptionStatus:'',tenantSpecial:'',auditAction:'',auditResult:'',auditFrom:'',auditTo:'',auditSecurityOnly:false};
+ const filters={registrationStatus:'',accessState:'',tradeId:'',onboardingStatus:'',subscriptionStatus:'',tenantSpecial:'',auditAction:'',auditResult:'',auditFrom:'',auditTo:'',auditSecurityOnly:false,aiFilter:'all',aiSort:'usage'}; let aiAdminData=null;
  async function loadAuth(){
   try{const me=await api('/api/admin/me');csrf=me.csrfToken;$('#admin-auth').classList.add('hidden');$('#admin-panel').classList.remove('hidden');$('#admin-name').textContent=me.admin.displayName+' ('+me.admin.username+')';await load();return}catch{}
   const s=await api('/api/admin/setup-status');
@@ -810,13 +850,14 @@ if(page==='admin'){
    +stat('pause','تعلیق‌شده',d.businesses.byAccess.suspended||0,'tenants','accessState','suspended')
    +stat('settings','راه‌اندازی ناتمام',d.businesses.incompleteOnboarding,'tenants','onboardingStatus','incomplete')
    +stat('users','نشست فعال مشتری',d.sessions.customer,'tenants','tenantSpecial','activeSessions')
+   +stat('sparkles','تحلیل هوشمند امروز',d.ai?d.ai.requestsToday:0,'ai')
    +stat('shieldCheck','رویدادهای امنیتی',d.securityEvents,'audit','auditSecurityOnly','1')
    +'</div><p class="muted" style="text-align:center">محیط: '+esc(d.environment)+' و مرحله '+faDigits(d.stage)+' و نسخه رابط '+esc(faDigits(d.assetVersion))+'</p>';
    $$('[data-admin-target]').forEach(b=>b.addEventListener('click',()=>openAdminSection(b.dataset.adminTarget,b.dataset.adminFilterKey,b.dataset.adminFilterValue).catch(e=>msg(e.message))));
   }catch{box.innerHTML='<p class="muted">نمای کلی عملیات دریافت نشد</p>'}
  }
  function resetAdminFilters(){
-  Object.keys(filters).forEach(k=>{filters[k]=k==='auditSecurityOnly'?false:''});
+  Object.keys(filters).forEach(k=>{filters[k]=k==='auditSecurityOnly'?false:k==='aiFilter'?'all':k==='aiSort'?'usage':''});
   auditTenantId='';
   const q=$('#admin-search [name="q"]');if(q)q.value='';
  }
@@ -826,7 +867,8 @@ if(page==='admin'){
   $('#admin-overview').classList.toggle('hidden',tab!=='overview');
   $('#admin-list-section').classList.toggle('hidden',tab==='overview');
   $$('[data-export-tab]').forEach(x=>x.classList.toggle('hidden',x.dataset.exportTab!==tab));
-  $('#admin-section-title').textContent={registrations:'ثبت‌نام‌ها',tenants:'کسب‌وکارها',audit:'ممیزی'}[tab]||'';
+  $('#admin-search').classList.toggle('hidden',tab==='ai');
+  $('#admin-section-title').textContent={registrations:'ثبت‌نام‌ها',tenants:'کسب‌وکارها',ai:'هوش مصنوعی و مصرف حساب‌ها',audit:'ممیزی'}[tab]||'';
   msg('');
   await load();
  }
@@ -845,6 +887,13 @@ if(page==='admin'){
    box.innerHTML='<label>وضعیت ثبت‌نام<select id="filter-registration-status"><option value="">همه وضعیت‌ها</option><option value="pending">در انتظار بررسی</option><option value="approved">تأییدشده</option><option value="rejected">ردشده</option></select></label>';
    $('#filter-registration-status').value=filters.registrationStatus;
    $('#filter-registration-status').addEventListener('change',e=>{filters.registrationStatus=e.target.value;load().catch(err=>msg(err.message))});
+   return;
+  }
+  if(tab==='ai'){
+   box.innerHTML='<label>فیلتر مصرف<select id="filter-ai"><option value="all">همه حساب‌ها</option><option value="high">فقط مصرف بالا</option><option value="enabled">فقط فعال</option><option value="disabled">فقط غیرفعال</option></select></label><label>مرتب‌سازی<select id="filter-ai-sort"><option value="usage">بیشترین مصرف</option><option value="last">آخرین استفاده</option><option value="failures">بیشترین خطا</option></select></label>';
+   $('#filter-ai').value=filters.aiFilter;$('#filter-ai-sort').value=filters.aiSort;
+   $('#filter-ai').addEventListener('change',e=>{filters.aiFilter=e.target.value;load().catch(err=>msg(err.message))});
+   $('#filter-ai-sort').addEventListener('change',e=>{filters.aiSort=e.target.value;load().catch(err=>msg(err.message))});
    return;
   }
   if(tab==='tenants'){
@@ -870,6 +919,25 @@ if(page==='admin'){
   const clear=$('#clear-audit-tenant');if(clear)clear.addEventListener('click',()=>{auditTenantId='';load().catch(err=>msg(err.message))});
   const clearSecurity=$('#clear-audit-security');if(clearSecurity)clearSecurity.addEventListener('click',()=>{filters.auditSecurityOnly=false;load().catch(err=>msg(err.message))});
  }
+
+ function aiSettingsFormHtml(x){
+  const st=x.settings||x;
+  return '<form class="ai-usage-form" data-ai-settings-form="'+esc(x.tenantId||x.id)+'"><label>وضعیت ماژول<select name="enabled"><option value="1" '+(st.enabled?'selected':'')+'>فعال</option><option value="0" '+(!st.enabled?'selected':'')+'>غیرفعال</option></select></label><label>سهمیه روزانه<input name="dailyQuota" type="number" min="0" max="1000" value="'+faDigits(st.dailyQuota)+'"></label><label>سهمیه ماهانه<input name="monthlyQuota" type="number" min="0" max="10000" value="'+faDigits(st.monthlyQuota)+'"></label><button class="button small" type="submit">ثبت کنترل هوش مصنوعی</button></form>';
+ }
+ function aiAdminCardHtml(d){
+  const m=d.metrics,u=d.usage,a=d.analysis;
+  let body='<div class="grid"><div class="stat"><span>ثبت‌نام در انتظار</span><b>'+faDigits(m.pendingRegistrations)+'</b></div><div class="stat"><span>کسب‌وکار</span><b>'+faDigits(m.totalBusinesses)+'</b></div><div class="stat"><span>نزدیک پایان دسترسی</span><b>'+faDigits(m.expiringSoon)+'</b></div><div class="stat"><span>مصرف بالای هوش مصنوعی</span><b>'+faDigits(m.highAiUseTenants)+'</b></div><div class="stat"><span>درخواست تحلیل امروز</span><b>'+faDigits(m.aiRequestsToday)+'</b></div><div class="stat"><span>خطای تحلیل امروز</span><b>'+faDigits(m.aiFailuresToday)+'</b></div></div>';
+  if(a)body+='<div class="ai-status"><span class="pill '+(a.source==='ai'?'ok':'warn')+'">'+(a.source==='ai'?'تحلیل هوش مصنوعی':'تحلیل داخلی قطعی')+'</span><span class="pill">آخرین تحلیل: '+esc(faDate(a.createdAt))+'</span></div><p class="ai-summary">'+esc(a.summary)+'</p>'+(a.recommendations.length?'<ul class="ai-recommendations">'+a.recommendations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'');
+  else body+='<p class="muted">هنوز تحلیل عملیاتی ساخته نشده است</p>';
+  if(!d.serviceAvailable)body+='<p class="pill warn">سرویس هوش مصنوعی فعلاً در دسترس نیست و تحلیل داخلی قطعی جای آن را می‌گیرد</p>';
+  body+='<div class="actions"><button class="button" id="admin-ai-generate">'+icon('sparkles')+(a?'به‌روزرسانی تحلیل عملیاتی':'ساخت تحلیل عملیاتی')+'</button></div><p class="muted">سهمیه مدیر امروز: '+faDigits(u.requestsToday)+' از '+faDigits(d.settings.dailyQuota)+' و این ماه: '+faDigits(u.requestsMonth)+' از '+faDigits(d.settings.monthlyQuota)+'</p>';
+  return '<section class="ai-card"><div class="hero-icon">'+icon('sparkles')+'</div><h2>تحلیل هوشمند عملیات</h2><p class="muted">فقط شاخص‌های تجمیعی و بدون نام اشخاص و کسب‌وکارها برای مدل فرستاده می‌شود</p>'+body+'</section>';
+ }
+ function aiUsageItemHtml(x){
+  return '<article class="item"><h3>'+esc(x.businessName)+' <span class="pill '+(x.enabled?'ok':'bad')+'">'+(x.enabled?'هوش مصنوعی فعال':'هوش مصنوعی غیرفعال')+'</span>'+(x.highUse?' <span class="pill warn">مصرف بالا</span>':'')+'</h3>'
+  +'<div class="meta"><span>مالک: '+esc(x.ownerName)+'</span><span>امروز '+faDigits(x.requestsToday)+' از '+faDigits(x.dailyQuota)+'</span><span>این ماه '+faDigits(x.requestsMonth)+' از '+faDigits(x.monthlyQuota)+'</span><span>کل درخواست '+faDigits(x.requestsTotal)+'</span><span>موفق '+faDigits(x.successTotal)+'</span><span>خطا '+faDigits(x.failureTotal)+'</span><span>تحلیل داخلی جایگزین '+faDigits(x.fallbackTotal)+'</span><span>مصرف ماه '+faDigits(Math.round(x.usageNeuronsMonth))+' نورون</span><span>آخرین استفاده '+esc(faDate(x.lastRequestAt))+'</span></div>'
+  +aiSettingsFormHtml(x)+'</article>';
+ }
  function tenantDetailHtml(x){
   return '<div class="detail-box"><h4>جزئیات کسب‌وکار</h4><div class="meta"><span>مالک: '+esc(x.ownerName)+'</span><span dir="ltr">'+esc(faDigits(x.phone))+'</span><span>'+esc(x.province)+'، '+esc(x.city)+'</span><span>کد پستی '+esc(faDigits(x.postalCode))+'</span><span>نشانی: '+esc(x.address)+'</span></div>'
   +'<div class="meta"><span>ثبت‌نام: '+statusPill(x.registrationStatus||'approved')+'</span><span>راه‌اندازی: '+statusPill(x.onboardingStatus)+'</span><span>صنف: '+esc(x.tradeLabel||'تنظیم نشده')+'</span><span>اشتراک: '+statusPill(x.subscriptionStatus)+'</span><span>پایان دسترسی: '+esc(faDate(x.accessUntil))+'</span>'+(x.paidUntil?'<span>پرداخت تا: '+esc(faDate(x.paidUntil))+'</span>':'')+'</div>'
@@ -877,6 +945,7 @@ if(page==='admin'){
   +(x.suspensionReason?'<p class="message error">دلیل تعلیق: '+esc(x.suspensionReason)+'</p>':'')
   +'<details class="panel"><summary>خرید و تأمین‌کننده همین کسب‌وکار</summary><div class="meta"><span>تأمین‌کننده فعال '+faDigits(x.purchases.activeSuppliers)+'</span><span>بایگانی '+faDigits(x.purchases.archivedSuppliers)+'</span><span>مانده خالص تأمین‌کنندگان '+faDigits(x.purchases.supplierBalanceToman.toLocaleString('en-US'))+' تومان</span><span>فاکتور نهایی '+faDigits(x.purchases.finalizedPurchases)+'</span><span>جمع خرید نهایی '+faDigits(x.purchases.finalizedPurchaseTotalToman.toLocaleString('en-US'))+' تومان</span><span>پیش‌نویس '+faDigits(x.purchases.draftPurchases)+'</span><span>فاکتور باز '+faDigits(x.purchases.openPurchaseInvoices)+' به مبلغ '+faDigits(x.purchases.openPurchaseToman.toLocaleString('en-US'))+' تومان</span><span>برگشت نهایی '+faDigits(x.purchases.finalizedReturns)+' به مبلغ '+faDigits(x.purchases.finalizedReturnTotalToman.toLocaleString('en-US'))+' تومان</span><span>پرداخت به تأمین‌کننده '+faDigits(x.purchases.supplierPaymentsTotalToman.toLocaleString('en-US'))+' تومان</span><span>'+(x.purchases.lastPurchaseDate?'آخرین خرید '+esc(faDigits(x.purchases.lastPurchaseDate)):'خرید نهایی ندارد')+'</span></div></details>'
   +'<details class="panel"><summary>موجودی همین کسب‌وکار</summary><div class="meta"><span>کالای فعال '+faDigits(x.inventory.activeProducts)+'</span><span>متوقف '+faDigits(x.inventory.pausedProducts)+'</span><span>بایگانی '+faDigits(x.inventory.archivedProducts)+'</span><span>دسته فعال '+faDigits(x.inventory.activeCategories)+'</span><span>انبار فعال '+faDigits(x.inventory.activeWarehouses)+'</span><span>کم‌موجود '+faDigits(x.inventory.lowStockItems)+'</span><span>'+(x.inventory.lastMovementAt?'آخرین حرکت: '+esc(x.inventory.lastMovementProduct||'')+' در '+esc(faDate(x.inventory.lastMovementAt)):'حرکت موجودی ندارد')+'</span></div></details>'
+  +(x.ai?'<details class="panel" open><summary>کنترل و مصرف هوش مصنوعی همین حساب</summary><div class="meta"><span>'+(x.ai.settings.enabled?'ماژول فعال':'ماژول غیرفعال')+'</span><span>امروز '+faDigits(x.ai.usage?x.ai.usage.requestsToday:0)+' از '+faDigits(x.ai.settings.dailyQuota)+'</span><span>این ماه '+faDigits(x.ai.usage?x.ai.usage.requestsMonth:0)+' از '+faDigits(x.ai.settings.monthlyQuota)+'</span><span>کل درخواست '+faDigits(x.ai.usage?x.ai.usage.requestsTotal:0)+'</span><span>موفق '+faDigits(x.ai.usage?x.ai.usage.successTotal:0)+'</span><span>خطا '+faDigits(x.ai.usage?x.ai.usage.failureTotal:0)+'</span><span>آخرین استفاده '+esc(faDate(x.ai.usage?x.ai.usage.lastRequestAt:null))+'</span></div>'+aiSettingsFormHtml({tenantId:x.id,settings:x.ai.settings})+'</details>':'')
   +(x.onboardingPreview&&x.onboardingPreview.length?'<details class="panel"><summary>بخش‌های آماده‌شده از راه‌اندازی</summary><ul class="preview-list">'+x.onboardingPreview.map(v=>'<li>'+icon('check')+'<span>'+esc(v)+'</span></li>').join('')+'</ul></details>':'')
   +'</div>';
  }
@@ -884,6 +953,13 @@ if(page==='admin'){
   renderFilters();
   const box=$('#admin-results');
   if(tab==='overview'){box.innerHTML='';await loadSummary();return}
+  if(tab==='ai'){
+   const overview=await api('/api/admin/ai/overview');aiAdminData=overview;
+   const usage=await api('/api/admin/ai/usage?filter='+encodeURIComponent(filters.aiFilter)+'&sort='+encodeURIComponent(filters.aiSort));
+   box.innerHTML=aiAdminCardHtml(overview)+'<h2>مصرف و کنترل هر حساب</h2>'+(usage.items.length?usage.items.map(aiUsageItemHtml).join(''):'<p>حسابی با این فیلتر نیست</p>');
+   const btn=$('#admin-ai-generate');if(btn)btn.addEventListener('click',async()=>{btn.disabled=true;btn.textContent='در حال ساخت تحلیل…';try{const d=await api('/api/admin/ai/analysis',{method:'POST',body:JSON.stringify({refresh:true})});msg(d.message,true);await load()}catch(e){msg(e.code==='ai_quota_exceeded'?'سهمیه تحلیل مدیر این دوره تمام شده است':e.message);btn.disabled=false}});
+   return;
+  }
   const q=new FormData($('#admin-search')).get('q')||'';
   const params=new URLSearchParams({q});
   if(tab==='registrations'&&filters.registrationStatus)params.set('status',filters.registrationStatus);
@@ -902,6 +978,12 @@ if(page==='admin'){
  }
  $$('.tab[data-tab]').forEach(b=>b.addEventListener('click',async()=>{try{await switchAdminTab(b.dataset.tab)}catch(e){msg(e.message)}}));
  $('#admin-search').addEventListener('submit',async e=>{e.preventDefault();try{await load()}catch(err){msg(err.message)}});
+ $('#admin-results').addEventListener('submit',async e=>{
+  const form=e.target.closest('[data-ai-settings-form]');if(!form)return;e.preventDefault();
+  const data=formData(form);const faToEn=v=>String(v).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+  const btn=form.querySelector('button');btn.disabled=true;
+  try{const d=await api('/api/admin/tenants/'+form.dataset.aiSettingsForm+'/ai-settings',{method:'PUT',body:JSON.stringify({enabled:data.enabled==='1',dailyQuota:Number(faToEn(data.dailyQuota)),monthlyQuota:Number(faToEn(data.monthlyQuota))})});msg(d.message,true);await load()}catch(err){msg(err.message);btn.disabled=false}
+ });
  $('#admin-results').addEventListener('click',async e=>{
   const detailBtn=e.target.closest('[data-detail]');
   if(detailBtn){

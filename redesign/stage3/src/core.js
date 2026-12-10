@@ -2,6 +2,7 @@ import { pageHtml, appCss, appJs, provinces, ASSET_VERSION } from './ui.js';
 import { publicCatalog, resolveOnboarding, previewForFeatures, OnboardingValidationError } from './onboarding.js';
 import { createInventory } from './inventory.js';
 import { createPurchases } from './purchases.js';
+import { createAi } from './ai.js';
 
 const DAY = 86400000;
 const enc = new TextEncoder();
@@ -292,6 +293,8 @@ export function createApp(options) {
     readJson, readJsonLarge: req => readJson(req, 524288), requireObject, cleanText, normalizeDigits, uuid, nowFn, json, headers });
   const purchases = createPurchases({ db, HttpError, requireCustomer, withLock, auditStatement,
     readJson, requireObject, cleanText, normalizeDigits, uuid, nowFn, json });
+  const ai = createAi({ db, HttpError, requireCustomer, withLock, auditStatement, audit,
+    readJson, requireObject, uuid, nowFn, json, accessState, sha256, stable, ai: options.ai || null });
 
   async function getOnboarding(tenantId) {
     return db.first('SELECT * FROM tenant_onboarding WHERE tenant_id=?', [tenantId]);
@@ -426,6 +429,8 @@ export function createApp(options) {
       });
     }
 
+    const aiResponse = await ai.handleCustomer(req, url, meta);
+    if (aiResponse) return aiResponse;
     const inventoryResponse = await inventory.handle(req, url, meta);
     if (inventoryResponse) return inventoryResponse;
     const purchasesResponse = await purchases.handle(req, url, meta);
@@ -508,6 +513,8 @@ export function createApp(options) {
           return json({ ok: true }, 200, { 'set-cookie': cookie('anbar_admin_session', '', 0) });
         });
       }
+      const aiAdminResponse = await ai.handleAdmin(req, url, meta, admin);
+      if (aiAdminResponse) return aiAdminResponse;
       if (req.method === 'GET' && path === '/api/admin/overview') {
         return withLock(async () => {
           await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.overview_view', entityType: 'platform' });
@@ -533,7 +540,7 @@ export function createApp(options) {
             registrations: { pending: Number(reg.pending || 0), approved: Number(reg.approved || 0), rejected: Number(reg.rejected || 0) },
             businesses: { total: tenants.length, byAccess, expiringSoon, incompleteOnboarding },
             sessions: { customer: Number(sessions.customer_sessions || 0), admin: Number(sessions.admin_sessions || 0) },
-            securityEvents: Number(security.c || 0) });
+            securityEvents: Number(security.c || 0), ai: await ai.overviewSummary() });
         });
       }
       const tenantDetail = path.match(/^\/api\/admin\/tenants\/([^/]+)$/);
@@ -568,6 +575,7 @@ export function createApp(options) {
               finalizedReturns: Number(purchaseRow.finalized_returns), finalizedReturnTotalToman: Number(purchaseRow.finalized_return_total),
               supplierPaymentsTotalToman: Number(purchaseRow.supplier_payments_total), openPurchaseInvoices: openAmounts.length,
               openPurchaseToman: openAmounts.reduce((sum, x) => sum + x, 0), lastPurchaseDate: purchaseRow.last_purchase_date },
+            ai: await ai.tenantSummary(id),
             onboardingAnswers: r.onboarding_answers_json ? JSON.parse(r.onboarding_answers_json) : null,
             onboardingPreview: r.onboarding_features_json ? previewForFeatures(JSON.parse(r.onboarding_features_json)) : [] } });
         });

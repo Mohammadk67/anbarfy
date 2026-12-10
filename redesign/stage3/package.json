@@ -4,6 +4,6 @@
   "type": "module",
   "scripts": {
     "test": "node --test test/*.test.js",
-    "check": "node --check src/core.js && node --check src/ui.js && node --check src/onboarding.js && node --check src/inventory.js && node --check src/purchases.js && node --check src/font.js && node --check src/worker.js"
+    "check": "node --check src/core.js && node --check src/ui.js && node --check src/onboarding.js && node --check src/inventory.js && node --check src/purchases.js && node --check src/ai.js && node --check src/font.js && node --check src/worker.js"
   }
 }
