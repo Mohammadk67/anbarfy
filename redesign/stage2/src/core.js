@@ -259,8 +259,8 @@ export function createApp(options) {
   async function handle(req) {
     const url = new URL(req.url); const path = url.pathname; const meta = await requestMeta(req);
     if (req.method === 'GET' && pageHtml(path)) return html(pageHtml(path));
-    if (req.method === 'GET' && path === '/assets/app.css') return new Response(appCss, { headers: headers({ 'content-type': 'text/css; charset=utf-8', 'cache-control': 'public,max-age=3600' }) });
-    if (req.method === 'GET' && path === '/assets/app.js') return new Response(appJs, { headers: headers({ 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public,max-age=3600' }) });
+    if (req.method === 'GET' && path === '/assets/app.css') return new Response(appCss, { headers: headers({ 'content-type': 'text/css; charset=utf-8', 'cache-control': 'no-store' }) });
+    if (req.method === 'GET' && path === '/assets/app.js') return new Response(appJs, { headers: headers({ 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'no-store' }) });
     if (req.method === 'GET' && (path === '/assets/vazirmatn-arabic.woff2' || path === '/assets/vazirmatn-latin.woff2')) {
       const key = path.includes('arabic') ? 'vazirmatn-arabic.woff2' : 'vazirmatn-latin.woff2';
       const bytes = options.fontAssets ? await options.fontAssets.get(key) : null;

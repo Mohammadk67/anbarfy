@@ -1,3 +1,5 @@
+export const ASSET_VERSION = '20261210-stage2-admin1';
+
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
 // Lucide icon paths (ISC license), inlined so icons render without a CDN.
@@ -49,13 +51,13 @@ function shell(title, page, body) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>${title} | انبار دیارگستر</title>
-<link rel="preload" href="/assets/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/app.css">
+<link rel="preload" href="/assets/vazirmatn-arabic.woff2?v=${ASSET_VERSION}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/app.css?v=${ASSET_VERSION}">
 </head>
 <body data-page="${page}">
 <header class="topbar"><a class="brand" href="/">${icon('warehouse')}<span>انبار دیارگستر</span></a><span class="badge">محیط آزمایشی مرحله ۲</span></header>
 <main class="wrap">${body}</main>
-<script src="/assets/app.js" defer></script>
+<script src="/assets/app.js?v=${ASSET_VERSION}" defer></script>
 </body>
 </html>`;
 }
@@ -96,6 +98,7 @@ export function pageHtml(path) {
     <section id="admin-auth" class="card narrow"><div class="hero-icon">${icon('shieldCheck')}</div><h1>پنل مدیر کل</h1><div id="admin-auth-body"><p>در حال بررسی…</p></div></section>
     <section id="admin-panel" class="hidden">
       <div class="card"><div class="row between"><div><h1>مدیر کل</h1><p id="admin-name" class="muted"></p></div><button id="admin-logout" class="button secondary small">${icon('logOut')}<span>خروج</span></button></div>
+      <div id="admin-onboarding-summary" class="admin-summary" aria-live="polite"><p class="muted">در حال دریافت وضعیت راه‌اندازی کسب‌وکارها…</p></div>
       <div class="tabs"><button data-tab="registrations" class="tab active">ثبت‌نام‌ها</button><button data-tab="tenants" class="tab">کسب‌وکارها</button><button data-tab="audit" class="tab">ممیزی</button></div>
       <form id="admin-search" class="search"><input name="q" placeholder="جست‌وجوی نام، کسب‌وکار، شهر یا شماره"><button class="button small">${icon('search')}<span>جست‌وجو</span></button></form>
       <p id="admin-message" class="message" role="status"></p><div id="admin-results"></div></div>
@@ -104,8 +107,8 @@ export function pageHtml(path) {
 }
 
 export const appCss = `
-@font-face{font-family:'Vazirmatn';font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/vazirmatn-arabic.woff2) format('woff2-variations');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
-@font-face{font-family:'Vazirmatn';font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/vazirmatn-latin.woff2) format('woff2-variations');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/vazirmatn-arabic.woff2?v=${ASSET_VERSION}) format('woff2-variations'),url(/assets/vazirmatn-arabic.woff2?v=${ASSET_VERSION}) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC}
+@font-face{font-family:'Vazirmatn';font-style:normal;font-display:swap;font-weight:100 900;src:url(/assets/vazirmatn-latin.woff2?v=${ASSET_VERSION}) format('woff2-variations'),url(/assets/vazirmatn-latin.woff2?v=${ASSET_VERSION}) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 *{box-sizing:border-box}html,body{max-width:100%;overflow-x:hidden}
 body{margin:0;font-family:'Vazirmatn',Tahoma,Arial,sans-serif;background:#f4f6f8;color:#17202a;line-height:1.8}
 button,input,select,textarea{font-family:'Vazirmatn',Tahoma,Arial,sans-serif}
@@ -116,7 +119,7 @@ a{color:#075e54}.topbar{position:sticky;top:0;z-index:5;display:flex;justify-con
 .button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;background:#087f6f;color:#fff;padding:11px 20px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.button.secondary{background:#e8eef2;color:#17202a}.button.danger{background:#b42318}.button.small{padding:7px 13px}.button:disabled{opacity:.55}
 .form{display:grid;gap:14px}.form label{display:grid;gap:5px;font-weight:650}.form input,.form select,.form textarea,.search input{width:100%;border:1px solid #bfcbd5;border-radius:11px;padding:11px 12px;font:inherit;background:#fff}.form input:focus,.form select:focus,.form textarea:focus,.search input:focus{outline:3px solid #bfe8df;border-color:#087f6f}
 .message{min-height:28px;text-align:center}.message.error{color:#b42318}.message.ok{color:#087f6f}.row{display:flex;align-items:center;gap:12px}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.stat{background:#f7f9fa;border-radius:14px;padding:16px;text-align:center}.stat b{display:block;font-size:1.15rem}.hidden{display:none!important}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}.tab{border:1px solid #bfcbd5;background:#fff;border-radius:999px;padding:7px 15px;font:inherit;cursor:pointer}.tab.active{background:#087f6f;color:#fff;border-color:#087f6f}.search{display:flex;gap:10px;margin-bottom:14px}.search input{flex:1;min-width:0}
+.admin-summary{margin:18px 0}.admin-summary h2{margin:0 0 10px}.tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:18px 0}.tab{border:1px solid #bfcbd5;background:#fff;border-radius:999px;padding:7px 15px;font:inherit;cursor:pointer}.tab.active{background:#087f6f;color:#fff;border-color:#087f6f}.search{display:flex;gap:10px;margin-bottom:14px}.search input{flex:1;min-width:0}
 .item{border:1px solid #dfe5ea;border-radius:14px;padding:16px;margin:12px 0}.item h3{margin:0 0 6px;text-align:center}.meta{display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:center;color:#4d5a66;text-align:center}.item-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}.pill{display:inline-block;border-radius:999px;background:#e8eef2;padding:1px 9px;font-size:.88rem}.pill.ok{background:#d9f2e7}.pill.warn{background:#fff3cd}.pill.bad{background:#fde3df}
 pre{white-space:pre-wrap;word-break:break-word;background:#f7f9fa;border-radius:10px;padding:10px;direction:ltr;text-align:left;font-size:.78rem}
 .app-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 18px}.app-nav .tab{display:inline-flex;align-items:center;gap:7px}
@@ -245,13 +248,22 @@ if(page==='app'){
 if(page==='admin'){
  let tab='registrations';
  async function loadAuth(){
-  try{const me=await api('/api/admin/me');csrf=me.csrfToken;$('#admin-auth').classList.add('hidden');$('#admin-panel').classList.remove('hidden');$('#admin-name').textContent=me.admin.displayName+' ('+me.admin.username+')';await load();return}catch{}
+  try{const me=await api('/api/admin/me');csrf=me.csrfToken;$('#admin-auth').classList.add('hidden');$('#admin-panel').classList.remove('hidden');$('#admin-name').textContent=me.admin.displayName+' ('+me.admin.username+')';await loadSummary();await load();return}catch{}
   const s=await api('/api/admin/setup-status');
   $('#admin-auth-body').innerHTML=s.setupRequired?
    '<p class="muted">نخستین مدیر کل را خودتان بسازید کد راه‌اندازی یک‌بارمصرف لازم است</p><form id="setup-form" class="form"><label>نام مدیر<input name="displayName" required></label><label>نام کاربری<input name="username" required autocomplete="username"></label><label>کد راه‌اندازی<input name="setupCode" required autocomplete="one-time-code"></label><label>رمز عبور<input name="password" type="password" required minlength="12" autocomplete="new-password"></label><button class="button">ساخت مدیر کل</button><p id="message" class="message"></p></form>':
    '<form id="admin-login-form" class="form"><label>نام کاربری<input name="username" required autocomplete="username"></label><label>رمز عبور<input name="password" type="password" required autocomplete="current-password"></label><button class="button">ورود مدیر کل</button><p id="message" class="message"></p></form>';
   const form=$('#setup-form')||$('#admin-login-form');
   form.addEventListener('submit',async e=>{e.preventDefault();try{await api(s.setupRequired?'/api/admin/setup':'/api/admin/login',{method:'POST',body:JSON.stringify(formData(e.target))});await loadAuth()}catch(err){msg(err.message)}});
+ }
+ async function loadSummary(){
+  const box=$('#admin-onboarding-summary');
+  try{
+   const d=await api('/api/admin/tenants');
+   const complete=d.items.filter(x=>x.onboardingStatus==='complete').length;
+   const incomplete=d.items.length-complete;
+   box.innerHTML='<h2>وضعیت راه‌اندازی مرحله ۲</h2><div class="grid"><div class="stat"><span>کسب‌وکارها</span><b>'+faDigits(d.items.length)+'</b></div><div class="stat"><span>راه‌اندازی کامل</span><b>'+faDigits(complete)+'</b></div><div class="stat"><span>راه‌اندازی ناتمام</span><b>'+faDigits(incomplete)+'</b></div></div>';
+  }catch{box.innerHTML='<p class="muted">وضعیت راه‌اندازی کسب‌وکارها دریافت نشد</p>'}
  }
  function statusPill(s){const map={pending:'در انتظار',approved:'تأییدشده',rejected:'ردشده',trial:'دوره آزمایشی',active:'فعال',expired:'پایان‌یافته',suspended:'تعلیق‌شده',success:'موفق',failure:'ناموفق',denied:'رد دسترسی',complete:'راه‌اندازی کامل',incomplete:'راه‌اندازی ناتمام'};const cls=['approved','active','success','complete'].includes(s)?'ok':['rejected','expired','suspended','failure','denied'].includes(s)?'bad':'warn';return '<span class="pill '+cls+'">'+esc(map[s]||s)+'</span>'}
  async function load(){
@@ -270,7 +282,7 @@ if(page==='admin'){
   if(action==='extend'){const days=prompt('چند روز تمدید شود؟','۳۰');if(days===null)return;body.days=Number(String(days).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))}
   if(!confirm('این اقدام انجام شود؟'))return;
   const path=['approve','reject'].includes(action)?'/api/admin/registrations/'+id+'/'+action:'/api/admin/tenants/'+id+'/'+action;
-  try{const d=await api(path,{method:'POST',body:JSON.stringify(body)});msg(d.message,true);await load()}catch(err){msg(err.message)}});
+  try{const d=await api(path,{method:'POST',body:JSON.stringify(body)});msg(d.message,true);await loadSummary();await load()}catch(err){msg(err.message)}});
  $('#admin-logout').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'})}finally{location.reload()}});
  loadAuth().catch(e=>msg(e.message));
 }
