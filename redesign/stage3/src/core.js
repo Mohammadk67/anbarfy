@@ -1,6 +1,7 @@
 import { pageHtml, appCss, appJs, provinces, ASSET_VERSION } from './ui.js';
 import { publicCatalog, resolveOnboarding, previewForFeatures, OnboardingValidationError } from './onboarding.js';
 import { createInventory } from './inventory.js';
+import { createPurchases } from './purchases.js';
 
 const DAY = 86400000;
 const enc = new TextEncoder();
@@ -289,6 +290,8 @@ export function createApp(options) {
 
   const inventory = createInventory({ db, HttpError, requireCustomer, withLock, auditStatement,
     readJson, readJsonLarge: req => readJson(req, 524288), requireObject, cleanText, normalizeDigits, uuid, nowFn, json, headers });
+  const purchases = createPurchases({ db, HttpError, requireCustomer, withLock, auditStatement,
+    readJson, requireObject, cleanText, normalizeDigits, uuid, nowFn, json });
 
   async function getOnboarding(tenantId) {
     return db.first('SELECT * FROM tenant_onboarding WHERE tenant_id=?', [tenantId]);
@@ -315,7 +318,7 @@ export function createApp(options) {
       if (!bytes) throw new HttpError(404, 'not_found', 'فونت پیدا نشد');
       return new Response(bytes, { headers: headers({ 'content-type': 'font/woff2', 'cache-control': 'public,max-age=31536000,immutable' }) });
     }
-    if (req.method === 'GET' && path === '/healthz') return json({ ok: true, stage: 3, environment: options.environment || 'staging' });
+    if (req.method === 'GET' && path === '/healthz') return json({ ok: true, stage: 4, environment: options.environment || 'staging' });
     if (!path.startsWith('/api/')) throw new HttpError(404, 'not_found', 'صفحه پیدا نشد');
     if (req.method !== 'GET') checkOrigin(req, url);
 
@@ -425,6 +428,8 @@ export function createApp(options) {
 
     const inventoryResponse = await inventory.handle(req, url, meta);
     if (inventoryResponse) return inventoryResponse;
+    const purchasesResponse = await purchases.handle(req, url, meta);
+    if (purchasesResponse) return purchasesResponse;
 
     const businessMatch = path.match(/^\/api\/businesses\/([^/]+)$/);
     if (req.method === 'GET' && businessMatch) {
@@ -524,7 +529,7 @@ export function createApp(options) {
             SUM(CASE WHEN platform_admin_id IS NOT NULL THEN 1 ELSE 0 END) admin_sessions
             FROM sessions WHERE revoked_at IS NULL AND expires_at>?`, [now]);
           const security = await db.first(`SELECT COUNT(*) c FROM audit_events WHERE result<>'success'`);
-          return json({ ok: true, environment: options.environment || 'staging', stage: 3, assetVersion: ASSET_VERSION,
+          return json({ ok: true, environment: options.environment || 'staging', stage: 4, assetVersion: ASSET_VERSION,
             registrations: { pending: Number(reg.pending || 0), approved: Number(reg.approved || 0), rejected: Number(reg.rejected || 0) },
             businesses: { total: tenants.length, byAccess, expiringSoon, incompleteOnboarding },
             sessions: { customer: Number(sessions.customer_sessions || 0), admin: Number(sessions.admin_sessions || 0) },
@@ -538,8 +543,31 @@ export function createApp(options) {
           const rows = await adminTenantRows('t.id=?', [id]);
           if (!rows.length) throw new HttpError(404, 'not_found', 'کسب‌وکار پیدا نشد');
           const r = rows[0];
+          const purchaseRow = await db.first(`SELECT
+            (SELECT COUNT(*) FROM suppliers WHERE tenant_id=? AND status='active') active_suppliers,
+            (SELECT COUNT(*) FROM suppliers WHERE tenant_id=? AND status='archived') archived_suppliers,
+            (SELECT COALESCE(SUM(signed_amount_toman),0) FROM party_ledger_entries WHERE tenant_id=?) supplier_balance,
+            (SELECT COUNT(*) FROM purchase_invoices WHERE tenant_id=? AND status='draft') draft_purchases,
+            (SELECT COUNT(*) FROM purchase_invoices WHERE tenant_id=? AND status='finalized') finalized_purchases,
+            (SELECT COALESCE(SUM(total_toman),0) FROM purchase_invoices WHERE tenant_id=? AND status='finalized') finalized_purchase_total,
+            (SELECT COUNT(*) FROM purchase_returns WHERE tenant_id=? AND status='finalized') finalized_returns,
+            (SELECT COALESCE(SUM(total_toman),0) FROM purchase_returns WHERE tenant_id=? AND status='finalized') finalized_return_total,
+            (SELECT COALESCE(SUM(amount_toman),0) FROM supplier_payments WHERE tenant_id=? AND kind='payment' AND status='posted') supplier_payments_total,
+            (SELECT MAX(invoice_date) FROM purchase_invoices WHERE tenant_id=? AND status='finalized') last_purchase_date`,
+            [id,id,id,id,id,id,id,id,id,id]);
+          const openRows = await db.all(`SELECT i.total_toman,
+            COALESCE((SELECT SUM(a.amount_toman) FROM supplier_payment_allocations a WHERE a.tenant_id=i.tenant_id AND a.invoice_id=i.id AND a.status='active'),0) allocated,
+            COALESCE((SELECT SUM(r.total_toman) FROM purchase_returns r WHERE r.tenant_id=i.tenant_id AND r.original_invoice_id=i.id AND r.status='finalized'),0) returned
+            FROM purchase_invoices i WHERE i.tenant_id=? AND i.status='finalized'`, [id]);
+          const openAmounts = openRows.map(x => Math.max(0, Number(x.total_toman) - Number(x.allocated) - Number(x.returned))).filter(x => x > 0);
           await audit(meta, { tenantId: id, actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.tenant_detail_view', entityType: 'tenant', entityId: id });
           return json({ ok: true, item: { ...mapAdminTenant(r), address: await cipher.decrypt(r.address), postalCode: await cipher.decrypt(r.postal_code),
+            purchases: { activeSuppliers: Number(purchaseRow.active_suppliers), archivedSuppliers: Number(purchaseRow.archived_suppliers),
+              supplierBalanceToman: Number(purchaseRow.supplier_balance), draftPurchases: Number(purchaseRow.draft_purchases),
+              finalizedPurchases: Number(purchaseRow.finalized_purchases), finalizedPurchaseTotalToman: Number(purchaseRow.finalized_purchase_total),
+              finalizedReturns: Number(purchaseRow.finalized_returns), finalizedReturnTotalToman: Number(purchaseRow.finalized_return_total),
+              supplierPaymentsTotalToman: Number(purchaseRow.supplier_payments_total), openPurchaseInvoices: openAmounts.length,
+              openPurchaseToman: openAmounts.reduce((sum, x) => sum + x, 0), lastPurchaseDate: purchaseRow.last_purchase_date },
             onboardingAnswers: r.onboarding_answers_json ? JSON.parse(r.onboarding_answers_json) : null,
             onboardingPreview: r.onboarding_features_json ? previewForFeatures(JSON.parse(r.onboarding_features_json)) : [] } });
         });
@@ -707,7 +735,7 @@ export function createApp(options) {
       try { return await handle(req); }
       catch (err) {
         if (err instanceof HttpError) return json({ ok:false, error:{ code:err.code, message:err.message } }, err.status);
-        console.error('stage3_error', err?.message || err);
+        console.error('stage4_error', err?.message || err);
         return json({ ok:false, error:{ code:'internal', message:'خطای داخلی رخ داد' } }, 500);
       }
     }

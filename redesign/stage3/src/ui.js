@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261211-stage3-fix3';
+export const ASSET_VERSION = '20261211-stage4';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -65,7 +65,7 @@ function shell(title, page, body) {
 <link rel="stylesheet" href="/assets/app.css?v=${ASSET_VERSION}">
 </head>
 <body data-page="${page}">
-<header class="topbar"><a class="brand" href="/">${icon('warehouse')}<span>انبار دیارگستر</span></a><span class="badge">محیط آزمایشی مرحله ۳</span></header>
+<header class="topbar"><a class="brand" href="/">${icon('warehouse')}<span>انبار دیارگستر</span></a><span class="badge">محیط آزمایشی مرحله ۴</span></header>
 <main class="wrap">${body}</main>
 <script src="/assets/app.js?v=${ASSET_VERSION}" defer></script>
 </body>
@@ -164,7 +164,30 @@ details.panel{border:1px solid #dfe5ea;border-radius:14px;padding:14px;margin:14
 .quick-category{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;margin-top:8px}.quick-category label{display:grid;gap:5px;font-weight:650}
 .admin-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.admin-filters label{display:grid;gap:5px;font-weight:650}.admin-filters input,.admin-filters select{width:100%;border:1px solid #bfcbd5;border-radius:11px;padding:10px;font:inherit;background:#fff}
 .detail-box{background:#f7f9fa;border-radius:14px;padding:14px;margin-top:12px}.detail-box h4{text-align:center;margin:8px 0}
-@media(max-width:760px){.toolbar{grid-template-columns:1fr 1fr}}
+
+.purchase-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}.purchase-tabs .tab{display:inline-flex;align-items:center;gap:7px;min-height:44px}
+.line-row{border:1px solid #dfe5ea;border-radius:14px;padding:12px;margin:10px 0;background:#fff}.line-total{text-align:center;font-weight:900;color:#075e54}
+.compact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.compact-card{border:1px solid #dfe5ea;border-radius:15px;padding:14px;text-align:center;background:#fff;min-width:0}
+.sticky-actions{position:sticky;bottom:12px;z-index:3;background:rgba(255,255,255,.96);border:1px solid #dfe5ea;border-radius:14px;padding:10px;box-shadow:0 8px 24px rgba(20,35,50,.12)}
+.balance-payable{color:#b42318;font-weight:900}.balance-credit{color:#087f6f;font-weight:900}
+details.panel>summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px}
+@media(max-width:760px){
+ .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+ .app-nav,.admin-tabs{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-wrap:nowrap;gap:4px;margin:0;padding:7px;background:rgba(255,255,255,.97);border:1px solid #cfd9e1;border-radius:18px;box-shadow:0 10px 30px rgba(20,35,50,.18)}
+ .app-nav .tab,.admin-tabs .tab{flex:1 1 0;min-width:0;min-height:54px;border-radius:13px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.76rem;line-height:1.35}
+ .app-nav .icon{width:21px;height:21px}.admin-tabs{top:auto}
+ .grid,.admin-grid{grid-template-columns:1fr 1fr}.stat{padding:12px 7px}.item,.compact-card{padding:12px 10px}
+ .toolbar{grid-template-columns:1fr 1fr}.toolbar>*:first-child{grid-column:1/-1}
+ .form-grid{grid-template-columns:1fr 1fr}.form-grid label{min-width:0}
+ .purchase-tabs{position:sticky;top:58px;z-index:3;background:#fff;padding:8px 0;border-bottom:1px solid #dfe5ea}
+ .purchase-tabs .tab{flex:1 1 42%;padding:7px 4px}
+ .sticky-actions{bottom:calc(92px + env(safe-area-inset-bottom))}
+ .actions .button{flex:1 1 42%}
+ .product-grid{grid-template-columns:1fr}.product-card img{height:140px}
+ .admin-filters{grid-template-columns:1fr 1fr}.detail-box{padding:11px 8px}
+}
+@media(max-width:430px){.form-grid{grid-template-columns:1fr}.admin-filters{grid-template-columns:1fr}.grid,.admin-grid{gap:8px}.app-nav .tab,.admin-tabs .tab{font-size:.69rem}}
+
 @media(max-width:640px){.wrap{width:calc(100% - 18px);margin:14px auto}.card{padding:18px 14px}.topbar{padding:10px 12px}.search{flex-direction:column}.actions .button{width:100%;text-align:center}.trade-grid{grid-template-columns:1fr 1fr}.yesno button{min-width:96px}}
 @media(max-width:380px){.trade-grid{grid-template-columns:1fr}}
 `;
@@ -189,10 +212,10 @@ if(page==='app'){
  const state={step:1,tradeId:'',tradeLabel:'',answers:{},preview:null,editing:false};
  function nav(active){
   const setupTab=onboarding?'':'<button class="tab '+(active==='setup'?'active':'')+'" data-nav="setup">'+icon('settings')+'راه‌اندازی کسب‌وکار</button>';
-  return '<nav class="app-nav"><button class="tab '+(active==='home'?'active':'')+'" data-nav="home">'+icon('layoutDashboard')+'خانه</button><button class="tab '+(active==='inventory'?'active':'')+'" data-nav="inventory">'+icon('package')+'کالا و موجودی</button><button class="tab '+(active==='warehouses'?'active':'')+'" data-nav="warehouses">'+icon('warehouse')+'انبارها</button>'+setupTab+'<button class="tab" id="logout">'+icon('logOut')+'خروج</button></nav>';
+  return '<nav class="app-nav"><button class="tab '+(active==='home'?'active':'')+'" data-nav="home">'+icon('layoutDashboard')+'خانه</button><button class="tab '+(active==='inventory'?'active':'')+'" data-nav="inventory">'+icon('package')+'کالا و موجودی</button><button class="tab '+(active==='purchases'?'active':'')+'" data-nav="purchases">'+icon('truck')+'خرید</button><button class="tab '+(active==='warehouses'?'active':'')+'" data-nav="warehouses">'+icon('warehouse')+'انبارها</button>'+setupTab+'<button class="tab" id="logout">'+icon('logOut')+'خروج</button></nav>';
  }
  function bindNav(){
-  $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='setup')startSetup(true);else if(b.dataset.nav==='inventory')renderInventory();else if(b.dataset.nav==='warehouses')renderWarehouses();else renderDashboard()}));
+  $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='setup')startSetup(true);else if(b.dataset.nav==='inventory')renderInventory();else if(b.dataset.nav==='purchases')renderPurchases();else if(b.dataset.nav==='warehouses')renderWarehouses();else renderDashboard()}));
   const lo=$('#logout');if(lo)lo.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:'{}'})}finally{location.href='/login'}});
  }
  async function renderDashboard(){
@@ -204,17 +227,17 @@ if(page==='app'){
     invHtml='<h2>کالا و موجودی</h2><div class="grid"><div class="stat"><span>کالای فعال</span><b>'+faDigits(s.activeProducts)+'</b></div><div class="stat"><span>کم‌موجود</span><b>'+faDigits(s.lowStockCount)+'</b></div><div class="stat"><span>انبار فعال</span><b>'+faDigits(s.activeWarehouses)+'</b></div><div class="stat"><span>حرکت موجودی</span><b>'+faDigits(s.movements)+'</b></div></div>'
     +(s.lowStock.length?'<h2>'+icon('triangleAlert')+' کالاهای کم‌موجود</h2>'+s.lowStock.map(p=>'<article class="item"><h3>'+esc(p.name)+'</h3><div class="meta"><span class="low">موجودی کل '+qtyFa(p.totalQtyMilli)+' '+esc(p.unitName)+'</span><span>حد هشدار '+qtyFa(p.lowStockThresholdMilli)+'</span>'+p.stock.map(x=>'<span>'+esc(x.warehouseName)+': '+qtyFa(x.qtyMilli)+'</span>').join('')+'</div></article>').join(''):'<p class="muted" style="text-align:center">کالای کم‌موجودی نیست</p>')
     +'<div class="actions"><button class="button" id="go-inventory">'+icon('package')+'رفتن به کالا و موجودی</button></div>'
-    +'<h2>'+icon('history')+' آخرین حرکت‌های موجودی</h2>'+recentHtml(inv.recentMovements);
+    +'<details class="panel"><summary>'+icon('history')+' آخرین حرکت‌های موجودی</summary>'+recentHtml(inv.recentMovements)+'</details>';
    }catch(e){invHtml='<p class="message error">'+esc(e.message)+'</p>'}
   }
-  const upcoming=[['truck','خرید و تأمین‌کننده'],['receiptText','فروش و مشتری'],['chartColumn','گزارش و تحلیل']];
+  const upcoming=[['receiptText','فروش و مشتری'],['chartColumn','گزارش و تحلیل']];
   root.innerHTML='<section class="card">'+nav('home')+'<div class="hero-icon">'+icon('warehouse')+'</div><h1>'+esc(a.businessName)+'</h1><p class="muted" style="text-align:center">داشبورد کسب‌وکار شما</p>'
    +'<div class="grid"><div class="stat"><span>مالک</span><b>'+esc(a.ownerName)+'</b></div><div class="stat"><span>نوع کسب‌وکار</span><b>'+esc(o?o.tradeLabel:'تنظیم نشده')+'</b></div><div class="stat"><span>وضعیت دسترسی</span><b>'+esc(a.accessLabel)+'</b></div><div class="stat"><span>پایان دسترسی</span><b>'+esc(faDate(a.accessUntil))+'</b></div></div>'
    +invHtml
-   +(o?'<h2>بخش‌هایی که برای شما آماده شده است</h2><ul class="preview-list">'+o.preview.map(x=>'<li>'+icon('check')+'<span>'+esc(x)+'</span></li>').join('')+'</ul><div class="actions"><button class="button secondary" id="edit-setup">'+icon('pencil')+'تغییر راه‌اندازی</button></div>':'')
-   +'<h2>بخش‌های بعدی</h2><p class="muted" style="text-align:center">این بخش‌ها هنوز فعال نیستند و در مرحله‌های بعد، یکی‌یکی اضافه می‌شوند</p><div class="module-grid">'
+   +(o?'<details class="panel"><summary>بخش‌هایی که برای شما آماده شده است</summary><ul class="preview-list">'+o.preview.map(x=>'<li>'+icon('check')+'<span>'+esc(x)+'</span></li>').join('')+'</ul><div class="actions"><button class="button secondary" id="edit-setup">'+icon('pencil')+'تغییر راه‌اندازی</button></div></details>':'')
+   +'<details class="panel"><summary>بخش‌های بعدی</summary>'<p class="muted" style="text-align:center">این بخش‌ها هنوز فعال نیستند و در مرحله‌های بعد، یکی‌یکی اضافه می‌شوند</p><div class="module-grid">'
    +upcoming.map(m=>'<div class="module">'+icon(m[0])+'<b>'+m[1]+'</b><span class="pill warn">به‌زودی، هنوز فعال نیست</span></div>').join('')
-   +'</div></section>';
+   +'</div></details></section>';
   bindNav();
   const e=$('#edit-setup');if(e)e.addEventListener('click',()=>startSetup(true));
   const g=$('#go-inventory');if(g)g.addEventListener('click',()=>renderInventory());
@@ -285,7 +308,7 @@ if(page==='app'){
  const invFilter={q:'',categoryId:'',warehouseId:'',status:'',lowStock:false};
  const qtyFa=m=>faDigits(String(m/1000).replace(/\.?0+$/,'')||'0');
  const statusFa=s=>({active:'فعال',paused:'متوقف',archived:'بایگانی'})[s]||s;
- const movementFa=t=>({opening:'موجودی اول دوره',adjustment_in:'اصلاح افزایشی',adjustment_out:'اصلاح کاهشی',transfer_in:'انتقال ورودی',transfer_out:'انتقال خروجی'})[t]||t;
+ const movementFa=t=>({opening:'موجودی اول دوره',adjustment_in:'اصلاح افزایشی',adjustment_out:'اصلاح کاهشی',transfer_in:'انتقال ورودی',transfer_out:'انتقال خروجی',purchase_in:'رسید خرید',purchase_return_out:'برگشت خرید',purchase_cancel_out:'لغو فاکتور خرید'})[t]||t;
  async function loadInv(){inv=await api('/api/inventory/bootstrap');return inv}
  function warehouseOptions(selected,activeOnly){return inv.warehouses.filter(w=>!activeOnly||w.status==='active').map(w=>'<option value="'+esc(w.id)+'"'+(w.id===selected?' selected':'')+'>'+esc(w.name)+(w.isDefault?' (پیش‌فرض)':'')+' - '+statusFa(w.status)+'</option>').join('')}
  function categoryOptions(selected){return '<option value="">بدون دسته</option>'+inv.categories.map(c=>'<option value="'+esc(c.id)+'"'+(c.id===selected?' selected':'')+'>'+esc(c.name)+' - '+statusFa(c.status)+'</option>').join('')}
@@ -397,7 +420,7 @@ if(page==='app'){
    +'<form id="inventory-filter" class="toolbar"><input id="filter-q" placeholder="جست‌وجوی نام، کد یا بارکد" value="'+esc(invFilter.q)+'"><select id="filter-category">'+categoryOptions(invFilter.categoryId)+'</select><select id="filter-warehouse"><option value="">همه انبارها</option>'+warehouseOptions(invFilter.warehouseId,false)+'</select><select id="filter-status"><option value="">همه وضعیت‌ها</option><option value="active"'+(invFilter.status==='active'?' selected':'')+'>فعال</option><option value="paused"'+(invFilter.status==='paused'?' selected':'')+'>متوقف</option><option value="archived"'+(invFilter.status==='archived'?' selected':'')+'>بایگانی</option></select><label><input type="checkbox" id="filter-low" '+(invFilter.lowStock?'checked':'')+'> فقط کم‌موجود</label><button class="button small">'+icon('search')+'جست‌وجو</button><button class="button secondary small" type="button" id="scan-search-barcode">'+icon('barcode')+'اسکن بارکد</button></form><div id="scan-box"></div>'
    +productFormHtml()+managementHtml()
    +(invProducts.length?'<div class="product-grid">'+invProducts.map(productCard).join('')+'</div>':'<p class="message">کالایی با این جست‌وجو پیدا نشد</p>')
-   +'<h2>'+icon('history')+' آخرین حرکت‌های موجودی</h2>'+recentHtml(inv.recentMovements)+'</section>';
+   +'<details class="panel"><summary>'+icon('history')+' آخرین حرکت‌های موجودی</summary>'+recentHtml(inv.recentMovements)+'</details></section>';
    bindNav();bindInventory();
    if(messageText)msg(messageText,true);
   }catch(e){root.innerHTML='<section class="card">'+nav('inventory')+'<p class="message error">'+esc(e.message)+'</p></section>';bindNav()}
@@ -474,6 +497,265 @@ if(page==='app'){
   $$('form[data-adjustment]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();try{const d=await api('/api/inventory/products/'+f.dataset.adjustment+'/adjustment',{method:'POST',body:JSON.stringify(formData(f))});await renderInventory(d.message)}catch(err){msg(err.message)}}));
   $$('form[data-transfer]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const data=formData(f);data.productId=f.dataset.transfer;try{const d=await api('/api/inventory/transfers',{method:'POST',body:JSON.stringify(data)});await renderInventory(d.message)}catch(err){msg(err.message)}}));
   $$('form[data-photo]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();try{const file=f.querySelector('input[type=file]').files[0];if(!file)throw new Error('عکس را انتخاب کنید');const dataBase64=await photoBase64(file);const d=await api('/api/inventory/products/'+f.dataset.photo+'/photo',{method:'POST',body:JSON.stringify({dataBase64,mimeType:'image/jpeg'})});await renderInventory(d.message)}catch(err){msg(err.message)}}));
+ }
+ let pur=null,purTab='invoices',purSuppliers=[],purInvoices=[],purPayments=[],purReturns=[];
+ let editingSupplier=null,supplierDetail=null,editingCatalog=null;
+ let editingInvoice=null,invoiceLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];
+ let editingReturn=null,returnInvoiceDetail=null,returnLines=[{originalItemId:'',quantity:'1'}];
+ let supplierRequestId='',invoiceRequestId='',paymentRequestId='',returnRequestId='';
+ const purFilter={q:'',status:'',supplierId:'',balance:''};
+ const moneyFa=v=>faDigits(Number(v||0).toLocaleString('en-US'))+' تومان';
+ const balanceHtml=v=>v>0?'<span class="balance-payable">بدهی ما '+moneyFa(v)+'</span>':v<0?'<span class="balance-credit">طلب ما '+moneyFa(Math.abs(v))+'</span>':'<span>تسویه</span>';
+ const docStatusFa=s=>({draft:'پیش‌نویس',finalized:'نهایی‌شده',cancelled:'لغوشده',active:'فعال',archived:'بایگانی',posted:'ثبت‌شده',reversed:'برگشت‌خورده'})[s]||s;
+ const methodFa=s=>({cash:'نقدی',card:'کارت',transfer:'انتقال بانکی',cheque:'چک',other:'سایر'})[s]||s;
+ const deliveryFa=s=>({at_supplier:'تحویل در محل تأمین‌کننده',by_supplier:'ارسال توسط تأمین‌کننده',two_way:'تحویل دوطرفه'})[s]||s;
+ const todayInput=()=>new Date().toISOString().slice(0,10);
+ const newRequestId=()=>crypto.randomUUID?crypto.randomUUID():'req-'+Date.now()+'-'+Math.random().toString(16).slice(2);
+ const numInput=v=>Number(String(v??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.]/g,''))||0;
+ function purSupplierOptions(selected,activeOnly){return purSuppliers.filter(x=>!activeOnly||x.status==='active').map(x=>'<option value="'+esc(x.id)+'"'+(x.id===selected?' selected':'')+'>'+esc(x.name)+' - '+docStatusFa(x.status)+'</option>').join('')}
+ function purWarehouseOptions(selected){return pur.warehouses.filter(x=>x.status==='active').map(x=>'<option value="'+esc(x.id)+'"'+(x.id===selected?' selected':'')+'>'+esc(x.name)+(x.isDefault?' (پیش‌فرض)':'')+'</option>').join('')}
+ function purProductOptions(selected){return '<option value="">انتخاب کالا</option>'+pur.products.filter(x=>x.status==='active').map(x=>'<option value="'+esc(x.id)+'"'+(x.id===selected?' selected':'')+'>'+esc(x.name)+' - موجودی '+qtyFa(x.totalQtyMilli)+' '+esc(x.unitName)+'</option>').join('')}
+ function invoiceLineRows(){
+  return invoiceLines.map((l,i)=>'<div class="line-row" data-invoice-line="'+i+'"><div class="form-grid"><label>کالا<select name="productId" required>'+purProductOptions(l.productId)+'</select></label><label>مقدار<input name="quantity" required inputmode="decimal" value="'+esc(faDigits(l.quantity))+'"></label><label>قیمت خرید واحد به تومان<input name="unitPriceToman" required inputmode="numeric" value="'+esc(faDigits(l.unitPriceToman))+'"></label><label>تخفیف همین ردیف به تومان<input name="lineDiscountToman" inputmode="numeric" value="'+esc(faDigits(l.lineDiscountToman||0))+'"></label></div><p class="line-total" data-line-total>جمع ردیف پس از تخفیف: '+moneyFa(Math.max(0,Math.round(numInput(l.quantity)*numInput(l.unitPriceToman))-numInput(l.lineDiscountToman)))+'</p>'+(invoiceLines.length>1?'<div class="actions"><button type="button" class="button danger small" data-remove-invoice-line="'+i+'">حذف این ردیف از پیش‌نویس</button></div>':'')+'</div>').join('');
+ }
+ function readInvoiceLines(){
+  return $$('[data-invoice-line]').map(row=>({productId:row.querySelector('[name=productId]').value,quantity:row.querySelector('[name=quantity]').value,unitPriceToman:row.querySelector('[name=unitPriceToman]').value,lineDiscountToman:row.querySelector('[name=lineDiscountToman]').value||'0'}));
+ }
+ function invoicesHtml(){
+  const e=editingInvoice||{};
+  const defaultWarehouse=(pur.warehouses.find(x=>x.isDefault&&x.status==='active')||pur.warehouses.find(x=>x.status==='active')||{}).id||'';
+  const form='<details class="panel" id="invoice-panel" '+(editingInvoice||!purInvoices.length?'open':'')+'><summary>'+icon(editingInvoice?'pencil':'plus')+' '+(editingInvoice?'ویرایش پیش‌نویس فاکتور خرید':'ثبت فاکتور خرید داخلی')+'</summary>'
+  +'<p class="muted" style="text-align:center">این سند داخلی انبار است و صورت‌حساب رسمی مالیاتی نیست</p><form id="invoice-form" class="form"><div class="form-grid">'
+  +'<label>تأمین‌کننده<select name="supplierId" required>'+purSupplierOptions(e.supplierId,true)+'</select></label>'
+  +'<label>انبار مقصد<select name="warehouseId" required>'+purWarehouseOptions(e.warehouseId||defaultWarehouse)+'</select></label>'
+  +'<label>تاریخ فاکتور<input name="invoiceDate" type="date" required value="'+esc(e.invoiceDate||todayInput())+'"></label>'
+  +'<label>تاریخ سررسید<input name="dueDate" type="date" value="'+esc(e.dueDate||'')+'"></label>'
+  +'<label>شماره فاکتور تأمین‌کننده<input name="supplierInvoiceNumber" maxlength="80" value="'+esc(faDigits(e.supplierInvoiceNumber||''))+'"></label></div>'
+  +'<h3 style="text-align:center">اقلام خرید</h3><div id="invoice-lines">'+invoiceLineRows()+'</div><div class="actions"><button type="button" class="button secondary" id="add-invoice-line">'+icon('plus')+'افزودن قلم</button></div>'
+  +'<details class="panel"><summary>تخفیف، مالیات و هزینه‌ها</summary><div class="form-grid">'
+  +'<label>تخفیف کلی به تومان<input name="documentDiscountToman" inputmode="numeric" value="'+esc(faDigits(e.documentDiscountToman||0))+'"></label>'
+  +'<label>درصد مالیات<input name="taxPercent" inputmode="decimal" value="'+esc(faDigits(e.taxBps?e.taxBps/100:0))+'"></label>'
+  +'<label>هزینه حمل به تومان<input name="shippingToman" inputmode="numeric" value="'+esc(faDigits(e.shippingToman||0))+'"></label>'
+  +'<label>سایر هزینه‌ها به تومان<input name="otherChargesToman" inputmode="numeric" value="'+esc(faDigits(e.otherChargesToman||0))+'"></label></div></details>'
+  +'<label>توضیح<textarea name="notes" maxlength="1000" rows="2">'+esc(e.notes||'')+'</textarea></label>'
+  +'<p class="muted" style="text-align:center">پیش‌نویس موجودی و مانده را تغییر نمی‌دهد و نهایی‌سازی هر دو را از همان سند ثبت می‌کند</p>'
+  +'<div class="actions sticky-actions"><button class="button secondary" type="submit" data-finalize="0">ثبت پیش‌نویس</button><button class="button" type="submit" data-finalize="1">'+icon('check')+'ثبت و نهایی‌سازی</button>'+(editingInvoice?'<button class="button secondary" type="button" id="cancel-edit-invoice">لغو ویرایش</button>':'')+'</div></form></details>';
+  const list=purInvoices.length?'<div class="compact-grid">'+purInvoices.map(x=>'<article class="compact-card"><h3>'+esc(x.displayNumber)+' <span class="pill '+(x.status==='finalized'?'ok':x.status==='cancelled'?'bad':'warn')+'">'+docStatusFa(x.status)+'</span></h3><div class="meta"><span>'+esc(x.supplierName)+'</span><span>'+esc(x.warehouseName)+'</span><span>'+esc(faDigits(x.invoiceDate))+'</span></div><p><b>'+moneyFa(x.totalToman)+'</b></p>'+(x.status==='finalized'?'<p>مانده باز فاکتور: <b>'+moneyFa(x.openToman)+'</b></p>':'')+'<div class="item-actions"><button class="button secondary small" data-invoice-detail="'+esc(x.id)+'">جزئیات</button>'+(x.status==='draft'?'<button class="button secondary small" data-edit-invoice="'+esc(x.id)+'">ویرایش</button><button class="button small" data-finalize-invoice="'+esc(x.id)+'">نهایی‌سازی</button>':'')+(x.status==='finalized'?'<button class="button secondary small" data-return-invoice="'+esc(x.id)+'">برگشت خرید</button><button class="button secondary small" data-pay-supplier="'+esc(x.supplierId)+'">ثبت پرداخت</button>':'')+(x.status!=='cancelled'?'<button class="button danger small" data-cancel-invoice="'+esc(x.id)+'">لغو با دلیل</button>':'')+'</div><div id="invoice-detail-'+esc(x.id)+'"></div></article>').join('')+'</div>':'<p class="message">فاکتور خریدی با این جست‌وجو پیدا نشد</p>';
+  return form+list;
+ }
+ function suppliersHtml(){
+  const e=editingSupplier||{};
+  const form='<details class="panel" id="supplier-panel" '+(editingSupplier||!purSuppliers.length?'open':'')+'><summary>'+icon(editingSupplier?'pencil':'plus')+' '+(editingSupplier?'ویرایش تأمین‌کننده':'افزودن تأمین‌کننده')+'</summary><form id="supplier-form" class="form"><div class="form-grid">'
+  +'<label>نام تأمین‌کننده<input name="name" required maxlength="160" value="'+esc(e.name||'')+'"></label>'
+  +'<label>تلفن<input name="phone" inputmode="tel" maxlength="30" value="'+esc(faDigits(e.phone||''))+'"></label>'
+  +'<label>شهر<input name="city" maxlength="80" value="'+esc(e.city||'')+'"></label>'
+  +'<label>نام تحویل‌دهنده<input name="delivererName" maxlength="120" value="'+esc(e.delivererName||'')+'"></label>'
+  +'<label>روش تحویل<select name="deliveryMethod"><option value="at_supplier"'+(e.deliveryMethod==='at_supplier'?' selected':'')+'>تحویل در محل تأمین‌کننده</option><option value="by_supplier"'+(e.deliveryMethod==='by_supplier'?' selected':'')+'>ارسال توسط تأمین‌کننده</option><option value="two_way"'+(e.deliveryMethod==='two_way'?' selected':'')+'>تحویل دوطرفه</option></select></label>'
+  +'<label>هزینه حمل پیش‌فرض به تومان<input name="freightCostToman" inputmode="numeric" value="'+esc(faDigits(e.freightCostToman||0))+'"></label></div>'
+  +'<details class="panel"><summary>نشانی و شناسه‌ها</summary><div class="form-grid"><label>نشانی<textarea name="address" maxlength="500" rows="2">'+esc(e.address||'')+'</textarea></label>'
+  +'<label>کد اقتصادی<input name="economicCode" maxlength="30" value="'+esc(faDigits(e.economicCode||''))+'"></label>'
+  +'<label>شناسه ملی<input name="nationalId" maxlength="30" value="'+esc(faDigits(e.nationalId||''))+'"></label></div></details>'
+  +(!editingSupplier?'<label>مانده اول دوره به تومان<input name="openingBalanceToman" inputmode="numeric" value="۰"><span class="muted">عدد مثبت یعنی بدهی ما و عدد منفی یعنی طلب ما از تأمین‌کننده</span></label>':'')
+  +'<label>توضیح<textarea name="notes" maxlength="1000" rows="2">'+esc(e.notes||'')+'</textarea></label>'
+  +'<div class="actions sticky-actions"><button class="button">'+icon('check')+(editingSupplier?'ثبت ویرایش':'ثبت تأمین‌کننده')+'</button>'+(editingSupplier?'<button class="button secondary" type="button" id="cancel-edit-supplier">لغو ویرایش</button>':'')+'</div></form></details>';
+  const list=purSuppliers.length?'<div class="compact-grid">'+purSuppliers.map(x=>'<article class="compact-card"><h3>'+esc(x.name)+' <span class="pill '+(x.status==='active'?'ok':'warn')+'">'+docStatusFa(x.status)+'</span></h3><p>'+balanceHtml(x.balanceToman)+'</p><div class="meta">'+(x.phone?'<span dir="ltr">'+esc(faDigits(x.phone))+'</span>':'')+(x.city?'<span>'+esc(x.city)+'</span>':'')+'<span>خرید نهایی '+faDigits(x.finalizedPurchases)+'</span><span>کاتالوگ '+faDigits(x.catalogCount)+'</span></div><div class="item-actions"><button class="button secondary small" data-supplier-detail="'+esc(x.id)+'">جزئیات و سابقه</button><button class="button secondary small" data-edit-supplier="'+esc(x.id)+'">ویرایش</button>'+(x.status==='active'?'<button class="button danger small" data-supplier-status="'+esc(x.id)+'" data-next="archived">بایگانی</button>':'<button class="button small" data-supplier-status="'+esc(x.id)+'" data-next="active">فعال‌سازی دوباره</button>')+'</div></article>').join('')+'</div>':'<p class="message">تأمین‌کننده‌ای با این جست‌وجو پیدا نشد</p>';
+  return form+supplierDetailHtml()+list;
+ }
+ function supplierDetailHtml(){
+  if(!supplierDetail)return '';
+  const x=supplierDetail.item,c=editingCatalog||{};
+  const catalogForm='<details class="panel" '+(editingCatalog?'open':'')+'><summary>'+icon(editingCatalog?'pencil':'plus')+' '+(editingCatalog?'ویرایش کالای کاتالوگ':'افزودن به کاتالوگ تأمین‌کننده')+'</summary><form id="catalog-form" class="form"><div class="form-grid">'
+  +'<label>نام کالا<input name="name" required maxlength="160" value="'+esc(c.name||'')+'"></label><label>کد<input name="code" maxlength="64" value="'+esc(faDigits(c.code||''))+'"></label>'
+  +'<label>دسته<input name="categoryText" maxlength="100" value="'+esc(c.categoryText||'')+'"></label><label>رنگ<input name="color" maxlength="60" value="'+esc(c.color||'')+'"></label>'
+  +'<label>ابعاد یا اندازه<input name="dimensions" maxlength="120" value="'+esc(c.dimensions||'')+'"></label><label>واحد<input name="unitName" maxlength="60" value="'+esc(c.unitName||'')+'"></label>'
+  +'<label>قیمت خرید به تومان<input name="purchasePriceToman" inputmode="numeric" value="'+esc(faDigits(c.purchasePriceToman??''))+'"></label>'
+  +'<label>تعداد در کارتن<input name="qtyPerCarton" inputmode="decimal" value="'+esc(c.qtyPerCartonMilli?faDigits(c.qtyPerCartonMilli/1000):'')+'"></label>'
+  +'<label>قیمت کارتن به تومان<input name="cartonPriceToman" inputmode="numeric" value="'+esc(faDigits(c.cartonPriceToman??''))+'"></label></div>'
+  +'<label>توضیح<textarea name="notes" maxlength="500" rows="2">'+esc(c.notes||'')+'</textarea></label><p class="muted" style="text-align:center">کاتالوگ تأمین‌کننده موجودی انبار را تغییر نمی‌دهد</p>'
+  +'<div class="actions"><button class="button small">'+(editingCatalog?'ثبت ویرایش کاتالوگ':'ثبت کالای کاتالوگ')+'</button>'+(editingCatalog?'<button class="button secondary small" type="button" id="cancel-edit-catalog">لغو ویرایش</button>':'')+'</div></form></details>';
+  return '<section class="detail-box" id="supplier-detail"><h2>'+esc(x.name)+'</h2><p style="text-align:center">'+balanceHtml(x.balanceToman)+'</p><div class="meta">'
+  +(x.phone?'<span dir="ltr">'+esc(faDigits(x.phone))+'</span>':'')+(x.city?'<span>'+esc(x.city)+'</span>':'')+(x.address?'<span>'+esc(x.address)+'</span>':'')
+  +'<span>'+esc(deliveryFa(x.deliveryMethod))+'</span>'+(x.delivererName?'<span>تحویل‌دهنده: '+esc(x.delivererName)+'</span>':'')
+  +(x.economicCode?'<span>کد اقتصادی '+esc(faDigits(x.economicCode))+'</span>':'')+(x.nationalId?'<span>شناسه ملی '+esc(faDigits(x.nationalId))+'</span>':'')+'</div>'
+  +(x.notes?'<p style="text-align:center">'+esc(x.notes)+'</p>':'')
+  +'<details class="panel"><summary>فاکتورهای خرید این تأمین‌کننده</summary>'+(supplierDetail.invoices.length?supplierDetail.invoices.map(i=>'<article class="item"><h3>'+esc(i.displayNumber)+' - '+docStatusFa(i.status)+'</h3><div class="meta"><span>'+esc(faDigits(i.invoiceDate))+'</span><span>'+moneyFa(i.totalToman)+'</span><span>باز '+moneyFa(i.openToman)+'</span></div></article>').join(''):'<p>فاکتوری نیست</p>')+'</details>'
+  +'<details class="panel"><summary>پرداخت‌های این تأمین‌کننده</summary>'+(supplierDetail.payments.length?supplierDetail.payments.map(i=>'<article class="item"><h3>'+moneyFa(i.amountToman)+' - '+docStatusFa(i.status)+'</h3><div class="meta"><span>'+esc(methodFa(i.method))+'</span><span>'+esc(faDigits(i.paymentDate))+'</span>'+(i.reference?'<span>پیگیری '+esc(faDigits(i.reference))+'</span>':'')+'</div></article>').join(''):'<p>پرداختی نیست</p>')+'</details>'
+  +'<details class="panel"><summary>برگشت‌های خرید این تأمین‌کننده</summary>'+(supplierDetail.returns.length?supplierDetail.returns.map(i=>'<article class="item"><h3>'+esc(i.displayNumber)+' - '+docStatusFa(i.status)+'</h3><div class="meta"><span>فاکتور اصلی '+esc(i.originalDisplayNumber)+'</span><span>'+moneyFa(i.totalToman)+'</span><span>'+esc(i.reason)+'</span></div></article>').join(''):'<p>برگشتی نیست</p>')+'</details>'
+  +'<details class="panel"><summary>دفتر مانده تأمین‌کننده</summary>'+(supplierDetail.ledger.length?supplierDetail.ledger.map(i=>'<article class="item"><h3>'+esc({opening:'مانده اول دوره',purchase:'خرید',purchase_return:'برگشت خرید',payment:'پرداخت',payment_reversal:'برگشت پرداخت',purchase_cancellation:'لغو خرید'}[i.entryType]||i.entryType)+'</h3><div class="meta"><span>'+esc(faDigits(i.occurredDate))+'</span><span>'+(i.signedAmountToman>0?'افزایش بدهی ':'کاهش بدهی ')+moneyFa(Math.abs(i.signedAmountToman))+'</span></div></article>').join(''):'<p>گردشی نیست</p>')+'</details>'
+  +'<details class="panel" open><summary>کاتالوگ کالاهای این تأمین‌کننده</summary>'+catalogForm+(supplierDetail.catalog.length?supplierDetail.catalog.map(i=>'<article class="item"><h3>'+esc(i.name)+' <span class="pill '+(i.status==='active'?'ok':'warn')+'">'+docStatusFa(i.status)+'</span></h3><div class="meta">'+(i.code?'<span>کد '+esc(faDigits(i.code))+'</span>':'')+(i.categoryText?'<span>'+esc(i.categoryText)+'</span>':'')+(i.color?'<span>'+esc(i.color)+'</span>':'')+(i.dimensions?'<span>'+esc(i.dimensions)+'</span>':'')+(i.purchasePriceToman!==null?'<span>قیمت خرید '+moneyFa(i.purchasePriceToman)+'</span>':'')+(i.qtyPerCartonMilli?'<span>در کارتن '+qtyFa(i.qtyPerCartonMilli)+'</span>':'')+(i.cartonPriceToman!==null?'<span>قیمت کارتن '+moneyFa(i.cartonPriceToman)+'</span>':'')+'</div><div class="item-actions"><button class="button secondary small" data-edit-catalog="'+esc(i.id)+'">ویرایش</button>'+(i.status==='active'?'<button class="button danger small" data-catalog-status="'+esc(i.id)+'" data-next="archived">بایگانی</button>':'<button class="button small" data-catalog-status="'+esc(i.id)+'" data-next="active">فعال‌سازی دوباره</button>')+'</div></article>').join(''):'<p>کاتالوگ خالی است</p>')+'</details></section>';
+ }
+ function paymentsHtml(){
+  const open=purInvoices.filter(x=>x.status==='finalized'&&x.openToman>0);
+  const form='<details class="panel" open><summary>'+icon('plus')+' ثبت پرداخت به تأمین‌کننده</summary><form id="payment-form" class="form"><div class="form-grid">'
+  +'<label>تأمین‌کننده<select name="supplierId" required>'+purSupplierOptions('',false)+'</select></label>'
+  +'<label>مبلغ پرداخت به تومان<input name="amountToman" required inputmode="numeric"></label>'
+  +'<label>روش پرداخت<select name="method"><option value="transfer">انتقال بانکی</option><option value="cash">نقدی</option><option value="card">کارت</option><option value="cheque">چک</option><option value="other">سایر</option></select></label>'
+  +'<label>تاریخ پرداخت<input name="paymentDate" type="date" required value="'+todayInput()+'"></label>'
+  +'<label>شماره پیگیری<input name="reference" maxlength="120"></label></div>'
+  +'<details class="panel"><summary>تخصیص به یک فاکتور مشخص</summary><div class="form-grid"><label>فاکتور باز<select name="allocationInvoiceId"><option value="">خودکار از قدیمی‌ترین فاکتور باز</option>'+open.map(x=>'<option value="'+esc(x.id)+'" data-supplier="'+esc(x.supplierId)+'">'+esc(x.supplierName)+' - '+esc(x.displayNumber)+' - باز '+moneyFa(x.openToman)+'</option>').join('')+'</select></label>'
+  +'<label>مبلغ تخصیص به همان فاکتور<input name="allocationAmountToman" inputmode="numeric" placeholder="اگر خالی باشد کل پرداخت تا سقف مانده فاکتور"></label></div><p class="muted" style="text-align:center">پرداخت اضافه از بدهی، به صورت طلب شما از تأمین‌کننده در مانده می‌ماند</p></details>'
+  +'<label>توضیح<textarea name="notes" maxlength="1000" rows="2"></textarea></label>'
+  +'<div class="actions sticky-actions"><button class="button">'+icon('check')+'ثبت پرداخت</button></div></form></details>';
+  const list=purPayments.length?'<div class="compact-grid">'+purPayments.map(x=>'<article class="compact-card"><h3>'+esc(x.supplierName)+' <span class="pill '+(x.status==='posted'?'ok':'warn')+'">'+(x.kind==='reversal'?'سند برگشت پرداخت':docStatusFa(x.status))+'</span></h3><p><b>'+moneyFa(x.amountToman)+'</b></p><div class="meta"><span>'+esc(methodFa(x.method))+'</span><span>'+esc(faDigits(x.paymentDate))+'</span>'+(x.reference?'<span>پیگیری '+esc(faDigits(x.reference))+'</span>':'')+'<span>تخصیص فعال '+moneyFa(x.allocatedToman)+'</span></div>'+(x.reversalReason?'<p>'+esc(x.reversalReason)+'</p>':'')+(x.kind==='payment'&&x.status==='posted'?'<div class="item-actions"><button class="button danger small" data-reverse-payment="'+esc(x.id)+'">برگشت پرداخت با دلیل</button></div>':'')+'</article>').join('')+'</div>':'<p class="message">پرداختی ثبت نشده است</p>';
+  return form+list;
+ }
+ function returnLineRows(){
+  if(!returnInvoiceDetail)return '<p class="muted" style="text-align:center">اول فاکتور اصلی را انتخاب کنید تا اقلام قابل برگشت بیاید</p>';
+  const items=returnInvoiceDetail.items.filter(x=>x.remainingQtyMilli>0||returnLines.some(l=>l.originalItemId===x.id));
+  return returnLines.map((l,i)=>'<div class="line-row" data-return-line="'+i+'"><div class="form-grid"><label>قلم فاکتور اصلی<select name="originalItemId" required><option value="">انتخاب قلم</option>'+items.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===l.originalItemId?' selected':'')+'>'+esc(x.productName)+' - باقی‌مانده '+qtyFa(x.remainingQtyMilli)+' '+esc(x.unitName)+' - قیمت اصلی '+moneyFa(x.unitPriceToman)+'</option>').join('')+'</select></label><label>مقدار برگشت<input name="quantity" required inputmode="decimal" value="'+esc(faDigits(l.quantity))+'"></label></div>'+(returnLines.length>1?'<div class="actions"><button type="button" class="button danger small" data-remove-return-line="'+i+'">حذف این ردیف از پیش‌نویس</button></div>':'')+'</div>').join('');
+ }
+ function readReturnLines(){return $$('[data-return-line]').map(row=>({originalItemId:row.querySelector('[name=originalItemId]').value,quantity:row.querySelector('[name=quantity]').value}))}
+ function returnsHtml(){
+  const e=editingReturn||{};
+  const finalized=purInvoices.filter(x=>x.status==='finalized');
+  const selectedInvoice=e.originalInvoiceId||(returnInvoiceDetail?returnInvoiceDetail.item.id:'');
+  const form='<details class="panel" id="return-panel" '+(editingReturn||!purReturns.length?'open':'')+'><summary>'+icon(editingReturn?'pencil':'plus')+' '+(editingReturn?'ویرایش پیش‌نویس برگشت خرید':'ثبت برگشت خرید')+'</summary><form id="return-form" class="form"><div class="form-grid">'
+  +'<label>فاکتور خرید اصلی<select name="originalInvoiceId" id="return-invoice" required><option value="">انتخاب فاکتور نهایی</option>'+finalized.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===selectedInvoice?' selected':'')+'>'+esc(x.supplierName)+' - '+esc(x.displayNumber)+' - '+moneyFa(x.totalToman)+'</option>').join('')+'</select></label>'
+  +'<label>انبار خروج برگشت<select name="warehouseId" required>'+purWarehouseOptions(e.warehouseId||(returnInvoiceDetail?returnInvoiceDetail.item.warehouseId:''))+'</select></label>'
+  +'<label>تاریخ برگشت<input name="returnDate" type="date" required value="'+esc(e.returnDate||todayInput())+'"></label>'
+  +'<label>دلیل برگشت<input name="reason" required maxlength="500" value="'+esc(e.reason||'')+'" placeholder="مثلاً کالای آسیب‌دیده"></label></div>'
+  +'<h3 style="text-align:center">اقلام برگشتی با قیمت فاکتور اصلی</h3><div id="return-lines">'+returnLineRows()+'</div><div class="actions"><button type="button" class="button secondary" id="add-return-line">'+icon('plus')+'افزودن قلم برگشت</button></div>'
+  +'<details class="panel"><summary>اصلاح تخفیف، مالیات و حمل برگشت</summary><div class="form-grid">'
+  +'<label>تخفیف کلی برگشت به تومان<input name="documentDiscountToman" inputmode="numeric" value="'+esc(faDigits(e.documentDiscountToman||0))+'"></label>'
+  +'<label>مالیات برگشت به تومان<input name="taxToman" inputmode="numeric" value="'+esc(faDigits(e.taxToman||0))+'"></label>'
+  +'<label>هزینه حمل برگشت به تومان<input name="shippingToman" inputmode="numeric" value="'+esc(faDigits(e.shippingToman||0))+'"></label></div></details>'
+  +'<label>توضیح<textarea name="notes" maxlength="1000" rows="2">'+esc(e.notes||'')+'</textarea></label>'
+  +'<p class="muted" style="text-align:center">برگشت نهایی موجودی را کم می‌کند و اگر موجودی کافی نباشد سند ثبت نمی‌شود</p>'
+  +'<div class="actions sticky-actions"><button class="button secondary" type="submit" data-finalize="0">ثبت پیش‌نویس</button><button class="button" type="submit" data-finalize="1">'+icon('check')+'ثبت و نهایی‌سازی</button>'+(editingReturn?'<button class="button secondary" type="button" id="cancel-edit-return">لغو ویرایش</button>':'')+'</div></form></details>';
+  const list=purReturns.length?'<div class="compact-grid">'+purReturns.map(x=>'<article class="compact-card"><h3>'+esc(x.displayNumber)+' <span class="pill '+(x.status==='finalized'?'ok':x.status==='cancelled'?'bad':'warn')+'">'+docStatusFa(x.status)+'</span></h3><div class="meta"><span>'+esc(x.supplierName)+'</span><span>اصلی '+esc(x.originalDisplayNumber)+'</span><span>'+esc(faDigits(x.returnDate))+'</span></div><p><b>'+moneyFa(x.totalToman)+'</b></p><p>'+esc(x.reason)+'</p><div class="item-actions"><button class="button secondary small" data-return-detail="'+esc(x.id)+'">جزئیات</button>'+(x.status==='draft'?'<button class="button secondary small" data-edit-return="'+esc(x.id)+'">ویرایش</button><button class="button small" data-finalize-return="'+esc(x.id)+'">نهایی‌سازی</button><button class="button danger small" data-cancel-return="'+esc(x.id)+'">لغو پیش‌نویس</button>':'')+'</div><div id="return-detail-'+esc(x.id)+'"></div></article>').join('')+'</div>':'<p class="message">برگشت خریدی ثبت نشده است</p>';
+  return form+list;
+ }
+ async function loadPurchases(){
+  const invoiceParams=new URLSearchParams();if(purFilter.q)invoiceParams.set('q',purFilter.q);if(purFilter.status)invoiceParams.set('status',purFilter.status);if(purFilter.supplierId)invoiceParams.set('supplierId',purFilter.supplierId);
+  const supplierParams=new URLSearchParams();if(purFilter.q)supplierParams.set('q',purFilter.q);if(purFilter.status)supplierParams.set('status',purFilter.status);if(purFilter.balance)supplierParams.set('balance',purFilter.balance);
+  const [boot,suppliers,invoices,payments,returns]=await Promise.all([
+   api('/api/purchases/bootstrap'),api('/api/purchases/suppliers?'+supplierParams.toString()),
+   api('/api/purchases/invoices?'+invoiceParams.toString()),api('/api/purchases/payments'),api('/api/purchases/returns')]);
+  pur=boot;purSuppliers=suppliers.items;purInvoices=invoices.items;purPayments=payments.items;purReturns=returns.items;
+  if(purTab==='suppliers'&&supplierDetail){
+   try{supplierDetail=await api('/api/purchases/suppliers/'+supplierDetail.item.id)}catch{supplierDetail=null}
+  }
+ }
+ async function renderPurchases(messageText){
+  root.innerHTML='<section class="card">'+nav('purchases')+'<p class="message">در حال دریافت خرید و تأمین‌کننده…</p></section>';bindNav();
+  try{
+   await loadPurchases();
+   const s=pur.summary;
+   const tabs=[['invoices','receiptText','فاکتور خرید'],['suppliers','truck','تأمین‌کننده'],['payments','check','پرداخت'],['returns','history','برگشت خرید']];
+   const filterHtml=purTab==='invoices'||purTab==='suppliers'
+    ?'<form id="purchase-filter" class="toolbar"><input id="pur-q" placeholder="جست‌وجو" value="'+esc(purFilter.q)+'"><select id="pur-status"><option value="">همه وضعیت‌ها</option>'+(purTab==='invoices'?'<option value="draft">پیش‌نویس</option><option value="finalized">نهایی‌شده</option><option value="cancelled">لغوشده</option>':'<option value="active">فعال</option><option value="archived">بایگانی</option>')+'</select>'
+      +(purTab==='invoices'?'<select id="pur-supplier"><option value="">همه تأمین‌کننده‌ها</option>'+purSupplierOptions(purFilter.supplierId,false)+'</select>':'<select id="pur-balance"><option value="">همه مانده‌ها</option><option value="payable">بدهی ما</option><option value="credit">طلب ما</option><option value="zero">تسویه</option></select>')
+      +'<button class="button small">'+icon('search')+'جست‌وجو</button></form>':'';
+   const body=purTab==='invoices'?invoicesHtml():purTab==='suppliers'?suppliersHtml():purTab==='payments'?paymentsHtml():returnsHtml();
+   root.innerHTML='<section class="card">'+nav('purchases')+'<div class="hero-icon">'+icon('truck')+'</div><h1>خرید و تأمین‌کننده</h1>'
+   +'<div class="grid"><div class="stat"><span>مانده خالص تأمین‌کنندگان</span><b>'+balanceHtml(s.netBalanceToman)+'</b></div><div class="stat"><span>فاکتور باز</span><b>'+faDigits(s.openInvoices)+' - '+moneyFa(s.openToman)+'</b></div><div class="stat"><span>پیش‌نویس خرید</span><b>'+faDigits(s.draftInvoices)+'</b></div><div class="stat"><span>تأمین‌کننده فعال</span><b>'+faDigits(s.activeSuppliers)+'</b></div></div>'
+   +'<nav class="purchase-tabs" aria-label="بخش‌های خرید">'+tabs.map(t=>'<button type="button" class="tab '+(purTab===t[0]?'active':'')+'" data-pur-tab="'+t[0]+'">'+icon(t[1])+t[2]+'</button>').join('')+'</nav>'
+   +'<p id="message" class="message" role="status"></p>'+filterHtml+body+'</section>';
+   bindNav();bindPurchases();
+   const statusEl=$('#pur-status');if(statusEl)statusEl.value=purFilter.status;
+   const balanceEl=$('#pur-balance');if(balanceEl)balanceEl.value=purFilter.balance;
+   if(messageText)msg(messageText,true);
+  }catch(e){root.innerHTML='<section class="card">'+nav('purchases')+'<p class="message error">'+esc(e.message)+'</p></section>';bindNav()}
+ }
+ function bindPurchases(){
+  $$('[data-pur-tab]').forEach(b=>b.addEventListener('click',()=>{purTab=b.dataset.purTab;purFilter.status='';renderPurchases()}));
+  const filter=$('#purchase-filter');
+  if(filter)filter.addEventListener('submit',e=>{e.preventDefault();purFilter.q=$('#pur-q').value.trim();purFilter.status=$('#pur-status').value;const sup=$('#pur-supplier');purFilter.supplierId=sup?sup.value:'';const bal=$('#pur-balance');purFilter.balance=bal?bal.value:'';renderPurchases()});
+  const invoiceForm=$('#invoice-form');
+  if(invoiceForm){
+   $('#add-invoice-line').addEventListener('click',()=>{invoiceLines=readInvoiceLines();invoiceLines.push({productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'});$('#invoice-lines').innerHTML=invoiceLineRows();bindInvoiceLineButtons()});
+   bindInvoiceLineButtons();
+   invoiceForm.addEventListener('input',()=>{$$('[data-invoice-line]').forEach(row=>{const q=numInput(row.querySelector('[name=quantity]').value),p=numInput(row.querySelector('[name=unitPriceToman]').value),d=numInput(row.querySelector('[name=lineDiscountToman]').value);row.querySelector('[data-line-total]').textContent='جمع ردیف پس از تخفیف: '+moneyFa(Math.max(0,Math.round(q*p)-d))})});
+   invoiceForm.addEventListener('submit',async e=>{
+    e.preventDefault();const finalize=e.submitter&&e.submitter.dataset.finalize==='1';const data=formData(invoiceForm);data.items=readInvoiceLines();data.finalize=finalize;
+    if(!data.dueDate)delete data.dueDate;
+    try{
+     let d;
+     if(editingInvoice){d=await api('/api/purchases/invoices/'+editingInvoice.id,{method:'PUT',body:JSON.stringify(data)});if(finalize)d=await api('/api/purchases/invoices/'+editingInvoice.id+'/finalize',{method:'POST',body:'{}'})}
+     else{if(!invoiceRequestId)invoiceRequestId=newRequestId();data.clientRequestId=invoiceRequestId;d=await api('/api/purchases/invoices',{method:'POST',body:JSON.stringify(data)});invoiceRequestId=''}
+     editingInvoice=null;invoiceLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];await renderPurchases(d.message);
+    }catch(err){msg(err.message)}
+   });
+   const cancel=$('#cancel-edit-invoice');if(cancel)cancel.addEventListener('click',()=>{editingInvoice=null;invoiceLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];renderPurchases()});
+  }
+  $$('[data-invoice-detail]').forEach(b=>b.addEventListener('click',async()=>{
+   const box=document.getElementById('invoice-detail-'+b.dataset.invoiceDetail);
+   if(box.innerHTML){box.innerHTML='';return}
+   try{const d=await api('/api/purchases/invoices/'+b.dataset.invoiceDetail);box.innerHTML='<div class="detail-box">'+d.items.map(x=>'<div class="stock-list"><div><span>'+esc(x.productName)+' - '+qtyFa(x.qtyMilli)+' '+esc(x.unitName)+' × '+moneyFa(x.unitPriceToman)+'</span><b>'+moneyFa(x.lineTotalToman)+'</b></div></div>').join('')+'<div class="meta"><span>جمع '+moneyFa(d.item.subtotalToman)+'</span><span>تخفیف ردیف '+moneyFa(d.item.lineDiscountToman)+'</span><span>تخفیف کلی '+moneyFa(d.item.documentDiscountToman)+'</span><span>مالیات '+moneyFa(d.item.taxToman)+'</span><span>حمل '+moneyFa(d.item.shippingToman)+'</span><span>سایر '+moneyFa(d.item.otherChargesToman)+'</span><span>نهایی '+moneyFa(d.item.totalToman)+'</span></div></div>'}catch(e){msg(e.message)}
+  }));
+  $$('[data-edit-invoice]').forEach(b=>b.addEventListener('click',async()=>{try{const d=await api('/api/purchases/invoices/'+b.dataset.editInvoice);editingInvoice=d.item;invoiceLines=d.items.map(x=>({productId:x.productId,quantity:String(x.qtyMilli/1000),unitPriceToman:String(x.unitPriceToman),lineDiscountToman:String(x.lineDiscountToman)}));await renderPurchases();const el=$('#invoice-panel');if(el)el.scrollIntoView({behavior:'smooth'})}catch(e){msg(e.message)}}));
+  $$('[data-finalize-invoice]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('فاکتور نهایی شود؟ موجودی و مانده تأمین‌کننده ثبت می‌شود و ویرایش مستقیم آن ممکن نیست'))return;try{const d=await api('/api/purchases/invoices/'+b.dataset.finalizeInvoice+'/finalize',{method:'POST',body:'{}'});await renderPurchases(d.message)}catch(e){msg(e.message)}}));
+  $$('[data-cancel-invoice]').forEach(b=>b.addEventListener('click',async()=>{const reason=prompt('دلیل لغو فاکتور را بنویسید');if(!reason)return;try{const d=await api('/api/purchases/invoices/'+b.dataset.cancelInvoice+'/cancel',{method:'POST',body:JSON.stringify({reason})});await renderPurchases(d.message)}catch(e){msg(e.message)}}));
+  $$('[data-return-invoice]').forEach(b=>b.addEventListener('click',async()=>{try{returnInvoiceDetail=await api('/api/purchases/invoices/'+b.dataset.returnInvoice);editingReturn=null;returnLines=[{originalItemId:'',quantity:'1'}];purTab='returns';await renderPurchases()}catch(e){msg(e.message)}}));
+  $$('[data-pay-supplier]').forEach(b=>b.addEventListener('click',async()=>{purTab='payments';await renderPurchases();const sel=document.querySelector('#payment-form [name=supplierId]');if(sel)sel.value=b.dataset.paySupplier}));
+  const supplierForm=$('#supplier-form');
+  if(supplierForm)supplierForm.addEventListener('submit',async e=>{
+   e.preventDefault();const data=formData(supplierForm);
+   try{
+    let d;
+    if(editingSupplier)d=await api('/api/purchases/suppliers/'+editingSupplier.id,{method:'PUT',body:JSON.stringify(data)});
+    else{if(!supplierRequestId)supplierRequestId=newRequestId();data.clientRequestId=supplierRequestId;d=await api('/api/purchases/suppliers',{method:'POST',body:JSON.stringify(data)});supplierRequestId=''}
+    editingSupplier=null;await renderPurchases(d.message);
+   }catch(err){msg(err.message)}
+  });
+  const cancelSupplier=$('#cancel-edit-supplier');if(cancelSupplier)cancelSupplier.addEventListener('click',()=>{editingSupplier=null;renderPurchases()});
+  $$('[data-edit-supplier]').forEach(b=>b.addEventListener('click',()=>{editingSupplier=purSuppliers.find(x=>x.id===b.dataset.editSupplier);renderPurchases().then(()=>{const el=$('#supplier-panel');if(el)el.scrollIntoView({behavior:'smooth'})})}));
+  $$('[data-supplier-status]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('وضعیت تأمین‌کننده تغییر کند؟ مانده و سابقه او حفظ می‌شود'))return;try{const d=await api('/api/purchases/suppliers/'+b.dataset.supplierStatus+'/status',{method:'POST',body:JSON.stringify({status:b.dataset.next})});await renderPurchases(d.message)}catch(e){msg(e.message)}}));
+  $$('[data-supplier-detail]').forEach(b=>b.addEventListener('click',async()=>{try{supplierDetail=await api('/api/purchases/suppliers/'+b.dataset.supplierDetail);editingCatalog=null;await renderPurchases();const el=$('#supplier-detail');if(el)el.scrollIntoView({behavior:'smooth'})}catch(e){msg(e.message)}}));
+  const catalogForm=$('#catalog-form');
+  if(catalogForm)catalogForm.addEventListener('submit',async e=>{
+   e.preventDefault();const data=formData(catalogForm);
+   try{
+    const d=editingCatalog?await api('/api/purchases/suppliers/'+supplierDetail.item.id+'/catalog/'+editingCatalog.id,{method:'PUT',body:JSON.stringify(data)})
+     :await api('/api/purchases/suppliers/'+supplierDetail.item.id+'/catalog',{method:'POST',body:JSON.stringify(data)});
+    editingCatalog=null;await renderPurchases(d.message);
+   }catch(err){msg(err.message)}
+  });
+  const cancelCatalog=$('#cancel-edit-catalog');if(cancelCatalog)cancelCatalog.addEventListener('click',()=>{editingCatalog=null;renderPurchases()});
+  $$('[data-edit-catalog]').forEach(b=>b.addEventListener('click',()=>{editingCatalog=supplierDetail.catalog.find(x=>x.id===b.dataset.editCatalog);renderPurchases()}));
+  $$('[data-catalog-status]').forEach(b=>b.addEventListener('click',async()=>{try{const d=await api('/api/purchases/suppliers/'+supplierDetail.item.id+'/catalog/'+b.dataset.catalogStatus+'/status',{method:'POST',body:JSON.stringify({status:b.dataset.next})});await renderPurchases(d.message)}catch(e){msg(e.message)}}));
+  const paymentForm=$('#payment-form');
+  if(paymentForm)paymentForm.addEventListener('submit',async e=>{
+   e.preventDefault();const data=formData(paymentForm);const allocationInvoiceId=data.allocationInvoiceId,allocationAmount=data.allocationAmountToman;
+   delete data.allocationInvoiceId;delete data.allocationAmountToman;
+   if(allocationInvoiceId)data.allocations=[{invoiceId:allocationInvoiceId,amountToman:allocationAmount||data.amountToman}];
+   try{if(!paymentRequestId)paymentRequestId=newRequestId();data.clientRequestId=paymentRequestId;const d=await api('/api/purchases/payments',{method:'POST',body:JSON.stringify(data)});paymentRequestId='';await renderPurchases(d.message)}catch(err){msg(err.message)}
+  });
+  $$('[data-reverse-payment]').forEach(b=>b.addEventListener('click',async()=>{const reason=prompt('دلیل برگشت پرداخت را بنویسید');if(!reason)return;try{const d=await api('/api/purchases/payments/'+b.dataset.reversePayment+'/reverse',{method:'POST',body:JSON.stringify({reason})});await renderPurchases(d.message)}catch(e){msg(e.message)}}));
+  const returnForm=$('#return-form');
+  if(returnForm){
+   const invoiceSelect=$('#return-invoice');
+   invoiceSelect.addEventListener('change',async()=>{if(!invoiceSelect.value){returnInvoiceDetail=null;returnLines=[{originalItemId:'',quantity:'1'}];$('#return-lines').innerHTML=returnLineRows();return}try{returnInvoiceDetail=await api('/api/purchases/invoices/'+invoiceSelect.value);returnLines=[{originalItemId:'',quantity:'1'}];$('#return-lines').innerHTML=returnLineRows();bindReturnLineButtons()}catch(e){msg(e.message)}});
+   $('#add-return-line').addEventListener('click',()=>{returnLines=readReturnLines();returnLines.push({originalItemId:'',quantity:'1'});$('#return-lines').innerHTML=returnLineRows();bindReturnLineButtons()});
+   bindReturnLineButtons();
+   returnForm.addEventListener('submit',async e=>{
+    e.preventDefault();const finalize=e.submitter&&e.submitter.dataset.finalize==='1';const data=formData(returnForm);data.items=readReturnLines();data.finalize=finalize;
+    try{
+     let d;
+     if(editingReturn){d=await api('/api/purchases/returns/'+editingReturn.id,{method:'PUT',body:JSON.stringify(data)});if(finalize)d=await api('/api/purchases/returns/'+editingReturn.id+'/finalize',{method:'POST',body:'{}'})}
+     else{if(!returnRequestId)returnRequestId=newRequestId();data.clientRequestId=returnRequestId;d=await api('/api/purchases/returns',{method:'POST',body:JSON.stringify(data)});returnRequestId=''}
+     editingReturn=null;returnInvoiceDetail=null;returnLines=[{originalItemId:'',quantity:'1'}];await renderPurchases(d.message);
+    }catch(err){msg(err.message)}
+   });
+   const cancel=$('#cancel-edit-return');if(cancel)cancel.addEventListener('click',()=>{editingReturn=null;returnInvoiceDetail=null;returnLines=[{originalItemId:'',quantity:'1'}];renderPurchases()});
+  }
+  $$('[data-return-detail]').forEach(b=>b.addEventListener('click',async()=>{
+   const box=document.getElementById('return-detail-'+b.dataset.returnDetail);if(box.innerHTML){box.innerHTML='';return}
+   try{const d=await api('/api/purchases/returns/'+b.dataset.returnDetail);box.innerHTML='<div class="detail-box">'+d.items.map(x=>'<div class="stock-list"><div><span>'+esc(x.productName)+' - '+qtyFa(x.qtyMilli)+' '+esc(x.unitName)+'</span><b>'+moneyFa(x.lineTotalToman)+'</b></div></div>').join('')+'</div>'}catch(e){msg(e.message)}
+  }));
+  $$('[data-edit-return]').forEach(b=>b.addEventListener('click',async()=>{try{const d=await api('/api/purchases/returns/'+b.dataset.editReturn);editingReturn=d.item;returnInvoiceDetail=await api('/api/purchases/invoices/'+d.item.originalInvoiceId);returnLines=d.items.map(x=>({originalItemId:x.originalItemId,quantity:String(x.qtyMilli/1000)}));await renderPurchases();const el=$('#return-panel');if(el)el.scrollIntoView({behavior:'smooth'})}catch(e){msg(e.message)}}));
+  $$('[data-finalize-return]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('برگشت خرید نهایی شود؟ موجودی و مانده تأمین‌کننده کم می‌شود'))return;try{const d=await api('/api/purchases/returns/'+b.dataset.finalizeReturn+'/finalize',{method:'POST',body:'{}'});await renderPurchases(d.message)}catch(e){msg(e.message)}}));
+  $$('[data-cancel-return]').forEach(b=>b.addEventListener('click',async()=>{const reason=prompt('دلیل لغو پیش‌نویس برگشت را بنویسید');if(!reason)return;try{const d=await api('/api/purchases/returns/'+b.dataset.cancelReturn+'/cancel',{method:'POST',body:JSON.stringify({reason})});await renderPurchases(d.message)}catch(e){msg(e.message)}}));
+ }
+ function bindInvoiceLineButtons(){
+  $$('[data-remove-invoice-line]').forEach(b=>b.addEventListener('click',()=>{invoiceLines=readInvoiceLines();invoiceLines.splice(Number(b.dataset.removeInvoiceLine),1);$('#invoice-lines').innerHTML=invoiceLineRows();bindInvoiceLineButtons()}));
+  $$('[data-invoice-line] select[name=productId]').forEach(sel=>sel.addEventListener('change',()=>{
+   const product=pur.products.find(x=>x.id===sel.value);const row=sel.closest('[data-invoice-line]');const price=row.querySelector('[name=unitPriceToman]');
+   if(product&&product.purchasePriceToman!==null&&!price.value)price.value=faDigits(product.purchasePriceToman);
+  }));
+ }
+ function bindReturnLineButtons(){
+  $$('[data-remove-return-line]').forEach(b=>b.addEventListener('click',()=>{returnLines=readReturnLines();returnLines.splice(Number(b.dataset.removeReturnLine),1);$('#return-lines').innerHTML=returnLineRows();bindReturnLineButtons()}));
  }
  async function renderWarehouses(messageText){
   root.innerHTML='<section class="card">'+nav('warehouses')+'<p class="message">در حال دریافت انبارها…</p></section>';bindNav();
@@ -592,8 +874,9 @@ if(page==='admin'){
   +'<div class="meta"><span>ثبت‌نام: '+statusPill(x.registrationStatus||'approved')+'</span><span>راه‌اندازی: '+statusPill(x.onboardingStatus)+'</span><span>صنف: '+esc(x.tradeLabel||'تنظیم نشده')+'</span><span>اشتراک: '+statusPill(x.subscriptionStatus)+'</span><span>پایان دسترسی: '+esc(faDate(x.accessUntil))+'</span>'+(x.paidUntil?'<span>پرداخت تا: '+esc(faDate(x.paidUntil))+'</span>':'')+'</div>'
   +'<div class="meta"><span>آخرین ورود مالک: '+esc(faDate(x.ownerLastLoginAt))+'</span><span>آخرین فعالیت: '+esc(faDate(x.lastActivityAt))+'</span><span>نشست فعال: '+faDigits(x.activeSessions)+'</span><span>کاربران: '+faDigits(x.userCount)+'</span></div>'
   +(x.suspensionReason?'<p class="message error">دلیل تعلیق: '+esc(x.suspensionReason)+'</p>':'')
-  +'<h4>موجودی همین کسب‌وکار</h4><div class="meta"><span>کالای فعال '+faDigits(x.inventory.activeProducts)+'</span><span>متوقف '+faDigits(x.inventory.pausedProducts)+'</span><span>بایگانی '+faDigits(x.inventory.archivedProducts)+'</span><span>دسته فعال '+faDigits(x.inventory.activeCategories)+'</span><span>انبار فعال '+faDigits(x.inventory.activeWarehouses)+'</span><span>کم‌موجود '+faDigits(x.inventory.lowStockItems)+'</span><span>'+(x.inventory.lastMovementAt?'آخرین حرکت: '+esc(x.inventory.lastMovementProduct||'')+' در '+esc(faDate(x.inventory.lastMovementAt)):'حرکت موجودی ندارد')+'</span></div>'
-  +(x.onboardingPreview&&x.onboardingPreview.length?'<h4>بخش‌های آماده‌شده از راه‌اندازی</h4><ul class="preview-list">'+x.onboardingPreview.map(v=>'<li>'+icon('check')+'<span>'+esc(v)+'</span></li>').join('')+'</ul>':'')
+  +'<details class="panel"><summary>خرید و تأمین‌کننده همین کسب‌وکار</summary><div class="meta"><span>تأمین‌کننده فعال '+faDigits(x.purchases.activeSuppliers)+'</span><span>بایگانی '+faDigits(x.purchases.archivedSuppliers)+'</span><span>مانده خالص تأمین‌کنندگان '+faDigits(x.purchases.supplierBalanceToman.toLocaleString('en-US'))+' تومان</span><span>فاکتور نهایی '+faDigits(x.purchases.finalizedPurchases)+'</span><span>جمع خرید نهایی '+faDigits(x.purchases.finalizedPurchaseTotalToman.toLocaleString('en-US'))+' تومان</span><span>پیش‌نویس '+faDigits(x.purchases.draftPurchases)+'</span><span>فاکتور باز '+faDigits(x.purchases.openPurchaseInvoices)+' به مبلغ '+faDigits(x.purchases.openPurchaseToman.toLocaleString('en-US'))+' تومان</span><span>برگشت نهایی '+faDigits(x.purchases.finalizedReturns)+' به مبلغ '+faDigits(x.purchases.finalizedReturnTotalToman.toLocaleString('en-US'))+' تومان</span><span>پرداخت به تأمین‌کننده '+faDigits(x.purchases.supplierPaymentsTotalToman.toLocaleString('en-US'))+' تومان</span><span>'+(x.purchases.lastPurchaseDate?'آخرین خرید '+esc(faDigits(x.purchases.lastPurchaseDate)):'خرید نهایی ندارد')+'</span></div></details>'
+  +'<details class="panel"><summary>موجودی همین کسب‌وکار</summary><div class="meta"><span>کالای فعال '+faDigits(x.inventory.activeProducts)+'</span><span>متوقف '+faDigits(x.inventory.pausedProducts)+'</span><span>بایگانی '+faDigits(x.inventory.archivedProducts)+'</span><span>دسته فعال '+faDigits(x.inventory.activeCategories)+'</span><span>انبار فعال '+faDigits(x.inventory.activeWarehouses)+'</span><span>کم‌موجود '+faDigits(x.inventory.lowStockItems)+'</span><span>'+(x.inventory.lastMovementAt?'آخرین حرکت: '+esc(x.inventory.lastMovementProduct||'')+' در '+esc(faDate(x.inventory.lastMovementAt)):'حرکت موجودی ندارد')+'</span></div></details>'
+  +(x.onboardingPreview&&x.onboardingPreview.length?'<details class="panel"><summary>بخش‌های آماده‌شده از راه‌اندازی</summary><ul class="preview-list">'+x.onboardingPreview.map(v=>'<li>'+icon('check')+'<span>'+esc(v)+'</span></li>').join('')+'</ul></details>':'')
   +'</div>';
  }
  async function load(){
