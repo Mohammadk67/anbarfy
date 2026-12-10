@@ -2,6 +2,7 @@ import { pageHtml, appCss, appJs, provinces, ASSET_VERSION } from './ui.js';
 import { publicCatalog, resolveOnboarding, previewForFeatures, OnboardingValidationError } from './onboarding.js';
 import { createInventory } from './inventory.js';
 import { createPurchases } from './purchases.js';
+import { createSales } from './sales.js';
 import { createAi } from './ai.js';
 
 const DAY = 86400000;
@@ -353,6 +354,8 @@ export function createApp(options) {
     readJson, readJsonLarge: req => readJson(req, 524288), requireObject, cleanText, normalizeDigits, uuid, nowFn, json, headers });
   const purchases = createPurchases({ db, HttpError, requireCustomer, withLock, auditStatement,
     readJson, requireObject, cleanText, normalizeDigits, uuid, nowFn, json });
+  const sales = createSales({ db, HttpError, requireCustomer, withLock, auditStatement,
+    readJson, readJsonLarge: req => readJson(req, 524288), requireObject, cleanText, normalizeDigits, uuid, nowFn, json });
   const ai = createAi({ db, HttpError, requireCustomer, withLock, auditStatement, audit,
     readJson, requireObject, uuid, nowFn, json, accessState, sha256, stable, ai: options.ai || null });
 
@@ -381,7 +384,7 @@ export function createApp(options) {
       if (!bytes) throw new HttpError(404, 'not_found', 'فونت پیدا نشد');
       return new Response(bytes, { headers: headers({ 'content-type': 'font/woff2', 'cache-control': 'public,max-age=31536000,immutable' }) });
     }
-    if (req.method === 'GET' && path === '/healthz') return json({ ok: true, stage: 4, environment: options.environment || 'staging' });
+    if (req.method === 'GET' && path === '/healthz') return json({ ok: true, stage: 5, environment: options.environment || 'staging' });
     if (!path.startsWith('/api/')) throw new HttpError(404, 'not_found', 'صفحه پیدا نشد');
     if (req.method !== 'GET') checkOrigin(req, url);
 
@@ -495,6 +498,8 @@ export function createApp(options) {
     if (inventoryResponse) return inventoryResponse;
     const purchasesResponse = await purchases.handle(req, url, meta);
     if (purchasesResponse) return purchasesResponse;
+    const salesResponse = await sales.handle(req, url, meta);
+    if (salesResponse) return salesResponse;
 
     const businessMatch = path.match(/^\/api\/businesses\/([^/]+)$/);
     if (req.method === 'GET' && businessMatch) {
@@ -596,7 +601,7 @@ export function createApp(options) {
             SUM(CASE WHEN platform_admin_id IS NOT NULL THEN 1 ELSE 0 END) admin_sessions
             FROM sessions WHERE revoked_at IS NULL AND expires_at>?`, [now]);
           const security = await db.first(`SELECT COUNT(*) c FROM audit_events WHERE result<>'success'`);
-          return json({ ok: true, environment: options.environment || 'staging', stage: 4, assetVersion: ASSET_VERSION,
+          return json({ ok: true, environment: options.environment || 'staging', stage: 5, assetVersion: ASSET_VERSION,
             registrations: { pending: Number(reg.pending || 0), approved: Number(reg.approved || 0), rejected: Number(reg.rejected || 0) },
             businesses: { total: tenants.length, byAccess, expiringSoon, incompleteOnboarding },
             sessions: { customer: Number(sessions.customer_sessions || 0), admin: Number(sessions.admin_sessions || 0) },
@@ -635,6 +640,7 @@ export function createApp(options) {
               finalizedReturns: Number(purchaseRow.finalized_returns), finalizedReturnTotalToman: Number(purchaseRow.finalized_return_total),
               supplierPaymentsTotalToman: Number(purchaseRow.supplier_payments_total), openPurchaseInvoices: openAmounts.length,
               openPurchaseToman: openAmounts.reduce((sum, x) => sum + x, 0), lastPurchaseDate: purchaseRow.last_purchase_date },
+            sales: await sales.tenantSummary(id),
             ai: await ai.tenantSummary(id),
             onboardingAnswers: r.onboarding_answers_json ? JSON.parse(r.onboarding_answers_json) : null,
             onboardingPreview: r.onboarding_features_json ? previewForFeatures(JSON.parse(r.onboarding_features_json)) : [] } });

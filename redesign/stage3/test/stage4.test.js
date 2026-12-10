@@ -224,7 +224,7 @@ test('stage 4 suppliers purchases payments returns ledger isolation admin and mo
 
   // Admin overview has no purchase/audit detail; business detail has purchase aggregates only there.
   r = await call(app, '/api/admin/overview', { cookie: admin.cookie });
-  assert.equal(r.data.stage, 4);
+  assert.equal(r.data.stage, 5);
   assert.equal(r.data.purchases, undefined);
   assert.doesNotMatch(JSON.stringify(r.data), /auditEvents|supplierBalance/);
   r = await call(app, `/api/admin/tenants/${a.tenantId}`, { cookie: admin.cookie });
@@ -249,18 +249,18 @@ test('stage 4 suppliers purchases payments returns ledger isolation admin and mo
     assert.ok(actions.includes(action), action);
   }
 
-  r = await call(app, '/assets/app.css?v=20261211-stage4-ai2');
+  r = await call(app, '/assets/app.css?v=20261211-stage5');
   assert.match(r.data, /@media\(max-width:760px\)/);
   assert.match(r.data, /\.app-nav,\.admin-tabs\{position:fixed/);
   assert.match(r.data, /safe-area-inset-bottom/);
   assert.match(r.data, /\.sticky-actions/);
-  r = await call(app, '/assets/app.js?v=20261211-stage4-ai2');
+  r = await call(app, '/assets/app.js?v=20261211-stage5');
   assert.match(r.data, /data-nav="purchases"/);
   assert.match(r.data, /purchase-tabs/);
   assert.match(r.data, /این سند داخلی انبار است و صورت‌حساب رسمی مالیاتی نیست/);
   assert.match(r.data, /خرید و تأمین‌کننده همین کسب‌وکار/);
   r = await call(app, '/admin');
-  assert.match(r.data, /محیط آزمایشی مرحله ۴/);
+  assert.match(r.data, /محیط آزمایشی مرحله ۵/);
 });
 
 test('served client JavaScript parses as a classic script', () => {

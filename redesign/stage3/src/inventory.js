@@ -57,7 +57,7 @@ export function createInventory(deps) {
   }
   function parseMoney(value, label) {
     if (value === undefined || value === null || value === '') return null;
-    const text = normalizeDigits(value).trim();
+    const text = normalizeDigits(value).trim().replace(/[,٬\s]/g, '');
     if (!/^\d+$/.test(text) || Number(text) > 1000000000000) throw new HttpError(400, 'validation', `${label} باید مبلغ تومان کامل و نامنفی باشد`);
     return Number(text);
   }

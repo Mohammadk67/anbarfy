@@ -8,7 +8,7 @@ const MAX_OUTPUT_CHARS = 3500;
 
 const n = value => Number(value || 0);
 const faNum = value => String(Math.round(n(value))).replace(/[0-9]/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]);
-const faMoney = value => faNum(n(value).toLocaleString('en-US').replace(/,/g, ''));
+const faMoney = value => faNum(String(Math.round(n(value))).replace(/\B(?=(\d{3})+(?!\d))/g, '٬'));
 
 export function sanitizeAiText(value) {
   return String(value ?? '')
