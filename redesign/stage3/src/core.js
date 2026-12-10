@@ -117,7 +117,7 @@ function publicTenant(t, now) {
 }
 
 export function createApp(options) {
-  const db = options.db;
+  const rawDb = options.db;
   const nowFn = options.now || (() => Date.now());
   const passwordIterations = options.passwordIterations || 100000;
   let dummyHashPromise;
@@ -157,21 +157,80 @@ export function createApp(options) {
     const origin = req.headers.get('origin');
     if (origin && origin !== url.origin) throw new HttpError(403, 'origin', 'درخواست معتبر نیست');
   }
-  async function withLock(fn) {
-    const owner = randomToken(18); const deadline = Date.now() + 8000;
+  // Scoped operation locks replace the former single global system_lock.
+  // Read paths take no lock. Writes serialize only within their tenant /
+  // registration / session scope, and the audit hash chain takes its own
+  // lock only for the brief moment an audit row is actually inserted
+  // (see the db wrapper below), never for a whole request, password check
+  // or AI model call. A stale lease from an interrupted holder expires
+  // and is taken over; busy is returned only for genuine same-scope
+  // contention that outlasts the bounded wait.
+  async function withScopedLock(scope, fn, { waitMs = 8000, leaseMs = 15000 } = {}) {
+    const key = String(scope).slice(0, 180);
+    const owner = randomToken(18); const deadline = Date.now() + waitMs;
     while (true) {
       const now = nowFn();
-      const r = await db.run('UPDATE system_lock SET owner=?, expires_at=? WHERE id=1 AND (owner IS NULL OR expires_at<=?)', [owner, now + 15000, now]);
+      await rawDb.run('INSERT OR IGNORE INTO operation_locks(lock_key,owner,expires_at,updated_at) VALUES (?,NULL,0,?)', [key, now]);
+      const r = await rawDb.run('UPDATE operation_locks SET owner=?,expires_at=?,updated_at=? WHERE lock_key=? AND (owner IS NULL OR expires_at<=?)',
+        [owner, now + leaseMs, now, key, now]);
       if (r.changes === 1) break;
       if (Date.now() > deadline) throw new HttpError(503, 'busy', 'سامانه موقتاً مشغول است دوباره تلاش کنید');
-      await new Promise(resolve => setTimeout(resolve, 35));
+      await new Promise(resolve => setTimeout(resolve, 25 + Math.floor(Math.random() * 35)));
     }
     try { return await fn(); }
-    finally { await db.run('UPDATE system_lock SET owner=NULL, expires_at=0 WHERE id=1 AND owner=?', [owner]); }
+    finally {
+      try { await rawDb.run('UPDATE operation_locks SET owner=NULL,expires_at=0,updated_at=? WHERE lock_key=? AND owner=?', [nowFn(), key, owner]); }
+      catch { /* lease expiry is the backstop if release itself fails */ }
+    }
   }
+  function withLock(scopeOrFn, maybeFn) {
+    if (typeof scopeOrFn === 'function') return withScopedLock('legacy-write', scopeOrFn);
+    return withScopedLock(scopeOrFn, maybeFn);
+  }
+  const isAuditInsert = sql => /^\s*INSERT INTO audit_events\(/i.test(String(sql));
+  async function prepareAuditParams(params, prevHash) {
+    const out = [...params];
+    const row = { id:out[0],tenant_id:out[1],actor_type:out[2],actor_user_id:out[3],platform_admin_id:out[4],
+      action:out[5],result:out[6],entity_type:out[7],entity_id:out[8],before_json:out[9],after_json:out[10],
+      reason:out[11],ip_hash:out[12],user_agent_hash:out[13],request_id:out[14],prev_hash:prevHash,created_at:out[17] };
+    out[15] = prevHash;
+    out[16] = await sha256(prevHash + ':' + stable(row));
+    return out;
+  }
+  // Audit-aware db wrapper: any run/batch containing an audit insert takes
+  // the audit-chain lock only while recomputing prev/event hash from the
+  // current chain head and executing that one write, so concurrent writers
+  // in different tenants cannot fork the chain yet never block each
+  // other's reads, logins or model calls.
+  const db = {
+    all: (sql, params = []) => rawDb.all(sql, params),
+    first: (sql, params = []) => rawDb.first(sql, params),
+    async run(sql, params = []) {
+      if (!isAuditInsert(sql)) return rawDb.run(sql, params);
+      return withScopedLock('audit-chain', async () => {
+        const last = await rawDb.first('SELECT event_hash FROM audit_events ORDER BY seq DESC LIMIT 1');
+        return rawDb.run(sql, await prepareAuditParams(params, last?.event_hash || 'GENESIS'));
+      });
+    },
+    async batch(statements) {
+      if (!statements.some(st => isAuditInsert(st.sql))) return rawDb.batch(statements);
+      return withScopedLock('audit-chain', async () => {
+        const last = await rawDb.first('SELECT event_hash FROM audit_events ORDER BY seq DESC LIMIT 1');
+        let prev = last?.event_hash || 'GENESIS';
+        const prepared = [];
+        for (const st of statements) {
+          if (isAuditInsert(st.sql)) {
+            const params = await prepareAuditParams(st.params || [], prev);
+            prev = params[16];
+            prepared.push({ ...st, params });
+          } else prepared.push(st);
+        }
+        return rawDb.batch(prepared);
+      });
+    }
+  };
   async function auditStatement(meta, event) {
-    const last = await db.first('SELECT event_hash FROM audit_events ORDER BY seq DESC LIMIT 1');
-    const prevHash = last?.event_hash || 'GENESIS';
+    const prevHash = 'GENESIS'; // placeholder; db wrapper recomputes under the audit-chain lock at insert time
     const row = {
       id: uuid(), tenant_id: event.tenantId || null, actor_type: event.actorType || 'anonymous',
       actor_user_id: event.actorUserId || null, platform_admin_id: event.platformAdminId || null,
@@ -187,14 +246,17 @@ export function createApp(options) {
   }
   async function audit(meta, event) { const s = await auditStatement(meta, event); await db.run(s.sql, s.params); }
   async function rateLimit(meta, action, identifier, limit, windowMs) {
+    // Single atomic upsert: no lock needed and concurrent attempts cannot
+    // lose increments. Denied attempts keep counting within the window
+    // but never extend it.
     const now = nowFn(); const key = await sha256(`${action}:${meta.ipHash}:${identifier}`);
-    const row = await db.first('SELECT * FROM rate_limits WHERE rate_key=?', [key]);
-    if (!row || now - row.window_started_at >= windowMs) {
-      await db.run('INSERT INTO rate_limits(rate_key,window_started_at,attempt_count,updated_at) VALUES (?,?,1,?) ON CONFLICT(rate_key) DO UPDATE SET window_started_at=excluded.window_started_at,attempt_count=1,updated_at=excluded.updated_at', [key, now, now]);
-      return;
-    }
-    if (row.attempt_count >= limit) throw new HttpError(429, 'rate_limited', 'تلاش‌های زیادی انجام شده است مدتی بعد دوباره تلاش کنید');
-    await db.run('UPDATE rate_limits SET attempt_count=attempt_count+1,updated_at=? WHERE rate_key=?', [now, key]);
+    await db.run(`INSERT INTO rate_limits(rate_key,window_started_at,attempt_count,updated_at) VALUES (?,?,1,?)
+      ON CONFLICT(rate_key) DO UPDATE SET
+        window_started_at=CASE WHEN ?-window_started_at>=? THEN excluded.window_started_at ELSE window_started_at END,
+        attempt_count=CASE WHEN ?-window_started_at>=? THEN 1 ELSE attempt_count+1 END,
+        updated_at=excluded.updated_at`, [key, now, now, now, windowMs, now, windowMs]);
+    const row = await db.first('SELECT attempt_count FROM rate_limits WHERE rate_key=?', [key]);
+    if (Number(row?.attempt_count || 0) > limit) throw new HttpError(429, 'rate_limited', 'تلاش‌های زیادی انجام شده است مدتی بعد دوباره تلاش کنید');
   }
   async function createSession(meta, kind, tenantId, userId, adminId) {
     const now = nowFn(); const token = randomToken(32); const csrf = randomToken(24);
@@ -230,10 +292,8 @@ export function createApp(options) {
     if (checkCsrf) await requireCsrf(req, s);
     const tenant = tenantFromSession(s); const state = accessState(tenant, nowFn());
     if (s.user_status !== 'active' || state === 'suspended' || state === 'expired') {
-      await withLock(async () => {
-        await db.run('UPDATE sessions SET revoked_at=?,revoke_reason=? WHERE id=? AND revoked_at IS NULL', [nowFn(), state, s.id]);
-        await audit(meta, { tenantId: s.tenant_id, actorType: s.user_kind, actorUserId: s.user_id, action: 'customer.access_denied', result: 'denied', entityType: 'tenant', entityId: s.tenant_id, after: { accessState: state } });
-      });
+      await db.run('UPDATE sessions SET revoked_at=?,revoke_reason=? WHERE id=? AND revoked_at IS NULL', [nowFn(), state, s.id]);
+      await audit(meta, { tenantId: s.tenant_id, actorType: s.user_kind, actorUserId: s.user_id, action: 'customer.access_denied', result: 'denied', entityType: 'tenant', entityId: s.tenant_id, after: { accessState: state } });
       throw new HttpError(403, 'access_closed', state === 'suspended' ? 'دسترسی کسب‌وکار تعلیق شده است' : 'دوره دسترسی پایان یافته است');
     }
     return { session: s, tenant, state };
@@ -334,8 +394,8 @@ export function createApp(options) {
       const phone = normalizePhone(body.phone); if (!phone) throw new HttpError(400, 'validation', 'شماره تماس معتبر نیست');
       const password = String(body.password ?? ''); if (password.length < 10 || password.length > 128) throw new HttpError(400, 'validation', 'رمز عبور باید دست‌کم ده نویسه باشد');
       const passwordHash = await hashPassword(password, passwordIterations);
-      return withLock(async () => {
-        await rateLimit(meta, 'register', phone, 8, 3600000);
+      await rateLimit(meta, 'register', phone, 8, 3600000);
+      return withLock(`register:${phone}`, async () => {
         const existing = await db.first(`SELECT id FROM registration_requests WHERE phone_e164=? AND status='pending' UNION ALL SELECT id FROM auth_identities WHERE identity_type='phone' AND identifier_normalized=? LIMIT 1`, [phone, phone]);
         if (existing) {
           await audit(meta, { action: 'registration.create', result: 'denied', entityType: 'registration', after: { phoneLast4: phone.slice(-4), reason: 'duplicate' } });
@@ -354,7 +414,7 @@ export function createApp(options) {
       const body = await readJson(req); requireObject(body, ['phone','password']);
       const phone = normalizePhone(body.phone); const password = String(body.password ?? '');
       if (!phone || !password) throw new HttpError(401, 'invalid_credentials', 'شماره یا رمز عبور درست نیست');
-      return withLock(async () => {
+      {
         await rateLimit(meta, 'customer-login', phone, 10, 900000);
         const row = await db.first(`SELECT ai.*,t.*,t.id AS tenant_pk,u.id AS owner_id,u.display_name,u.status AS user_status FROM auth_identities ai JOIN tenants t ON t.id=ai.tenant_id JOIN users u ON u.tenant_id=ai.tenant_id AND u.id=ai.user_id WHERE ai.identity_type='phone' AND ai.identifier_normalized=?`, [phone]);
         const ok = row ? await verifyPassword(password, row.password_hash) : await verifyPassword(password, await dummyHash());
@@ -372,21 +432,21 @@ export function createApp(options) {
         await db.batch([session.stmt, { sql: 'UPDATE users SET last_login_at=?,updated_at=? WHERE tenant_id=? AND id=?', params: [nowFn(), nowFn(), tenant.id, row.owner_id] }, auditStmt]);
         const onboarding = publicOnboarding(await getOnboarding(tenant.id));
         return json({ ok: true, csrfToken: session.csrf, account: publicTenant(tenant, nowFn()), onboarding, onboardingCompleted: Boolean(onboarding), nextPath: '/app' }, 200, { 'set-cookie': cookie('anbar_session', session.token, session.maxAge) });
-      });
+      }
     }
 
     if (req.method === 'POST' && path === '/api/logout') {
       const { session } = await requireCustomer(req, meta, true);
-      return withLock(async () => {
+      {
         const auditStmt = await auditStatement(meta, { tenantId: session.tenant_id, actorType: session.user_kind, actorUserId: session.user_id, action: 'customer.logout', entityType: 'session', entityId: session.id });
         await db.batch([{ sql: 'UPDATE sessions SET revoked_at=?,revoke_reason=? WHERE id=?', params: [nowFn(), 'logout', session.id] }, auditStmt]);
         return json({ ok: true }, 200, { 'set-cookie': cookie('anbar_session', '', 0) });
-      });
+      }
     }
 
     if (req.method === 'GET' && path === '/api/me') {
       const { session, tenant } = await requireCustomer(req, meta);
-      return withLock(async () => {
+      return withLock(`session:${session.id}`, async () => {
         const csrf = randomToken(24);
         const auditStmt = await auditStatement(meta, { tenantId: tenant.id, actorType: session.user_kind, actorUserId: session.user_id, action: 'customer.account_view', entityType: 'tenant', entityId: tenant.id });
         await db.batch([{ sql: 'UPDATE sessions SET csrf_hash=?,last_seen_at=? WHERE id=?', params: [await sha256(csrf), nowFn(), session.id] }, auditStmt]);
@@ -412,7 +472,7 @@ export function createApp(options) {
     if (req.method === 'PUT' && path === '/api/onboarding') {
       const { session, tenant } = await requireCustomer(req, meta, true); requireOwner(session);
       const resolved = resolveOr400(await readJson(req));
-      return withLock(async () => {
+      return withLock(`tenant:${tenant.id}`, async () => {
         const beforeRow = await getOnboarding(tenant.id);
         const before = beforeRow ? { tradeId: beforeRow.trade_id, tradeLabel: beforeRow.trade_label, answers: JSON.parse(beforeRow.answers_json), archetype: beforeRow.archetype, labels: JSON.parse(beforeRow.labels_json), features: JSON.parse(beforeRow.features_json), version: beforeRow.version } : null;
         const now = nowFn();
@@ -440,10 +500,10 @@ export function createApp(options) {
     if (req.method === 'GET' && businessMatch) {
       const { session, tenant } = await requireCustomer(req, meta);
       if (decodeURIComponent(businessMatch[1]) !== tenant.id) {
-        await withLock(() => audit(meta, { tenantId: tenant.id, actorType: session.user_kind, actorUserId: session.user_id, action: 'customer.business_view', result: 'denied', entityType: 'tenant', entityId: decodeURIComponent(businessMatch[1]) }));
+        await audit(meta, { tenantId: tenant.id, actorType: session.user_kind, actorUserId: session.user_id, action: 'customer.business_view', result: 'denied', entityType: 'tenant', entityId: decodeURIComponent(businessMatch[1]) });
         throw new HttpError(404, 'not_found', 'کسب‌وکار پیدا نشد');
       }
-      await withLock(() => audit(meta, { tenantId: tenant.id, actorType: session.user_kind, actorUserId: session.user_id, action: 'customer.business_view', entityType: 'tenant', entityId: tenant.id }));
+      await audit(meta, { tenantId: tenant.id, actorType: session.user_kind, actorUserId: session.user_id, action: 'customer.business_view', entityType: 'tenant', entityId: tenant.id });
       return json({ ok: true, business: publicTenant(tenant, nowFn()) });
     }
 
@@ -458,8 +518,8 @@ export function createApp(options) {
       const username = String(body.username ?? '').trim().toLowerCase();
       if (!/^[a-z0-9._-]{3,40}$/.test(username)) throw new HttpError(400, 'validation', 'نام کاربری باید سه تا چهل نویسه انگلیسی، عدد، نقطه، خط تیره یا زیرخط باشد');
       const password = String(body.password ?? ''); if (password.length < 12 || password.length > 128) throw new HttpError(400, 'validation', 'رمز مدیر باید دست‌کم دوازده نویسه باشد');
-      return withLock(async () => {
-        await rateLimit(meta, 'admin-setup', username, 5, 3600000);
+      await rateLimit(meta, 'admin-setup', username, 5, 3600000);
+      return withLock('admin-setup', async () => {
         const count = await db.first('SELECT COUNT(*) AS c FROM platform_admins');
         if (Number(count.c) > 0) throw new HttpError(409, 'setup_done', 'مدیر کل قبلاً ساخته شده است');
         if (!setupCodeHash || !timingSafeEqual(await sha256(String(body.setupCode ?? '')), setupCodeHash)) {
@@ -481,7 +541,7 @@ export function createApp(options) {
     if (req.method === 'POST' && path === '/api/admin/login') {
       const body = await readJson(req); requireObject(body, ['username','password']);
       const username = String(body.username ?? '').trim().toLowerCase(); const password = String(body.password ?? '');
-      return withLock(async () => {
+      {
         await rateLimit(meta, 'admin-login', username, 8, 900000);
         const row = await db.first(`SELECT ai.*,pa.display_name,pa.status AS admin_status FROM auth_identities ai JOIN platform_admins pa ON pa.id=ai.platform_admin_id WHERE ai.identity_type='username' AND ai.identifier_normalized=?`, [username]);
         const ok = row ? await verifyPassword(password, row.password_hash) : await verifyPassword(password, await dummyHash());
@@ -493,13 +553,13 @@ export function createApp(options) {
         const auditStmt = await auditStatement(meta, { actorType: 'platform_admin', platformAdminId: row.platform_admin_id, action: 'admin.login', entityType: 'session' });
         await db.batch([session.stmt, auditStmt]);
         return json({ ok: true, csrfToken: session.csrf, admin: { id: row.platform_admin_id, displayName: row.display_name, username } }, 200, { 'set-cookie': cookie('anbar_admin_session', session.token, session.maxAge) });
-      });
+      }
     }
 
     if (path.startsWith('/api/admin/')) {
       const admin = await requireAdmin(req, req.method !== 'GET');
       if (req.method === 'GET' && path === '/api/admin/me') {
-        return withLock(async () => {
+        return withLock(`session:${admin.id}`, async () => {
           const csrf = randomToken(24);
           const auditStmt = await auditStatement(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.session_view', entityType: 'platform_admin', entityId: admin.platform_admin_id });
           await db.batch([{ sql: 'UPDATE sessions SET csrf_hash=?,last_seen_at=? WHERE id=?', params: [await sha256(csrf), nowFn(), admin.id] }, auditStmt]);
@@ -507,16 +567,16 @@ export function createApp(options) {
         });
       }
       if (req.method === 'POST' && path === '/api/admin/logout') {
-        return withLock(async () => {
+        {
           const auditStmt = await auditStatement(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.logout', entityType: 'session', entityId: admin.id });
           await db.batch([{ sql: 'UPDATE sessions SET revoked_at=?,revoke_reason=? WHERE id=?', params: [nowFn(), 'logout', admin.id] }, auditStmt]);
           return json({ ok: true }, 200, { 'set-cookie': cookie('anbar_admin_session', '', 0) });
-        });
+        }
       }
       const aiAdminResponse = await ai.handleAdmin(req, url, meta, admin);
       if (aiAdminResponse) return aiAdminResponse;
       if (req.method === 'GET' && path === '/api/admin/overview') {
-        return withLock(async () => {
+        {
           await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.overview_view', entityType: 'platform' });
           const now = nowFn();
           const reg = await db.first(`SELECT
@@ -541,12 +601,12 @@ export function createApp(options) {
             businesses: { total: tenants.length, byAccess, expiringSoon, incompleteOnboarding },
             sessions: { customer: Number(sessions.customer_sessions || 0), admin: Number(sessions.admin_sessions || 0) },
             securityEvents: Number(security.c || 0), ai: await ai.overviewSummary() });
-        });
+        }
       }
       const tenantDetail = path.match(/^\/api\/admin\/tenants\/([^/]+)$/);
       if (req.method === 'GET' && tenantDetail) {
         const id = decodeURIComponent(tenantDetail[1]);
-        return withLock(async () => {
+        {
           const rows = await adminTenantRows('t.id=?', [id]);
           if (!rows.length) throw new HttpError(404, 'not_found', 'کسب‌وکار پیدا نشد');
           const r = rows[0];
@@ -578,12 +638,12 @@ export function createApp(options) {
             ai: await ai.tenantSummary(id),
             onboardingAnswers: r.onboarding_answers_json ? JSON.parse(r.onboarding_answers_json) : null,
             onboardingPreview: r.onboarding_features_json ? previewForFeatures(JSON.parse(r.onboarding_features_json)) : [] } });
-        });
+        }
       }
       if (req.method === 'GET' && path.startsWith('/api/admin/export/')) {
         const kind = path.slice('/api/admin/export/'.length);
         if (!['tenants.csv','registrations.csv','audit.csv'].includes(kind)) throw new HttpError(404, 'not_found', 'خروجی پیدا نشد');
-        return withLock(async () => {
+        {
           await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.export', entityType: 'export', entityId: kind });
           if (kind === 'tenants.csv') {
             const rows = await adminTenantRows('1=1', []);
@@ -600,17 +660,17 @@ export function createApp(options) {
           const rows = await db.all('SELECT * FROM audit_events ORDER BY seq DESC LIMIT 5000');
           return csvResponse('anbar-audit.csv', ['seq','created_at','tenant_id','actor_type','platform_admin_id','action','result','entity_type','entity_id','reason','before_json','after_json','event_hash'],
             rows.map(r => [r.seq,new Date(r.created_at).toISOString(),r.tenant_id||'',r.actor_type,r.platform_admin_id||'',r.action,r.result,r.entity_type,r.entity_id||'',r.reason||'',r.before_json||'',r.after_json||'',r.event_hash]));
-        });
+        }
       }
       if (req.method === 'GET' && path === '/api/admin/registrations') {
         const q = `%${(url.searchParams.get('q') || '').trim()}%`; const status = url.searchParams.get('status') || '';
-        return withLock(async () => {
+        {
           await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.registrations_view', entityType: 'registration', after: { query: url.searchParams.get('q') || '', status } });
           const rows = await db.all(`SELECT * FROM registration_requests WHERE (?='' OR status=?) AND (full_name LIKE ? OR business_name LIKE ? OR phone_e164 LIKE ? OR city LIKE ? OR province LIKE ?) ORDER BY CASE status WHEN 'pending' THEN 0 ELSE 1 END, created_at DESC LIMIT 200`, [status, status, q, q, q, q, q]);
           const items = [];
           for (const r of rows) items.push({ id: r.id, fullName: r.full_name, phone: r.phone_e164, businessName: r.business_name, province: r.province, city: r.city, address: await cipher.decrypt(r.address), postalCode: await cipher.decrypt(r.postal_code), status: r.status, rejectionReason: r.rejection_reason, createdTenantId: r.created_tenant_id, createdAt: r.created_at, reviewedAt: r.reviewed_at });
           return json({ ok: true, items });
-        });
+        }
       }
       if (req.method === 'GET' && path === '/api/admin/tenants') {
         const q = `%${(url.searchParams.get('q') || '').trim()}%`;
@@ -624,7 +684,7 @@ export function createApp(options) {
         if (onboardingStatus && !['complete','incomplete'].includes(onboardingStatus)) throw new HttpError(400, 'validation', 'وضعیت راه‌اندازی معتبر نیست');
         if (subscriptionStatus && !['trial','active','expired'].includes(subscriptionStatus)) throw new HttpError(400, 'validation', 'وضعیت اشتراک معتبر نیست');
         if ((expiringSoon && expiringSoon !== '1') || (activeSessionsOnly && activeSessionsOnly !== '1')) throw new HttpError(400, 'validation', 'فیلتر کسب‌وکار معتبر نیست');
-        return withLock(async () => {
+        {
           await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.tenants_view', entityType: 'tenant', after: { query: url.searchParams.get('q') || '', accessState: access, tradeId, onboardingStatus, subscriptionStatus, expiringSoon: expiringSoon === '1', activeSessionsOnly: activeSessionsOnly === '1' } });
           let items = (await adminTenantRows('(t.business_name LIKE ? OR t.owner_full_name LIKE ? OR t.contact_phone_e164 LIKE ? OR t.city LIKE ? OR t.province LIKE ? OR o.trade_label LIKE ?)', [q,q,q,q,q,q])).map(mapAdminTenant);
           if (access) items = items.filter(x => x.accessState === access);
@@ -634,7 +694,7 @@ export function createApp(options) {
           if (expiringSoon === '1') { const now = nowFn(); items = items.filter(x => x.accessState !== 'suspended' && x.accessUntil > now && x.accessUntil <= now + 3 * DAY); }
           if (activeSessionsOnly === '1') items = items.filter(x => x.activeSessions > 0);
           return json({ ok: true, items });
-        });
+        }
       }
       if (req.method === 'GET' && path === '/api/admin/audit') {
         const q = `%${(url.searchParams.get('q') || '').trim()}%`;
@@ -649,7 +709,7 @@ export function createApp(options) {
         const from = fromRaw ? Date.parse(fromRaw) : null;
         const to = toRaw ? Date.parse(toRaw) : null;
         if ((fromRaw && Number.isNaN(from)) || (toRaw && Number.isNaN(to))) throw new HttpError(400, 'validation', 'بازه تاریخ ممیزی معتبر نیست');
-        return withLock(async () => {
+        {
           await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.audit_view', entityType: 'audit_event', after: { query: url.searchParams.get('q') || '', tenantId, action, result, from: fromRaw, to: toRaw, securityOnly: securityOnly === '1' } });
           const all = await db.all('SELECT * FROM audit_events ORDER BY seq ASC LIMIT 5000');
           let chainValid = true; let prev = 'GENESIS';
@@ -665,13 +725,13 @@ export function createApp(options) {
               AND (?=0 OR result<>'success')
             ORDER BY seq DESC LIMIT 200`, [q,q,q,q,tenantId,tenantId,action,action,result,result,from,from,to,to,securityOnly === '1' ? 1 : 0]);
           return json({ ok: true, chainValid, items: rows.map(r => ({ seq:r.seq,id:r.id,tenantId:r.tenant_id,actorType:r.actor_type,actorUserId:r.actor_user_id,platformAdminId:r.platform_admin_id,action:r.action,result:r.result,entityType:r.entity_type,entityId:r.entity_id,before:r.before_json?JSON.parse(r.before_json):null,after:r.after_json?JSON.parse(r.after_json):null,reason:r.reason,eventHash:r.event_hash,prevHash:r.prev_hash,createdAt:r.created_at })) });
-        });
+        }
       }
       const regAction = path.match(/^\/api\/admin\/registrations\/([^/]+)\/(approve|reject)$/);
       if (req.method === 'POST' && regAction) {
         const body = await readJson(req); requireObject(body, ['reason']);
         const id = decodeURIComponent(regAction[1]); const action = regAction[2];
-        return withLock(async () => {
+        return withLock(`registration:${id}`, async () => {
           const reg = await db.first('SELECT * FROM registration_requests WHERE id=?', [id]);
           if (!reg) throw new HttpError(404, 'not_found', 'درخواست پیدا نشد');
           if (reg.status !== 'pending') throw new HttpError(409, 'invalid_state', 'این درخواست قبلاً بررسی شده است');
@@ -701,7 +761,7 @@ export function createApp(options) {
       if (req.method === 'POST' && tenantAction) {
         const body = await readJson(req); requireObject(body, ['reason','days']);
         const id = decodeURIComponent(tenantAction[1]); const action = tenantAction[2];
-        return withLock(async () => {
+        return withLock(`tenant:${id}`, async () => {
           const tenant = await db.first('SELECT * FROM tenants WHERE id=?', [id]);
           if (!tenant) throw new HttpError(404, 'not_found', 'کسب‌وکار پیدا نشد');
           const now = nowFn(); const before = publicTenant(tenant, now); const stmts = []; let message = '';

@@ -6,7 +6,7 @@ import { createApp } from '../src/core.js';
 import { appJs, pageHtml } from '../src/ui.js';
 import { sanitizeAiText, parseAiOutput, AI_MODEL_ID } from '../src/ai.js';
 
-const migration = ['0001_stage1.sql','0002_stage2_onboarding.sql','0003_stage3_inventory.sql','0004_stage3_corrections.sql','0005_stage4_purchases.sql','0006_stage4_ai.sql']
+const migration = ['0001_stage1.sql','0002_stage2_onboarding.sql','0003_stage3_inventory.sql','0004_stage3_corrections.sql','0005_stage4_purchases.sql','0006_stage4_ai.sql','0007_stage4_scoped_locks.sql']
   .map(f => fs.readFileSync(new URL('../migrations/' + f, import.meta.url), 'utf8')).join('\n');
 const setupHash = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824';
 

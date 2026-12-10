@@ -7,7 +7,7 @@ import { vazirmatnArabicWoff2Base64, vazirmatnLatinWoff2Base64 } from '../src/fo
 const fontAssets = { get: async key => Buffer.from(key.includes('arabic') ? vazirmatnArabicWoff2Base64 : vazirmatnLatinWoff2Base64, 'base64') };
 
 const migration = fs.readFileSync(new URL('../migrations/0001_stage1.sql', import.meta.url), 'utf8') + fs.readFileSync(new URL('../migrations/0002_stage2_onboarding.sql', import.meta.url), 'utf8') +
-  ['0003_stage3_inventory.sql','0004_stage3_corrections.sql','0005_stage4_purchases.sql','0006_stage4_ai.sql'].map(x=>fs.readFileSync(new URL('../migrations/'+x, import.meta.url),'utf8')).join('\n');
+  ['0003_stage3_inventory.sql','0004_stage3_corrections.sql','0005_stage4_purchases.sql','0006_stage4_ai.sql','0007_stage4_scoped_locks.sql'].map(x=>fs.readFileSync(new URL('../migrations/'+x, import.meta.url),'utf8')).join('\n');
 const setupHash = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'; // sha256("hello")
 function makeApp() {
   const sqlite = new DatabaseSync(':memory:');

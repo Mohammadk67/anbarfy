@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261211-stage4-ai1';
+export const ASSET_VERSION = '20261211-stage4-ai2';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -16,7 +16,7 @@ export const lucideIcons = {
   "refrigerator": "<path d=\"M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6Z\" /><path d=\"M5 10h14\" /><path d=\"M15 7v6\" />",
   "smartphone": "<rect width=\"14\" height=\"20\" x=\"5\" y=\"2\" rx=\"2\" ry=\"2\" /><path d=\"M12 18h.01\" />",
   "wrench": "<path d=\"M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.106-3.105c.32-.322.863-.22.983.218a6 6 0 0 1-8.259 7.057l-7.91 7.91a1 1 0 0 1-2.999-3l7.91-7.91a6 6 0 0 1 7.057-8.259c.438.12.54.662.219.984z\" />",
-  "sparkles": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" /><path d=\"M20 2v4\" /><path d=\"M22 4h-4\" /><circle cx=\"4\" cy=\"20\" r=\"2\" />",
+  "aiSpark": "<path d=\"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z\" />",
   "brickWall": "<rect width=\"18\" height=\"18\" x=\"3\" y=\"3\" rx=\"2\" /><path d=\"M12 9v6\" /><path d=\"M16 15v6\" /><path d=\"M16 3v6\" /><path d=\"M3 15h18\" /><path d=\"M3 9h18\" /><path d=\"M8 15v6\" /><path d=\"M8 3v6\" />",
   "store": "<path d=\"M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5\" /><path d=\"M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244\" /><path d=\"M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05\" />",
   "circleHelp": "<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3\" /><path d=\"M12 17h.01\" />",
@@ -108,7 +108,7 @@ export function pageHtml(path) {
     <section id="admin-auth" class="card narrow"><div class="hero-icon">${icon('shieldCheck')}</div><h1>پنل مدیر کل</h1><div id="admin-auth-body"><p>در حال بررسی…</p></div></section>
     <section id="admin-panel" class="hidden">
       <div class="card admin-card"><div class="row between"><div><h1>مدیر کل</h1><p id="admin-name" class="muted"></p></div><button id="admin-logout" class="button secondary small">${icon('logOut')}<span>خروج</span></button></div>
-      <nav class="tabs admin-tabs" aria-label="بخش‌های مدیر کل"><button type="button" data-tab="overview" class="tab active">نمای کلی</button><button type="button" data-tab="registrations" class="tab">ثبت‌نام‌ها</button><button type="button" data-tab="tenants" class="tab">کسب‌وکارها</button><button type="button" data-tab="ai" class="tab">هوش مصنوعی</button><button type="button" data-tab="audit" class="tab">ممیزی</button></nav>
+      <nav class="tabs admin-tabs" aria-label="بخش‌های مدیر کل"><button type="button" data-tab="overview" class="tab active">${icon('layoutDashboard')}نمای کلی</button><button type="button" data-tab="registrations" class="tab">${icon('userPlus')}ثبت‌نام‌ها</button><button type="button" data-tab="tenants" class="tab">${icon('store')}کسب‌وکارها</button><button type="button" data-tab="ai" class="tab">${icon('aiSpark')}هوش مصنوعی</button><button type="button" data-tab="audit" class="tab">${icon('shieldCheck')}ممیزی</button></nav>
       <section id="admin-overview" class="admin-summary" aria-live="polite"><p class="muted">در حال دریافت نمای کلی عملیات…</p></section>
       <section id="admin-list-section" class="hidden">
       <h2 id="admin-section-title"></h2>
@@ -172,6 +172,45 @@ details.panel{border:1px solid #dfe5ea;border-radius:14px;padding:14px;margin:14
 .balance-payable{color:#b42318;font-weight:900}.balance-credit{color:#087f6f;font-weight:900}
 details.panel>summary{min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px}
 .ai-card{border:2px solid #087f6f;background:linear-gradient(180deg,#eaf7f3,#fff);border-radius:18px;padding:18px;margin:16px 0;text-align:center}.ai-card h2{margin:4px 0}.ai-card .hero-icon{margin:0}.ai-card .hero-icon .icon{width:46px;height:46px}.ai-summary{white-space:pre-wrap;text-align:center;font-weight:650}.ai-recommendations{text-align:right;margin:12px auto;max-width:760px;padding-right:22px}.ai-recommendations li{margin:7px 0}.ai-status{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}.ai-usage-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end;margin-top:12px;text-align:right}.ai-usage-form label{display:grid;gap:5px;font-weight:650}.ai-usage-form input,.ai-usage-form select{width:100%;border:1px solid #bfcbd5;border-radius:10px;padding:10px;font:inherit;background:#fff}
+
+.app-nav .tab,.admin-tabs .tab{--nav:#52606d;--nav-bg:#eef2f5;color:#52606d;transition:background .15s,color .15s,border-color .15s}
+.app-nav .tab .icon,.admin-tabs .tab .icon{color:var(--nav);opacity:.62}
+.app-nav .tab:hover,.admin-tabs .tab:hover{border-color:var(--nav)}
+.app-nav .tab.active,.admin-tabs .tab.active{background:var(--nav-bg);color:var(--nav);border-color:var(--nav);font-weight:800;box-shadow:inset 0 -3px 0 var(--nav)}
+.app-nav .tab.active .icon,.admin-tabs .tab.active .icon{opacity:1}
+.app-nav [data-nav="home"],.admin-tabs [data-tab="overview"]{--nav:#1d4ed8;--nav-bg:#e2ebfd}
+.app-nav [data-nav="inventory"],.admin-tabs [data-tab="tenants"]{--nav:#0f766e;--nav-bg:#d9f2ec}
+.app-nav [data-nav="purchases"],.admin-tabs [data-tab="registrations"]{--nav:#b45309;--nav-bg:#fdeeda}
+.app-nav [data-nav="ai"],.admin-tabs [data-tab="ai"]{--nav:#6d28d9;--nav-bg:#ede6fd}
+.app-nav [data-nav="warehouses"]{--nav:#0369a1;--nav-bg:#e0f0fa}
+.app-nav [data-nav="setup"],.admin-tabs [data-tab="audit"]{--nav:#475569;--nav-bg:#e8edf2}
+.app-nav .nav-logout{--nav:#b42318;--nav-bg:#fde9e7}
+.admin-tabs .tab{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.ai-card{border:2px solid #c9b8f5;background:linear-gradient(180deg,#f4f0fe,#fff);text-align:right}
+.ai-head{display:flex;align-items:center;gap:12px;justify-content:center;text-align:center}
+.ai-head h2{margin:0}.ai-badge{width:52px;height:52px;border-radius:16px;background:#6d28d9;color:#fff;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ai-badge .icon{width:27px;height:27px}
+.ai-headline{border-radius:14px;padding:13px 16px;margin:14px 0;font-weight:800;text-align:center;background:#ede6fd;color:#3b1470}
+.ai-headline.high{background:#fde9e7;color:#7a1d16}.ai-headline.medium{background:#fff3cd;color:#664d03}.ai-headline.low{background:#dcf2ec;color:#075e54}
+.ai-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:14px 0}
+.ai-chart{border:1px solid #e2e8f0;border-radius:15px;padding:14px;background:#fff;min-width:0}
+.ai-chart h3{margin:0 0 4px;font-size:1rem;text-align:center}.ai-chart .chart-note{text-align:center;color:#64707c;font-size:.88rem;margin:0 0 10px}
+.bar-row{display:grid;grid-template-columns:minmax(86px,1fr) 2fr auto;align-items:center;gap:9px;margin:8px 0;font-size:.92rem}
+.bar-track{height:14px;background:#edf1f5;border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;background:#64707c;min-width:0}
+.bar-fill.good{background:#0f9d7a}.bar-fill.warn{background:#e8a13a}.bar-fill.bad{background:#d64541}.bar-fill.info{background:#3b82c4}.bar-fill.muted{background:#94a3b8}
+.bar-value{font-weight:800;white-space:nowrap}
+.trend-row{display:grid;grid-template-columns:minmax(86px,1fr) 2fr;gap:9px;align-items:center;margin:9px 0;font-size:.9rem}
+.trend-bars{display:grid;gap:4px}.trend-line{display:grid;grid-template-columns:34px 1fr auto;gap:7px;align-items:center}
+.trend-line .bar-track{height:10px}.trend-in{background:#0f9d7a}.trend-out{background:#e8734a}
+.ai-findings{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:12px 0}
+.ai-finding{border:1px solid #e2e8f0;border-right:5px solid #94a3b8;border-radius:13px;padding:12px 14px;background:#fff}
+.ai-finding.high{border-right-color:#d64541}.ai-finding.medium{border-right-color:#e8a13a}.ai-finding.info{border-right-color:#3b82c4}
+.ai-finding b{display:block;margin-bottom:4px}.ai-finding p{margin:0;color:#42505c}
+.ai-actions{list-style:none;padding:0;margin:12px auto;max-width:820px;display:grid;gap:10px}
+.ai-actions li{display:flex;gap:11px;align-items:flex-start;background:#fff;border:1px solid #e2e8f0;border-radius:13px;padding:12px 14px;text-align:right}
+.ai-step{width:30px;height:30px;border-radius:50%;background:#6d28d9;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ai-section-title{text-align:center;margin:18px 0 6px}
 @media(max-width:760px){
  .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
  .app-nav,.admin-tabs{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-wrap:nowrap;gap:4px;margin:0;padding:7px;background:rgba(255,255,255,.97);border:1px solid #cfd9e1;border-radius:18px;box-shadow:0 10px 30px rgba(20,35,50,.18)}
@@ -213,7 +252,7 @@ if(page==='app'){
  const state={step:1,tradeId:'',tradeLabel:'',answers:{},preview:null,editing:false};
  function nav(active){
   const setupTab=onboarding?'':'<button class="tab '+(active==='setup'?'active':'')+'" data-nav="setup">'+icon('settings')+'راه‌اندازی کسب‌وکار</button>';
-  return '<nav class="app-nav"><button class="tab '+(active==='home'?'active':'')+'" data-nav="home">'+icon('layoutDashboard')+'خانه</button><button class="tab '+(active==='inventory'?'active':'')+'" data-nav="inventory">'+icon('package')+'کالا و موجودی</button><button class="tab '+(active==='purchases'?'active':'')+'" data-nav="purchases">'+icon('truck')+'خرید</button><button class="tab '+(active==='ai'?'active':'')+'" data-nav="ai">'+icon('sparkles')+'تحلیل هوشمند</button><button class="tab '+(active==='warehouses'?'active':'')+'" data-nav="warehouses">'+icon('warehouse')+'انبارها</button>'+setupTab+'<button class="tab" id="logout">'+icon('logOut')+'خروج</button></nav>';
+  return '<nav class="app-nav"><button class="tab '+(active==='home'?'active':'')+'" data-nav="home">'+icon('layoutDashboard')+'خانه</button><button class="tab '+(active==='inventory'?'active':'')+'" data-nav="inventory">'+icon('package')+'کالا و موجودی</button><button class="tab '+(active==='purchases'?'active':'')+'" data-nav="purchases">'+icon('truck')+'خرید</button><button class="tab '+(active==='ai'?'active':'')+'" data-nav="ai">'+icon('aiSpark')+'تحلیل هوشمند</button><button class="tab '+(active==='warehouses'?'active':'')+'" data-nav="warehouses">'+icon('warehouse')+'انبارها</button>'+setupTab+'<button class="tab nav-logout" id="logout">'+icon('logOut')+'خروج</button></nav>';
  }
  function bindNav(){
   $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='setup')startSetup(true);else if(b.dataset.nav==='inventory')renderInventory();else if(b.dataset.nav==='purchases')renderPurchases();else if(b.dataset.nav==='ai')renderAi();else if(b.dataset.nav==='warehouses')renderWarehouses();else renderDashboard()}));
@@ -221,24 +260,75 @@ if(page==='app'){
  }
 
  let aiData=null;
- function aiMetricCards(m){
-  return '<div class="grid"><div class="stat"><span>کالای فعال</span><b>'+faDigits(m.activeProducts)+'</b></div><div class="stat"><span>کم‌موجود</span><b>'+faDigits(m.lowStock)+'</b></div><div class="stat"><span>موجودی صفر</span><b>'+faDigits(m.outOfStock)+'</b></div><div class="stat"><span>فاکتور خرید باز</span><b>'+faDigits(m.openInvoices)+'</b></div><div class="stat"><span>مانده خرید باز</span><b>'+faDigits(m.openToman.toLocaleString('en-US'))+' تومان</b></div><div class="stat"><span>سررسیدگذشته</span><b>'+faDigits(m.overdueOpenInvoices)+'</b></div></div>';
+
+ const faMoney=v=>faDigits(Number(v||0).toLocaleString('en-US'))+' تومان';
+ function barChart(title,note,items,format){
+  const max=Math.max(0,...items.map(x=>Number(x.value||0)));
+  if(!max)return '<div class="ai-chart"><h3>'+esc(title)+'</h3><p class="chart-note">'+esc(note)+'</p><p class="muted" style="text-align:center">هنوز داده‌ای برای این نمودار نیست</p></div>';
+  const aria=title+': '+items.map(x=>x.label+' '+(format?format(x.value):faDigits(x.value))).join('، ');
+  return '<div class="ai-chart" role="img" aria-label="'+esc(aria)+'"><h3>'+esc(title)+'</h3><p class="chart-note">'+esc(note)+'</p>'
+   +items.map(x=>'<div class="bar-row"><span>'+esc(x.label)+'</span><div class="bar-track"><div class="bar-fill '+(x.tone||'muted')+'" style="width:'+(Number(x.value)>0?Math.max(3,Math.round(Number(x.value)/max*100)):0)+'%"></div></div><span class="bar-value">'+esc(format?format(x.value):faDigits(x.value))+'</span></div>').join('')+'</div>';
+ }
+ function trendChart(title,note,items,inLabel,outLabel){
+  const max=Math.max(0,...items.flatMap(x=>[Number(x.inCount||0),Number(x.outCount||0)]));
+  if(!max)return '<div class="ai-chart"><h3>'+esc(title)+'</h3><p class="chart-note">'+esc(note)+'</p><p class="muted" style="text-align:center">در سی روز اخیر داده‌ای ثبت نشده است</p></div>';
+  const line=(label,value,cls)=>'<div class="trend-line"><span>'+esc(label)+'</span><div class="bar-track"><div class="bar-fill '+cls+'" style="width:'+(Number(value)>0?Math.max(4,Math.round(Number(value)/max*100)):0)+'%"></div></div><span class="bar-value">'+faDigits(value)+'</span></div>';
+  const aria=title+': '+items.map(x=>x.label+' '+inLabel+' '+faDigits(x.inCount)+' '+outLabel+' '+faDigits(x.outCount)).join('، ');
+  return '<div class="ai-chart" role="img" aria-label="'+esc(aria)+'"><h3>'+esc(title)+'</h3><p class="chart-note">'+esc(note)+'</p>'
+   +items.map(x=>'<div class="trend-row"><span>'+esc(x.label)+'</span><div class="trend-bars">'+line(inLabel,x.inCount,'trend-in')+line(outLabel,x.outCount,'trend-out')+'</div></div>').join('')+'</div>';
+ }
+
+ function seriesChart(ts){
+  if(!ts||!ts.daily||!ts.activeDays)return '<div class="ai-chart"><h3>روند حرکت در سی روز اخیر</h3><p class="chart-note">ستون یعنی حرکت هر روز و خط یعنی میانگین هفت روزه</p><p class="muted" style="text-align:center">هنوز حرکت روزانه کافی برای روند نیست</p></div>';
+  const W=300,H=110,pad=8,max=Math.max(1,...ts.daily,...ts.rolling7);
+  const x=i=>pad+i*(W-2*pad)/29, y=v=>H-pad-(Number(v)/max)*(H-2*pad-8);
+  const bars=ts.daily.map((v,i)=>'<rect x="'+(x(i)-3).toFixed(1)+'" y="'+y(v).toFixed(1)+'" width="6" height="'+Math.max(0,H-pad-y(v)).toFixed(1)+'" rx="2" fill="#b9a7ec"></rect>').join('');
+  const line=ts.rolling7.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(' ');
+  const fit=ts.r2===null||ts.r2===undefined?'برای گفتن روند قطعی هنوز روز فعال کافی نیست':'کیفیت روند '+faDigits(String(ts.r2).replace('.', '٫'))+' از یک است و '+esc(ts.fitLabel);
+  return '<div class="ai-chart" role="img" aria-label="روند حرکت سی روز اخیر، جهت '+esc(ts.direction)+'"><h3>روند حرکت در سی روز اخیر</h3><p class="chart-note">ستون یعنی حرکت هر روز و خط بنفش یعنی میانگین هفت روزه تا بالا و پایین روزانه گمراه نکند</p>'
+   +'<svg viewBox="0 0 '+W+' '+H+'" width="100%" height="110" aria-hidden="true" style="direction:ltr">'+bars+'<path d="'+line+'" fill="none" stroke="#6d28d9" stroke-width="2.5" stroke-linejoin="round"></path></svg>'
+   +'<div class="meta"><span>سی روز پیش</span><span>جهت: '+esc(ts.direction)+'</span><span>امروز</span></div>'
+   +'<p class="muted" style="text-align:center">میانگین هفت روز اخیر '+faDigits(ts.last7Avg)+' حرکت در روز و هفت روز پیش از آن '+faDigits(ts.prev7Avg)+' بوده است؛ '+fit+'</p></div>';
+ }
+ function insightsHtml(ins){
+  if(!ins)return '';
+  return '<p class="ai-headline '+esc(ins.priority)+'">'+esc(ins.headline)+'</p>'
+   +(ins.findings&&ins.findings.length?'<div class="ai-findings">'+ins.findings.map(f=>'<div class="ai-finding '+esc(f.level)+'"><b>'+esc(f.title)+'</b><p>'+esc(f.detail)+'</p></div>').join('')+'</div>':'')
+   +(ins.actions&&ins.actions.length?'<h3 class="ai-section-title">کارهایی که اول باید انجام شود</h3><ol class="ai-actions">'+ins.actions.map((a,i)=>'<li><span class="ai-step">'+faDigits(i+1)+'</span><span><b>'+esc(a.horizon)+': '+esc(a.title)+'</b><br><span class="muted">'+esc(a.why)+'</span></span></li>').join('')+'</ol>':'')
+   +(ins.watch&&ins.watch.length?ins.watch.map(w=>'<p class="muted" style="text-align:center">'+esc(w)+'</p>').join(''):'');
+ }
+ function analysisTextHtml(a){
+  if(!a)return '<p class="muted" style="text-align:center">هنوز تفسیر هوش مصنوعی ساخته نشده است؛ نمودارها و اولویت‌های بالا از داده واقعی سامانه محاسبه شده‌اند</p>';
+  return '<div class="ai-status"><span class="pill '+(a.source==='ai'?'ok':'warn')+'">'+(a.source==='ai'?'تفسیر هوش مصنوعی':'تحلیل داخلی قطعی')+'</span><span class="pill">آخرین تحلیل: '+esc(faDate(a.createdAt))+'</span></div>'
+   +'<p class="ai-summary">'+esc(a.summary)+'</p>'
+   +(a.recommendations.length?'<ol class="ai-actions">'+a.recommendations.map((x,i)=>'<li><span class="ai-step">'+faDigits(i+1)+'</span><span>'+esc(x)+'</span></li>').join('')+'</ol>':'');
  }
  function aiCardHtml(d,full){
-  if(!d)return '<section class="ai-card"><div class="hero-icon">'+icon('sparkles')+'</div><h2>تحلیل هوشمند</h2><p class="muted">در حال دریافت شاخص‌های تحلیل…</p></section>';
+  const head='<div class="ai-head"><span class="ai-badge">'+icon('aiSpark')+'</span><span><h2>تحلیل هوشمند</h2><span class="muted">نمودار ساده و تصمیم روشن از موجودی، خرید و پرداخت شما</span></span></div>';
+  if(!d)return '<section class="ai-card">'+head+'<p class="muted" style="text-align:center">در حال دریافت شاخص‌های تحلیل…</p></section>';
   const m=d.metrics,st=d.settings,u=d.usage,a=d.analysis;
   let body='';
-  if(!st.enabled)body='<p class="message error">این ماژول برای حساب شما فعال نیست و در بسته فعلی شما گنجانده نشده است</p><p class="muted">برای فعال‌سازی با مدیر سامانه هماهنگ کنید</p>';
+  if(!st.enabled)body='<p class="message error">این ماژول برای حساب شما فعال نیست و در بسته فعلی شما گنجانده نشده است</p><p class="muted" style="text-align:center">برای فعال‌سازی با مدیر سامانه هماهنگ کنید</p>';
   else{
-   body=aiMetricCards(m);
-   if(a)body+='<div class="ai-status"><span class="pill '+(a.source==='ai'?'ok':'warn')+'">'+(a.source==='ai'?'تحلیل هوش مصنوعی':'تحلیل داخلی قطعی')+'</span><span class="pill">آخرین تحلیل: '+esc(faDate(a.createdAt))+'</span></div><p class="ai-summary">'+esc(a.summary)+'</p>'+(a.recommendations.length?'<ul class="ai-recommendations">'+a.recommendations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'');
-   else body+='<p class="muted">هنوز تحلیلی ساخته نشده است؛ با دکمه زیر بر اساس موجودی، خرید و تأمین‌کننده تحلیل بگیرید</p>';
-   if(!d.serviceAvailable)body+='<p class="pill warn">سرویس هوش مصنوعی فعلاً در دسترس نیست و تحلیل داخلی قطعی جای آن را می‌گیرد</p>';
-   body+='<div class="actions"><button class="button" id="ai-generate">'+icon('sparkles')+(a?'به‌روزرسانی تحلیل':'ساخت تحلیل هوشمند')+'</button>'+(full?'':'<button class="button secondary" id="ai-open">باز کردن بخش تحلیل</button>')+'</div>'
-    +'<p class="muted">سهمیه امروز: '+faDigits(u.requestsToday)+' از '+faDigits(st.dailyQuota)+' و این ماه: '+faDigits(u.requestsMonth)+' از '+faDigits(st.monthlyQuota)+'</p><p id="ai-message" class="message" role="status"></p>';
+   const ch=m.charts||{};
+   const catItems=(ch.categoryCounts||[]).map((x,i)=>({label:(m.chartLabels&&m.chartLabels.categories[i])||x.label,value:x.value,tone:'info'}));
+   const whItems=(ch.warehouseStocked||[]).map((x,i)=>({label:(m.chartLabels&&m.chartLabels.warehouses[i])||x.label,value:x.value,tone:'good'}));
+   body=insightsHtml(m.insights)
+    +'<div class="ai-charts">'
+    +barChart('وضعیت قفسه','از هر کالا چقدر سالم، کم یا تمام‌شده است',ch.inventoryHealth||[])
+    +trendChart('حرکت انبار در سی روز اخیر','ورود یعنی کالا به انبار آمده و خروج یعنی از انبار کم شده است',ch.movementTrend30d||m.movementTrend30d||[],'ورود','خروج')
+    +(full?seriesChart(m.movementTimeSeries)+barChart('پرداخت‌های پیش رو','مانده خرید باز بر اساس زمان سررسید',ch.payableTimeline||[],faMoney)
+      +barChart('کالا در هر دسته','تعداد کالای فعال هر دسته',catItems)
+      +barChart('کالای موجود در هر انبار','تعداد کالایی که در هر انبار موجودی دارد',whItems):'')
+    +'</div>'
+    +(full?'':'<p class="muted" style="text-align:center">نمودار پرداخت، دسته و انبار در بخش کامل تحلیل هست</p>')
+    +'<h3 class="ai-section-title">تفسیر و تصمیم</h3>'+analysisTextHtml(a);
+   if(!d.serviceAvailable)body+='<p style="text-align:center"><span class="pill warn">سرویس هوش مصنوعی فعلاً در دسترس نیست و تحلیل داخلی قطعی جای آن را می‌گیرد</span></p>';
+   body+='<div class="actions"><button class="button" id="ai-generate">'+icon('aiSpark')+(a?'به‌روزرسانی تحلیل':'ساخت تحلیل هوشمند')+'</button>'+(full?'':'<button class="button secondary" id="ai-open">باز کردن بخش تحلیل</button>')+'</div>'
+    +'<p class="muted" style="text-align:center">سهمیه امروز: '+faDigits(u.requestsToday)+' از '+faDigits(st.dailyQuota)+' و این ماه: '+faDigits(u.requestsMonth)+' از '+faDigits(st.monthlyQuota)+'</p><p id="ai-message" class="message" role="status"></p>';
   }
-  if(full)body+='<details class="panel"><summary>همه شاخص‌های قطعی مبنای تحلیل</summary><div class="meta"><span>انبار فعال '+faDigits(m.activeWarehouses)+'</span><span>دسته فعال '+faDigits(m.activeCategories)+'</span><span>حرکت موجودی هفت روز اخیر '+faDigits(m.movements7d)+'</span><span>تأمین‌کننده فعال '+faDigits(m.activeSuppliers)+'</span><span>پیش‌نویس خرید '+faDigits(m.draftPurchases)+'</span><span>خرید نهایی '+faDigits(m.finalizedPurchases)+'</span><span>پرداخت سی روز اخیر '+faDigits(m.payments30d)+'</span><span>برگشت خرید نهایی '+faDigits(m.finalizedReturns)+'</span></div><p class="muted">عددها از داده واقعی سامانه محاسبه می‌شوند و مدل فقط آن‌ها را توضیح می‌دهد؛ نام اشخاص، کالا و تأمین‌کننده برای مدل فرستاده نمی‌شود</p></details>';
-  return '<section class="ai-card" aria-label="ماژول تحلیل هوشمند"><div class="hero-icon">'+icon('sparkles')+'</div><h2>تحلیل هوشمند</h2><p class="muted">دستیار هوش مصنوعی موجودی، خرید و تأمین‌کننده شما</p>'+body+'</section>';
+  if(full)body+='<details class="panel"><summary>عددهای قطعی مبنای تحلیل</summary><div class="meta"><span>کالای فعال '+faDigits(m.activeProducts)+'</span><span>انبار فعال '+faDigits(m.activeWarehouses)+'</span><span>دسته فعال '+faDigits(m.activeCategories)+'</span><span>حرکت سی روز اخیر '+faDigits(m.movements30d)+'</span><span>خرید نهایی سی روز اخیر '+faDigits(m.purchases30d)+'</span><span>تأمین‌کننده فعال '+faDigits(m.activeSuppliers)+'</span><span>پیش‌نویس خرید '+faDigits(m.draftPurchases)+'</span><span>پرداخت سی روز اخیر '+faDigits(m.payments30d)+'</span><span>برگشت خرید نهایی '+faDigits(m.finalizedReturns)+'</span></div><p class="muted" style="text-align:center">عددها و نمودارها از داده واقعی سامانه محاسبه می‌شوند و مدل فقط آن‌ها را تفسیر می‌کند؛ نام اشخاص، کالا، دسته، انبار و تأمین‌کننده برای مدل فرستاده نمی‌شود</p></details>';
+  return '<section class="ai-card" aria-label="ماژول تحلیل هوشمند">'+head+body+'</section>';
  }
  function bindAiCard(full){
   const open=$('#ai-open');if(open)open.addEventListener('click',()=>renderAi());
@@ -247,7 +337,7 @@ if(page==='app'){
    btn.disabled=true;btn.textContent='در حال ساخت تحلیل…';
    try{const d=await api('/api/ai/analysis',{method:'POST',body:JSON.stringify({refresh:true})});aiData=d;
     const box=$('#ai-card-box');if(box){box.innerHTML=aiCardHtml(aiData,full);bindAiCard(full);const m=$('#ai-message');if(m){m.textContent=d.message;m.className='message ok'}}
-   }catch(e){btn.disabled=false;btn.innerHTML=icon('sparkles')+'تلاش دوباره برای تحلیل';const m=$('#ai-message');if(m){m.textContent=e.code==='ai_quota_exceeded'?'سهمیه تحلیل این دوره تمام شده است و تحلیل قبلی همچنان در دسترس است':e.message;m.className='message error'}}
+   }catch(e){btn.disabled=false;btn.innerHTML=icon('aiSpark')+'تلاش دوباره برای تحلیل';const m=$('#ai-message');if(m){m.textContent=e.code==='ai_quota_exceeded'?'سهمیه تحلیل این دوره تمام شده است و تحلیل قبلی همچنان در دسترس است':e.message;m.className='message error'}}
   });
  }
  async function renderAi(){
@@ -850,7 +940,7 @@ if(page==='admin'){
    +stat('pause','تعلیق‌شده',d.businesses.byAccess.suspended||0,'tenants','accessState','suspended')
    +stat('settings','راه‌اندازی ناتمام',d.businesses.incompleteOnboarding,'tenants','onboardingStatus','incomplete')
    +stat('users','نشست فعال مشتری',d.sessions.customer,'tenants','tenantSpecial','activeSessions')
-   +stat('sparkles','تحلیل هوشمند امروز',d.ai?d.ai.requestsToday:0,'ai')
+   +stat('aiSpark','تحلیل هوشمند امروز',d.ai?d.ai.requestsToday:0,'ai')
    +stat('shieldCheck','رویدادهای امنیتی',d.securityEvents,'audit','auditSecurityOnly','1')
    +'</div><p class="muted" style="text-align:center">محیط: '+esc(d.environment)+' و مرحله '+faDigits(d.stage)+' و نسخه رابط '+esc(faDigits(d.assetVersion))+'</p>';
    $$('[data-admin-target]').forEach(b=>b.addEventListener('click',()=>openAdminSection(b.dataset.adminTarget,b.dataset.adminFilterKey,b.dataset.adminFilterValue).catch(e=>msg(e.message))));
@@ -920,18 +1010,54 @@ if(page==='admin'){
   const clearSecurity=$('#clear-audit-security');if(clearSecurity)clearSecurity.addEventListener('click',()=>{filters.auditSecurityOnly=false;load().catch(err=>msg(err.message))});
  }
 
+
+ const faMoneyAdmin=v=>faDigits(Number(v||0).toLocaleString('en-US'))+' تومان';
+ function barChartAdmin(title,note,items,format){
+  const max=Math.max(0,...items.map(x=>Number(x.value||0)));
+  if(!max)return '<div class="ai-chart"><h3>'+esc(title)+'</h3><p class="chart-note">'+esc(note)+'</p><p class="muted" style="text-align:center">هنوز داده‌ای برای این نمودار نیست</p></div>';
+  const aria=title+': '+items.map(x=>x.label+' '+(format?format(x.value):faDigits(x.value))).join('، ');
+  return '<div class="ai-chart" role="img" aria-label="'+esc(aria)+'"><h3>'+esc(title)+'</h3><p class="chart-note">'+esc(note)+'</p>'
+   +items.map(x=>'<div class="bar-row"><span>'+esc(x.label)+'</span><div class="bar-track"><div class="bar-fill '+(x.tone||'muted')+'" style="width:'+(Number(x.value)>0?Math.max(3,Math.round(Number(x.value)/max*100)):0)+'%"></div></div><span class="bar-value">'+esc(format?format(x.value):faDigits(x.value))+'</span></div>').join('')+'</div>';
+ }
+ function trendChartAdmin(title,note,items,inLabel,outLabel){
+  const max=Math.max(0,...items.flatMap(x=>[Number(x.inCount||0),Number(x.outCount||0)]));
+  if(!max)return '<div class="ai-chart"><h3>'+esc(title)+'</h3><p class="chart-note">'+esc(note)+'</p><p class="muted" style="text-align:center">در سی روز اخیر داده‌ای ثبت نشده است</p></div>';
+  const line=(label,value,cls)=>'<div class="trend-line"><span>'+esc(label)+'</span><div class="bar-track"><div class="bar-fill '+cls+'" style="width:'+(Number(value)>0?Math.max(4,Math.round(Number(value)/max*100)):0)+'%"></div></div><span class="bar-value">'+faDigits(value)+'</span></div>';
+  const aria=title+': '+items.map(x=>x.label+' '+inLabel+' '+faDigits(x.inCount)+' '+outLabel+' '+faDigits(x.outCount)).join('، ');
+  return '<div class="ai-chart" role="img" aria-label="'+esc(aria)+'"><h3>'+esc(title)+'</h3><p class="chart-note">'+esc(note)+'</p>'
+   +items.map(x=>'<div class="trend-row"><span>'+esc(x.label)+'</span><div class="trend-bars">'+line(inLabel,x.inCount,'trend-in')+line(outLabel,x.outCount,'trend-out')+'</div></div>').join('')+'</div>';
+ }
+ function insightsHtmlAdmin(ins){
+  if(!ins)return '';
+  return '<p class="ai-headline '+esc(ins.priority)+'">'+esc(ins.headline)+'</p>'
+   +(ins.findings&&ins.findings.length?'<div class="ai-findings">'+ins.findings.map(f=>'<div class="ai-finding '+esc(f.level)+'"><b>'+esc(f.title)+'</b><p>'+esc(f.detail)+'</p></div>').join('')+'</div>':'')
+   +(ins.actions&&ins.actions.length?'<h3 class="ai-section-title">کارهایی که اول باید انجام شود</h3><ol class="ai-actions">'+ins.actions.map((a,i)=>'<li><span class="ai-step">'+faDigits(i+1)+'</span><span><b>'+esc(a.horizon)+': '+esc(a.title)+'</b><br><span class="muted">'+esc(a.why)+'</span></span></li>').join('')+'</ol>':'')
+   +(ins.watch&&ins.watch.length?ins.watch.map(w=>'<p class="muted" style="text-align:center">'+esc(w)+'</p>').join(''):'');
+ }
+ function analysisTextHtmlAdmin(a){
+  if(!a)return '<p class="muted" style="text-align:center">هنوز تفسیر هوش مصنوعی ساخته نشده است؛ نمودارها و اولویت‌های بالا از داده واقعی سامانه محاسبه شده‌اند</p>';
+  return '<div class="ai-status"><span class="pill '+(a.source==='ai'?'ok':'warn')+'">'+(a.source==='ai'?'تفسیر هوش مصنوعی':'تحلیل داخلی قطعی')+'</span><span class="pill">آخرین تحلیل: '+esc(faDate(a.createdAt))+'</span></div>'
+   +'<p class="ai-summary">'+esc(a.summary)+'</p>'
+   +(a.recommendations.length?'<ol class="ai-actions">'+a.recommendations.map((x,i)=>'<li><span class="ai-step">'+faDigits(i+1)+'</span><span>'+esc(x)+'</span></li>').join('')+'</ol>':'');
+ }
+
  function aiSettingsFormHtml(x){
   const st=x.settings||x;
   return '<form class="ai-usage-form" data-ai-settings-form="'+esc(x.tenantId||x.id)+'"><label>وضعیت ماژول<select name="enabled"><option value="1" '+(st.enabled?'selected':'')+'>فعال</option><option value="0" '+(!st.enabled?'selected':'')+'>غیرفعال</option></select></label><label>سهمیه روزانه<input name="dailyQuota" type="number" min="0" max="1000" value="'+faDigits(st.dailyQuota)+'"></label><label>سهمیه ماهانه<input name="monthlyQuota" type="number" min="0" max="10000" value="'+faDigits(st.monthlyQuota)+'"></label><button class="button small" type="submit">ثبت کنترل هوش مصنوعی</button></form>';
  }
  function aiAdminCardHtml(d){
-  const m=d.metrics,u=d.usage,a=d.analysis;
-  let body='<div class="grid"><div class="stat"><span>ثبت‌نام در انتظار</span><b>'+faDigits(m.pendingRegistrations)+'</b></div><div class="stat"><span>کسب‌وکار</span><b>'+faDigits(m.totalBusinesses)+'</b></div><div class="stat"><span>نزدیک پایان دسترسی</span><b>'+faDigits(m.expiringSoon)+'</b></div><div class="stat"><span>مصرف بالای هوش مصنوعی</span><b>'+faDigits(m.highAiUseTenants)+'</b></div><div class="stat"><span>درخواست تحلیل امروز</span><b>'+faDigits(m.aiRequestsToday)+'</b></div><div class="stat"><span>خطای تحلیل امروز</span><b>'+faDigits(m.aiFailuresToday)+'</b></div></div>';
-  if(a)body+='<div class="ai-status"><span class="pill '+(a.source==='ai'?'ok':'warn')+'">'+(a.source==='ai'?'تحلیل هوش مصنوعی':'تحلیل داخلی قطعی')+'</span><span class="pill">آخرین تحلیل: '+esc(faDate(a.createdAt))+'</span></div><p class="ai-summary">'+esc(a.summary)+'</p>'+(a.recommendations.length?'<ul class="ai-recommendations">'+a.recommendations.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'');
-  else body+='<p class="muted">هنوز تحلیل عملیاتی ساخته نشده است</p>';
-  if(!d.serviceAvailable)body+='<p class="pill warn">سرویس هوش مصنوعی فعلاً در دسترس نیست و تحلیل داخلی قطعی جای آن را می‌گیرد</p>';
-  body+='<div class="actions"><button class="button" id="admin-ai-generate">'+icon('sparkles')+(a?'به‌روزرسانی تحلیل عملیاتی':'ساخت تحلیل عملیاتی')+'</button></div><p class="muted">سهمیه مدیر امروز: '+faDigits(u.requestsToday)+' از '+faDigits(d.settings.dailyQuota)+' و این ماه: '+faDigits(u.requestsMonth)+' از '+faDigits(d.settings.monthlyQuota)+'</p>';
-  return '<section class="ai-card"><div class="hero-icon">'+icon('sparkles')+'</div><h2>تحلیل هوشمند عملیات</h2><p class="muted">فقط شاخص‌های تجمیعی و بدون نام اشخاص و کسب‌وکارها برای مدل فرستاده می‌شود</p>'+body+'</section>';
+  const m=d.metrics,u=d.usage,a=d.analysis,ch=m.charts||{};
+  const head='<div class="ai-head"><span class="ai-badge">'+icon('aiSpark')+'</span><span><h2>تحلیل هوشمند عملیات</h2><span class="muted">نمودار ساده و تصمیم روشن از شاخص‌های تجمیعی و بدون نام</span></span></div>';
+  let body=insightsHtmlAdmin(m.insights)
+   +'<div class="ai-charts">'
+   +barChartAdmin('وضعیت دسترسی کسب‌وکارها','هر کسب‌وکار در کدام وضعیت است',ch.access||[])
+   +trendChartAdmin('درخواست تحلیل در سی روز اخیر','درخواست یعنی تحلیل خواسته شده و خطا یعنی پاسخ مدل نیامده است',ch.aiTrend30d||m.aiTrend30d||[],'درخواست','خطا')
+   +barChartAdmin('حساب‌های هوش مصنوعی','فعال، غیرفعال و پرمصرف',ch.aiAccounts||[])
+   +'</div>'
+   +'<h3 class="ai-section-title">تفسیر و تصمیم</h3>'+analysisTextHtmlAdmin(a);
+  if(!d.serviceAvailable)body+='<p style="text-align:center"><span class="pill warn">سرویس هوش مصنوعی فعلاً در دسترس نیست و تحلیل داخلی قطعی جای آن را می‌گیرد</span></p>';
+  body+='<div class="actions"><button class="button" id="admin-ai-generate">'+icon('aiSpark')+(a?'به‌روزرسانی تحلیل عملیاتی':'ساخت تحلیل عملیاتی')+'</button></div><p class="muted" style="text-align:center">سهمیه مدیر امروز: '+faDigits(u.requestsToday)+' از '+faDigits(d.settings.dailyQuota)+' و این ماه: '+faDigits(u.requestsMonth)+' از '+faDigits(d.settings.monthlyQuota)+'</p>';
+  return '<section class="ai-card">'+head+body+'</section>';
  }
  function aiUsageItemHtml(x){
   return '<article class="item"><h3>'+esc(x.businessName)+' <span class="pill '+(x.enabled?'ok':'bad')+'">'+(x.enabled?'هوش مصنوعی فعال':'هوش مصنوعی غیرفعال')+'</span>'+(x.highUse?' <span class="pill warn">مصرف بالا</span>':'')+'</h3>'

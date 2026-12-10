@@ -361,8 +361,8 @@ export function createPurchases(deps) {
     const path = url.pathname;
     if (!path.startsWith('/api/purchases')) return null;
     if (req.method === 'DELETE') err(405, 'delete_forbidden', 'حذف تأمین‌کننده و سند خرید مجاز نیست و فقط بایگانی، برگشت یا سند اصلاحی ثبت می‌شود');
-    return withLock(async () => {
-      const ctx = await context(req, meta, req.method !== 'GET');
+    const ctx = await context(req, meta, req.method !== 'GET');
+    const execute = async () => {
       const now = nowFn();
 
       if (req.method === 'GET' && path === '/api/purchases/bootstrap') {
@@ -837,7 +837,11 @@ export function createPurchases(deps) {
       }
 
       err(404, 'not_found', 'مسیر خرید و تأمین‌کننده پیدا نشد');
-    });
+    };
+    // Reads take no lock; writes serialize only within this tenant so
+    // document sequences, stock and supplier ledger stay consistent
+    // without blocking other businesses, logins or admin reads.
+    return req.method === 'GET' ? execute() : withLock(`tenant:${ctx.tenant.id}`, execute);
   }
   return { handle };
 }

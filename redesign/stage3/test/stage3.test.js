@@ -6,7 +6,7 @@ import { createApp } from '../src/core.js';
 import { vazirmatnArabicWoff2Base64, vazirmatnLatinWoff2Base64 } from '../src/font.js';
 
 const fontAssets = { get: async key => Buffer.from(key.includes('arabic') ? vazirmatnArabicWoff2Base64 : vazirmatnLatinWoff2Base64, 'base64') };
-const migration = ['0001_stage1.sql', '0002_stage2_onboarding.sql', '0003_stage3_inventory.sql', '0004_stage3_corrections.sql','0005_stage4_purchases.sql','0006_stage4_ai.sql']
+const migration = ['0001_stage1.sql', '0002_stage2_onboarding.sql', '0003_stage3_inventory.sql', '0004_stage3_corrections.sql','0005_stage4_purchases.sql','0006_stage4_ai.sql','0007_stage4_scoped_locks.sql']
   .map(f => fs.readFileSync(new URL('../migrations/' + f, import.meta.url), 'utf8')).join('\n');
 const setupHash = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824';
 
@@ -231,7 +231,7 @@ test('stage 3 inventory ledger, warehouses, low stock, no-delete, photo, admin a
   // UI carries stage 3, Vazirmatn, Lucide inventory nav and barcode fallback text.
   r = await call(app, '/app');
   assert.match(r.data, /محیط آزمایشی مرحله ۴/);
-  r = await call(app, '/assets/app.js?v=20261211-stage4-ai1');
+  r = await call(app, '/assets/app.js?v=20261211-stage4-ai2');
   assert.match(r.data, /کالا و موجودی/);
   assert.match(r.data, /BarcodeDetector/);
   assert.match(r.data, /بارکد را دستی وارد کنید/);
@@ -371,7 +371,7 @@ test('stage 3 corrections: prominent quantity, category counts, idempotency, edi
   assert.ok(r.data.indexOf('class="tabs admin-tabs"') < r.data.indexOf('id="admin-overview"'), 'admin nav must stay above overview content');
   assert.ok(r.data.indexOf('class="tabs admin-tabs"') < r.data.indexOf('id="admin-list-section"'), 'admin nav must stay above list sections');
   // UI strings for corrections
-  r = await call(app, '/assets/app.js?v=20261211-stage4-ai1');
+  r = await call(app, '/assets/app.js?v=20261211-stage4-ai2');
   for (const s of ['چقدر از این کالا دارید','افزودن دسته و انتخاب آن','مدیریت دسته‌های کالا','تعداد موجودی فعلی این کالا','نمای کلی عملیات','جزئیات کامل','قطع نشست‌های مالک']) assert.ok(r.data.includes(s), s);
   assert.doesNotMatch(r.data, /وضعیت راه‌اندازی و موجودی مرحله/);
   for (const s of ['data-admin-target','registrationStatus','tenantSpecial','expiringSoon','activeSessions','auditSecurityOnly','switchAdminTab','openAdminSection','admin-list-section']) assert.ok(r.data.includes(s), s);

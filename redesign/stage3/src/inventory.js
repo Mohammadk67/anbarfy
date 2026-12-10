@@ -102,6 +102,13 @@ export function createInventory(deps) {
     }
   }
 
+  async function ensureDefaultsIfNeeded(ctx, meta) {
+    const counts = await db.first(`SELECT (SELECT COUNT(*) FROM units WHERE tenant_id=?) units,
+      (SELECT COUNT(*) FROM warehouses WHERE tenant_id=?) warehouses`, [ctx.tenant.id, ctx.tenant.id]);
+    if (Number(counts.units) > 0 && Number(counts.warehouses) > 0) return;
+    await withLock(`tenant:${ctx.tenant.id}`, () => ensureDefaults(ctx, meta));
+  }
+
   const mapUnit = r => ({ id: r.id, name: r.name, symbol: r.symbol, status: r.status, version: r.version });
   const mapCategory = r => ({ id: r.id, name: r.name, description: r.description, status: r.status, version: r.version, productCount: Number(r.product_count || 0), activeProductCount: Number(r.active_product_count || 0) });
   const mapWarehouse = r => ({ id: r.id, name: r.name, address: r.address, isDefault: Boolean(r.is_default), status: r.status, totalQtyMilli: Number(r.total_qty_milli || 0), version: r.version });
@@ -284,23 +291,21 @@ export function createInventory(deps) {
 
     if (req.method === 'GET' && path === '/api/inventory/bootstrap') {
       const ctx = await context(req, meta);
-      return withLock(async () => {
-        await ensureDefaults(ctx, meta);
+      {
+        await ensureDefaultsIfNeeded(ctx, meta);
         const [base, sum, recent] = [await lists(ctx.tenant.id), await summary(ctx.tenant.id), await recentMovements(ctx.tenant.id, null, 10)];
         return json({ ok: true, fields: fieldsForFeatures(ctx.features), ...base, summary: sum, recentMovements: recent });
-      });
+      }
     }
     if (req.method === 'GET' && path === '/api/inventory/dashboard') {
       const ctx = await context(req, meta);
-      return withLock(async () => {
-        await ensureDefaults(ctx, meta);
-        return json({ ok: true, summary: await summary(ctx.tenant.id), recentMovements: await recentMovements(ctx.tenant.id, null, 10) });
-      });
+      await ensureDefaultsIfNeeded(ctx, meta);
+      return json({ ok: true, summary: await summary(ctx.tenant.id), recentMovements: await recentMovements(ctx.tenant.id, null, 10) });
     }
     if (req.method === 'GET' && path === '/api/inventory/products') {
       const ctx = await context(req, meta);
-      return withLock(async () => {
-        await ensureDefaults(ctx, meta);
+      {
+        await ensureDefaultsIfNeeded(ctx, meta);
         let items = await productRows(ctx.tenant.id);
         const q = normalizeName(url.searchParams.get('q') || '');
         const categoryId = url.searchParams.get('categoryId') || '';
@@ -314,7 +319,7 @@ export function createInventory(deps) {
         if (status) items = items.filter(p => p.status === status);
         if (url.searchParams.get('lowStock') === '1') items = items.filter(p => p.lowStock);
         return json({ ok: true, items });
-      });
+      }
     }
     if (req.method === 'GET' && path === '/api/inventory/movements') {
       const ctx = await context(req, meta);
@@ -335,12 +340,13 @@ export function createInventory(deps) {
     }
 
     // All remaining inventory routes mutate and therefore require CSRF
-    // (enforced by requireCustomer) plus the global write lock, which also
-    // serializes the audit hash chain exactly as in Stages 1 and 2.
+    // (enforced by requireCustomer) plus a per-tenant write lock, so one
+    // business never blocks another; the audit hash chain is serialized
+    // separately and briefly at insert time in core.js.
     const ctx = await context(req, meta, true);
     const body = req.method === 'POST' && photoMatch ? await readJsonLarge(req) : await readJson(req);
 
-    return withLock(async () => {
+    return withLock(`tenant:${ctx.tenant.id}`, async () => {
       await ensureDefaults(ctx, meta);
       const now = nowFn();
 
