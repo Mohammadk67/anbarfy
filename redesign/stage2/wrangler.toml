@@ -1,0 +1,13 @@
+name = "diar-anbar-redesign-stage1-staging"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+
+[vars]
+ENVIRONMENT = "staging"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "anbar-redesign-stage1-staging-db"
+database_id = "7f349d2e-2911-4684-8008-e609fd85ae87"
+migrations_dir = "migrations"
