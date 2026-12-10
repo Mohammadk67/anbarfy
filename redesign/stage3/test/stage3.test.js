@@ -231,7 +231,7 @@ test('stage 3 inventory ledger, warehouses, low stock, no-delete, photo, admin a
   // UI carries stage 3, Vazirmatn, Lucide inventory nav and barcode fallback text.
   r = await call(app, '/app');
   assert.match(r.data, /محیط آزمایشی مرحله ۳/);
-  r = await call(app, '/assets/app.js?v=20261211-stage3-fix1');
+  r = await call(app, '/assets/app.js?v=20261211-stage3-fix2');
   assert.match(r.data, /کالا و موجودی/);
   assert.match(r.data, /BarcodeDetector/);
   assert.match(r.data, /بارکد را دستی وارد کنید/);
@@ -358,7 +358,9 @@ test('stage 3 corrections: prominent quantity, category counts, idempotency, edi
   r = await call(app, '/api/me', { cookie:a.cookie }); assert.equal(r.res.status,401);
   assert.ok(sqlite.prepare("SELECT COUNT(*) c FROM audit_events WHERE action='admin.tenant_revoke-sessions'").get().c===1);
   // UI strings for corrections
-  r = await call(app, '/assets/app.js?v=20261211-stage3-fix1');
+  r = await call(app, '/assets/app.js?v=20261211-stage3-fix2');
   for (const s of ['چقدر از این کالا دارید','افزودن دسته و انتخاب آن','مدیریت دسته‌های کالا','تعداد موجودی فعلی این کالا','نمای کلی عملیات','جزئیات کامل','قطع نشست‌های مالک']) assert.ok(r.data.includes(s), s);
   assert.doesNotMatch(r.data, /وضعیت راه‌اندازی و موجودی مرحله/);
+  assert.match(r.data, /const setupTab=onboarding\?'':/);
+  assert.match(r.data, /id="edit-setup"/);
 });

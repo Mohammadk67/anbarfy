@@ -192,7 +192,7 @@ test('subaccount cannot mutate onboarding and font assets are real woff2', async
   assert.equal(r.res.status, 403);
   assert.equal(sqlite.prepare('SELECT COUNT(*) c FROM tenant_onboarding').get().c, 0);
 
-  for (const path of ['/assets/vazirmatn-arabic.woff2?v=20261211-stage3-fix1', '/assets/vazirmatn-latin.woff2?v=20261211-stage3-fix1']) {
+  for (const path of ['/assets/vazirmatn-arabic.woff2?v=20261211-stage3-fix2', '/assets/vazirmatn-latin.woff2?v=20261211-stage3-fix2']) {
     r = await call(app, path);
     assert.equal(r.res.status, 200);
     assert.equal(r.res.headers.get('content-type'), 'font/woff2');
@@ -200,12 +200,12 @@ test('subaccount cannot mutate onboarding and font assets are real woff2', async
     assert.equal(r.buf.subarray(0, 4).toString('ascii'), 'wOF2');
     assert.ok(r.buf.length > 20000);
   }
-  r = await call(app, '/assets/app.css?v=20261211-stage3-fix1');
+  r = await call(app, '/assets/app.css?v=20261211-stage3-fix2');
   assert.equal(r.res.headers.get('cache-control'), 'no-store');
   assert.match(r.data, /@font-face\{font-family:'Vazirmatn'/);
-  assert.match(r.data, /url\(\/assets\/vazirmatn-arabic\.woff2\?v=20261211-stage3-fix1\) format\('woff2-variations'\),url\(\/assets\/vazirmatn-arabic\.woff2\?v=20261211-stage3-fix1\) format\('woff2'\)/);
+  assert.match(r.data, /url\(\/assets\/vazirmatn-arabic\.woff2\?v=20261211-stage3-fix2\) format\('woff2-variations'\),url\(\/assets\/vazirmatn-arabic\.woff2\?v=20261211-stage3-fix2\) format\('woff2'\)/);
   assert.match(r.data, /font-family:'Vazirmatn'/);
-  r = await call(app, '/assets/app.js?v=20261211-stage3-fix1');
+  r = await call(app, '/assets/app.js?v=20261211-stage3-fix2');
   assert.equal(r.res.headers.get('cache-control'), 'no-store');
   assert.match(r.data, /admin-overview/);
   assert.match(r.data, /نمای کلی عملیات/);
@@ -214,13 +214,13 @@ test('subaccount cannot mutate onboarding and font assets are real woff2', async
   assert.match(r.data, /جزئیات کامل/);
   r = await call(app, '/admin');
   assert.equal(r.res.headers.get('cache-control'), 'no-store');
-  assert.match(r.data, /\/assets\/app\.css\?v=20261211-stage3-fix1/);
-  assert.match(r.data, /\/assets\/app\.js\?v=20261211-stage3-fix1/);
+  assert.match(r.data, /\/assets\/app\.css\?v=20261211-stage3-fix2/);
+  assert.match(r.data, /\/assets\/app\.js\?v=20261211-stage3-fix2/);
   assert.match(r.data, /id="admin-overview"/);
   assert.match(r.data, /محیط آزمایشی مرحله ۳/);
   r = await call(app, '/app');
   assert.match(r.data, /dir="rtl"/);
-  assert.match(r.data, /vazirmatn-arabic\.woff2\?v=20261211-stage3-fix1/);
+  assert.match(r.data, /vazirmatn-arabic\.woff2\?v=20261211-stage3-fix2/);
   assert.match(r.data, /محیط آزمایشی مرحله ۳/);
   r = await call(app, '/healthz');
   assert.equal(r.data.stage, 3);
