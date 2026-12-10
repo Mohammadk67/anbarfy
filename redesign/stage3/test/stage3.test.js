@@ -6,7 +6,7 @@ import { createApp } from '../src/core.js';
 import { vazirmatnArabicWoff2Base64, vazirmatnLatinWoff2Base64 } from '../src/font.js';
 
 const fontAssets = { get: async key => Buffer.from(key.includes('arabic') ? vazirmatnArabicWoff2Base64 : vazirmatnLatinWoff2Base64, 'base64') };
-const migration = ['0001_stage1.sql', '0002_stage2_onboarding.sql', '0003_stage3_inventory.sql']
+const migration = ['0001_stage1.sql', '0002_stage2_onboarding.sql', '0003_stage3_inventory.sql', '0004_stage3_corrections.sql']
   .map(f => fs.readFileSync(new URL('../migrations/' + f, import.meta.url), 'utf8')).join('\n');
 const setupHash = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824';
 
@@ -231,7 +231,7 @@ test('stage 3 inventory ledger, warehouses, low stock, no-delete, photo, admin a
   // UI carries stage 3, Vazirmatn, Lucide inventory nav and barcode fallback text.
   r = await call(app, '/app');
   assert.match(r.data, /محیط آزمایشی مرحله ۳/);
-  r = await call(app, '/assets/app.js?v=20261210-stage3-1');
+  r = await call(app, '/assets/app.js?v=20261211-stage3-fix1');
   assert.match(r.data, /کالا و موجودی/);
   assert.match(r.data, /BarcodeDetector/);
   assert.match(r.data, /بارکد را دستی وارد کنید/);
@@ -258,4 +258,107 @@ test('inventory requires completed onboarding and active subscription', async ()
   assert.equal(r.res.status, 401);
   r = await call(app, '/api/inventory/categories', { method: 'POST', cookie: expiring.cookie, csrf: expiring.csrf, body: { name: 'دسته' } });
   assert.equal(r.res.status, 401); // session was revoked when expiry was detected
+});
+
+test('stage 3 corrections: prominent quantity, category counts, idempotency, edit adjustment, rich super-admin', async () => {
+  const { app, sqlite } = makeApp();
+  for (const path of ['/api/admin/overview','/api/admin/tenants/x','/api/admin/export/tenants.csv','/api/admin/export/audit.csv']) {
+    const r = await call(app, path); assert.equal(r.res.status, 401, path);
+  }
+  let r = await call(app, '/api/admin/setup', { method:'POST', body:{ displayName:'محمد', username:'mohammad', setupCode:'hello', password:'admin-password-long' } });
+  const admin = { cookie:r.cookie, csrf:r.data.csrfToken };
+  const a = await makeOwner(app, admin, '09120000031', '=کسب‌وکار اصلاحات', 'auto-parts', { fitsVehicle:true, hasSerial:true, wholesaleSales:false });
+  const b = await makeOwner(app, admin, '09120000032', 'کسب‌وکار دوم اصلاحات', 'general', { hasVariants:false, hasExpiry:false, wholesaleSales:false });
+  // customer cookie is not a super-admin cookie
+  r = await call(app, '/api/admin/overview', { cookie:a.cookie }); assert.equal(r.res.status, 401);
+
+  r = await call(app, '/api/inventory/bootstrap', { cookie:a.cookie });
+  const unitId = r.data.units.find(u=>u.name==='عدد').id;
+  const wh = r.data.warehouses[0].id;
+  // category quick-add path backend + counts + duplicate Persian error
+  r = await call(app, '/api/inventory/categories', { method:'POST', cookie:a.cookie, csrf:a.csrf, body:{ name:'ترمز' } });
+  assert.equal(r.res.status, 201); assert.equal(r.data.item.name, 'ترمز'); const catId = r.data.item.id;
+  r = await call(app, '/api/inventory/categories', { method:'POST', cookie:a.cookie, csrf:a.csrf, body:{ name:'ترمز' } });
+  assert.equal(r.res.status, 409); assert.match(r.data.error.message, /قبلاً ثبت شده/);
+  // quantity zero, default warehouse omitted
+  r = await call(app, '/api/inventory/products', { method:'POST', cookie:a.cookie, csrf:a.csrf, body:{ name:'کالای صفر', unitId, categoryId:catId, openingStock:{ quantity:'0' }, clientRequestId:'req-zero-1' } });
+  assert.equal(r.res.status, 201, JSON.stringify(r.data)); assert.equal(r.data.item.totalQtyMilli, 0);
+  // quantity >0 default warehouse + idempotent retry
+  const payload = { name:'لنت اصلاحی', unitId, categoryId:catId, lowStockThreshold:'5', openingStock:{ quantity:'3' }, clientRequestId:'req-qty-1' };
+  r = await call(app, '/api/inventory/products', { method:'POST', cookie:a.cookie, csrf:a.csrf, body:payload });
+  assert.equal(r.res.status, 201); const pid = r.data.item.id; assert.equal(r.data.item.totalQtyMilli, 3000);
+  assert.equal(r.data.item.stock[0].warehouseId, wh); assert.equal(r.data.item.lowStock, true);
+  r = await call(app, '/api/inventory/products', { method:'POST', cookie:a.cookie, csrf:a.csrf, body:payload });
+  assert.equal(r.res.status, 200); assert.equal(r.data.duplicate, true); assert.equal(r.data.item.id, pid);
+  assert.equal(sqlite.prepare('SELECT COUNT(*) c FROM products WHERE tenant_id=? AND name=?').get(a.tenantId,'لنت اصلاحی').c, 1);
+  assert.equal(sqlite.prepare('SELECT COALESCE(SUM(qty_delta_milli),0) s FROM stock_movements WHERE product_id=?').get(pid).s, 3000);
+  // same request id in other tenant is isolated (creates its own, after bootstrap)
+  r = await call(app, '/api/inventory/bootstrap', { cookie:b.cookie }); const bUnit = r.data.units.find(u=>u.name==='عدد').id;
+  r = await call(app, '/api/inventory/products', { method:'POST', cookie:b.cookie, csrf:b.csrf, body:{ name:'کالای دوم', unitId:bUnit, openingStock:{quantity:'1'}, clientRequestId:'req-qty-1' } });
+  assert.equal(r.res.status, 201); assert.notEqual(r.data.item.id, pid);
+  // invalid / negative quantity
+  for (const q of ['-1','abc','1.2345']) {
+    r = await call(app, '/api/inventory/products', { method:'POST', cookie:a.cookie, csrf:a.csrf, body:{ name:'نامعتبر '+q, unitId, openingStock:{quantity:q} } });
+    assert.equal(r.res.status, 400, q);
+  }
+  // category counts
+  r = await call(app, '/api/inventory/bootstrap', { cookie:a.cookie });
+  const cat = r.data.categories.find(c=>c.id===catId); assert.equal(cat.productCount, 2); assert.equal(cat.activeProductCount, 2);
+  // archived category cannot be newly selected, existing product can keep it
+  r = await call(app, `/api/inventory/categories/${catId}/status`, { method:'POST', cookie:a.cookie, csrf:a.csrf, body:{ status:'archived' } }); assert.equal(r.res.status,200);
+  r = await call(app, '/api/inventory/products', { method:'POST', cookie:a.cookie, csrf:a.csrf, body:{ name:'کالای دسته بایگانی', unitId, categoryId:catId } }); assert.equal(r.res.status,409);
+  r = await call(app, `/api/inventory/categories/${catId}/status`, { method:'POST', cookie:a.cookie, csrf:a.csrf, body:{ status:'active' } }); assert.equal(r.res.status,200);
+  // edit with audited adjustment + reason; metadata-only edit does not change stock
+  r = await call(app, `/api/inventory/products/${pid}`, { method:'PUT', cookie:a.cookie, csrf:a.csrf, body:{ name:'لنت اصلاحی', unitId, categoryId:catId, lowStockThreshold:'5', stockAdjustment:{ warehouseId:wh, direction:'in', quantity:'4', reason:'شمارش اصلاحی' } } });
+  assert.equal(r.res.status,200,JSON.stringify(r.data)); assert.equal(r.data.item.totalQtyMilli,7000);
+  const adjAudit = sqlite.prepare("SELECT reason,before_json,after_json FROM audit_events WHERE action='inventory.product_update' ORDER BY seq DESC LIMIT 1").get();
+  assert.equal(adjAudit.reason,'شمارش اصلاحی'); assert.match(adjAudit.after_json,/stockAdjustment/);
+  r = await call(app, `/api/inventory/products/${pid}`, { method:'PUT', cookie:a.cookie, csrf:a.csrf, body:{ name:'لنت اصلاحی ویرایش', unitId, categoryId:catId, lowStockThreshold:'5' } });
+  assert.equal(r.data.item.totalQtyMilli,7000);
+  // edit adjustment negative stock rejected, missing reason rejected
+  r = await call(app, `/api/inventory/products/${pid}`, { method:'PUT', cookie:a.cookie, csrf:a.csrf, body:{ name:'لنت اصلاحی ویرایش', unitId, categoryId:catId, stockAdjustment:{ warehouseId:wh, direction:'out', quantity:'99', reason:'تلاش' } } });
+  assert.equal(r.res.status,409); assert.match(r.data.error.message,/منفی/);
+  r = await call(app, `/api/inventory/products/${pid}`, { method:'PUT', cookie:a.cookie, csrf:a.csrf, body:{ name:'لنت اصلاحی ویرایش', unitId, categoryId:catId, stockAdjustment:{ warehouseId:wh, direction:'out', quantity:'1', reason:'' } } });
+  assert.equal(r.res.status,400);
+  // dashboard low-stock flow after dropping
+  r = await call(app, `/api/inventory/products/${pid}`, { method:'PUT', cookie:a.cookie, csrf:a.csrf, body:{ name:'لنت اصلاحی ویرایش', unitId, categoryId:catId, lowStockThreshold:'5', stockAdjustment:{ warehouseId:wh, direction:'out', quantity:'3', reason:'شمارش' } } });
+  assert.equal(r.data.item.totalQtyMilli,4000);
+  r = await call(app, '/api/inventory/dashboard', { cookie:a.cookie }); assert.ok(r.data.summary.lowStock.some(p=>p.id===pid));
+
+  // super-admin overview: operational, no inventory vanity aggregates at top level
+  r = await call(app, '/api/admin/overview', { cookie:admin.cookie }); assert.equal(r.res.status,200);
+  assert.equal(r.data.businesses.total, 2); assert.equal(r.data.registrations.approved, 2);
+  assert.equal(r.data.businesses.byAccess.trial, 2); assert.ok(r.data.sessions.customer >= 2);
+  assert.equal(r.data.activeProducts, undefined); assert.doesNotMatch(JSON.stringify(r.data.businesses),/lowStock|activeProducts|activeWarehouses/);
+  // filters + detail (inventory only inside detail)
+  r = await call(app, '/api/admin/tenants?accessState=trial&tradeId=auto-parts&onboardingStatus=complete', { cookie:admin.cookie });
+  assert.equal(r.data.items.length,1); assert.equal(r.data.items[0].id,a.tenantId);
+  r = await call(app, '/api/admin/tenants?accessState=bogus', { cookie:admin.cookie }); assert.equal(r.res.status,400);
+  r = await call(app, `/api/admin/tenants/${a.tenantId}`, { cookie:admin.cookie }); assert.equal(r.res.status,200);
+  assert.equal(r.data.item.address,'خیابان اصلی، پلاک یک'); assert.equal(r.data.item.postalCode,'1234567890');
+  assert.equal(r.data.item.tradeLabel,'قطعه‌فروشی خودرو'); assert.ok(r.data.item.inventory.activeProducts>=2);
+  assert.ok(Array.isArray(r.data.item.recentAudit));
+  // registrations filter
+  r = await call(app, '/api/admin/registrations?status=approved', { cookie:admin.cookie }); assert.equal(r.data.items.length,2);
+  r = await call(app, '/api/admin/registrations?status=pending', { cookie:admin.cookie }); assert.equal(r.data.items.length,0);
+  // audit filters
+  r = await call(app, `/api/admin/audit?tenantId=${a.tenantId}&action=inventory.product_create&result=success`, { cookie:admin.cookie });
+  assert.ok(r.data.items.length>=1); assert.ok(r.data.items.every(x=>x.tenantId===a.tenantId && x.action==='inventory.product_create'));
+  assert.equal(r.data.chainValid,true);
+  r = await call(app, '/api/admin/audit?result=bogus', { cookie:admin.cookie }); assert.equal(r.res.status,400);
+  // CSV exports work and escape formula-leading cells
+  r = await call(app, '/api/admin/export/tenants.csv', { cookie:admin.cookie }); assert.equal(r.res.status,200);
+  assert.match(r.res.headers.get('content-type'),/text\/csv/); assert.match(r.data,/business_name/); assert.match(r.data,/"'=کسب‌وکار اصلاحات"/);
+  r = await call(app, '/api/admin/export/registrations.csv', { cookie:admin.cookie }); assert.equal(r.res.status,200); assert.match(r.data,/postal_code/);
+  r = await call(app, '/api/admin/export/audit.csv', { cookie:admin.cookie }); assert.equal(r.res.status,200); assert.match(r.data,/event_hash/);
+  assert.ok(sqlite.prepare("SELECT COUNT(*) c FROM audit_events WHERE action='admin.export'").get().c>=3);
+  // revoke sessions: audited, customer session then denied
+  r = await call(app, `/api/admin/tenants/${a.tenantId}/revoke-sessions`, { method:'POST', cookie:admin.cookie, csrf:admin.csrf, body:{ reason:'آزمون امنیتی' } });
+  assert.equal(r.res.status,200,JSON.stringify(r.data)); assert.ok(r.data.tenant.revokedSessions>=1);
+  r = await call(app, '/api/me', { cookie:a.cookie }); assert.equal(r.res.status,401);
+  assert.ok(sqlite.prepare("SELECT COUNT(*) c FROM audit_events WHERE action='admin.tenant_revoke-sessions'").get().c===1);
+  // UI strings for corrections
+  r = await call(app, '/assets/app.js?v=20261211-stage3-fix1');
+  for (const s of ['چقدر از این کالا دارید','افزودن دسته و انتخاب آن','مدیریت دسته‌های کالا','تعداد موجودی فعلی این کالا','نمای کلی عملیات','جزئیات کامل','قطع نشست‌های مالک']) assert.ok(r.data.includes(s), s);
+  assert.doesNotMatch(r.data, /وضعیت راه‌اندازی و موجودی مرحله/);
 });

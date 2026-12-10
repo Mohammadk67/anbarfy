@@ -1,4 +1,4 @@
-import { pageHtml, appCss, appJs, provinces } from './ui.js';
+import { pageHtml, appCss, appJs, provinces, ASSET_VERSION } from './ui.js';
 import { publicCatalog, resolveOnboarding, previewForFeatures, OnboardingValidationError } from './onboarding.js';
 import { createInventory } from './inventory.js';
 
@@ -243,6 +243,50 @@ export function createApp(options) {
     return s;
   }
 
+  function csvCell(value) {
+    let text = value === null || value === undefined ? '' : String(value);
+    if (/^[=+\-@]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
+  function csvResponse(filename, columns, rows) {
+    const body = '\ufeff' + [columns, ...rows].map(row => row.map(csvCell).join(',')).join('\r\n');
+    return new Response(body, { headers: headers({ 'content-type': 'text/csv; charset=utf-8',
+      'content-disposition': `attachment; filename="${filename}"`, 'cache-control': 'no-store' }) });
+  }
+  async function adminTenantRows(where, params) {
+    return db.all(`SELECT t.*,u.id AS owner_id,u.display_name AS owner_display_name,u.status AS owner_status,u.last_login_at AS owner_last_login_at,
+      o.trade_id AS onboarding_trade_id,o.trade_label AS onboarding_trade_label,o.archetype AS onboarding_archetype,o.answers_json AS onboarding_answers_json,o.features_json AS onboarding_features_json,o.status AS onboarding_status,o.completed_at AS onboarding_completed_at,o.updated_at AS onboarding_updated_at,
+      r.status AS registration_status,r.created_at AS registration_created_at,r.reviewed_at AS registration_reviewed_at,
+      (SELECT COUNT(*) FROM sessions s WHERE s.tenant_id=t.id AND s.revoked_at IS NULL AND s.expires_at>?) active_sessions,
+      (SELECT MAX(s.last_seen_at) FROM sessions s WHERE s.tenant_id=t.id) last_session_seen_at,
+      (SELECT MAX(a.created_at) FROM audit_events a WHERE a.tenant_id=t.id) last_activity_at,
+      (SELECT COUNT(*) FROM users uu WHERE uu.tenant_id=t.id AND uu.deleted_at IS NULL) user_count,
+      (SELECT COUNT(*) FROM products p WHERE p.tenant_id=t.id AND p.status='active') active_products,
+      (SELECT COUNT(*) FROM products p WHERE p.tenant_id=t.id AND p.status='paused') paused_products,
+      (SELECT COUNT(*) FROM products p WHERE p.tenant_id=t.id AND p.status='archived') archived_products,
+      (SELECT COUNT(*) FROM categories c WHERE c.tenant_id=t.id AND c.status='active') active_categories,
+      (SELECT COUNT(*) FROM warehouses w WHERE w.tenant_id=t.id AND w.status='active') active_warehouses,
+      (SELECT COUNT(*) FROM products p WHERE p.tenant_id=t.id AND p.status='active' AND COALESCE((SELECT SUM(b.qty_milli) FROM stock_balances b WHERE b.tenant_id=p.tenant_id AND b.product_id=p.id),0) <= p.low_stock_threshold_milli) low_stock_items,
+      (SELECT MAX(m.created_at) FROM stock_movements m WHERE m.tenant_id=t.id) last_movement_at,
+      (SELECT m.movement_type FROM stock_movements m WHERE m.tenant_id=t.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) last_movement_type,
+      (SELECT p.name FROM stock_movements m JOIN products p ON p.tenant_id=m.tenant_id AND p.id=m.product_id WHERE m.tenant_id=t.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) last_movement_product
+      FROM tenants t
+      LEFT JOIN users u ON u.tenant_id=t.id AND u.user_kind='owner' AND u.deleted_at IS NULL
+      LEFT JOIN tenant_onboarding o ON o.tenant_id=t.id
+      LEFT JOIN registration_requests r ON r.id=t.created_from_registration_id
+      WHERE ${where} ORDER BY t.created_at DESC LIMIT 500`, [nowFn(), ...params]);
+  }
+  function mapAdminTenant(r) {
+    return { ...publicTenant(r, nowFn()), ownerId: r.owner_id, ownerStatus: r.owner_status, ownerLastLoginAt: r.owner_last_login_at,
+      onboardingStatus: r.onboarding_status || 'incomplete', tradeId: r.onboarding_trade_id, tradeLabel: r.onboarding_trade_label,
+      onboardingCompletedAt: r.onboarding_completed_at, onboardingUpdatedAt: r.onboarding_updated_at,
+      registrationStatus: r.registration_status, registrationCreatedAt: r.registration_created_at, registrationReviewedAt: r.registration_reviewed_at,
+      suspensionReason: r.suspension_reason, suspendedAt: r.suspended_at, planCode: r.plan_code,
+      activeSessions: Number(r.active_sessions || 0), lastSessionSeenAt: r.last_session_seen_at, lastActivityAt: r.last_activity_at,
+      userCount: Number(r.user_count || 0),
+      inventory: { activeProducts: Number(r.active_products || 0), pausedProducts: Number(r.paused_products || 0), archivedProducts: Number(r.archived_products || 0), activeCategories: Number(r.active_categories || 0), activeWarehouses: Number(r.active_warehouses || 0), lowStockItems: Number(r.low_stock_items || 0), lastMovementAt: r.last_movement_at, lastMovementType: r.last_movement_type, lastMovementProduct: r.last_movement_product } };
+  }
+
   const inventory = createInventory({ db, HttpError, requireCustomer, withLock, auditStatement,
     readJson, readJsonLarge: req => readJson(req, 524288), requireObject, cleanText, normalizeDigits, uuid, nowFn, json, headers });
 
@@ -459,6 +503,75 @@ export function createApp(options) {
           return json({ ok: true }, 200, { 'set-cookie': cookie('anbar_admin_session', '', 0) });
         });
       }
+      if (req.method === 'GET' && path === '/api/admin/overview') {
+        return withLock(async () => {
+          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.overview_view', entityType: 'platform' });
+          const now = nowFn();
+          const reg = await db.first(`SELECT
+            SUM(CASE WHEN status='pending' THEN 1 ELSE 0 END) pending,
+            SUM(CASE WHEN status='approved' THEN 1 ELSE 0 END) approved,
+            SUM(CASE WHEN status='rejected' THEN 1 ELSE 0 END) rejected FROM registration_requests`);
+          const tenants = await db.all('SELECT t.*, o.status onboarding_status FROM tenants t LEFT JOIN tenant_onboarding o ON o.tenant_id=t.id');
+          const byAccess = { trial: 0, active: 0, expired: 0, suspended: 0 };
+          let expiringSoon = 0, incompleteOnboarding = 0;
+          for (const t of tenants) {
+            const state = accessState(t, now); byAccess[state] = (byAccess[state] || 0) + 1;
+            if (state !== 'suspended' && t.access_until > now && t.access_until <= now + 3 * DAY) expiringSoon++;
+            if (!t.onboarding_status) incompleteOnboarding++;
+          }
+          const sessions = await db.first(`SELECT
+            SUM(CASE WHEN tenant_id IS NOT NULL THEN 1 ELSE 0 END) customer_sessions,
+            SUM(CASE WHEN platform_admin_id IS NOT NULL THEN 1 ELSE 0 END) admin_sessions
+            FROM sessions WHERE revoked_at IS NULL AND expires_at>?`, [now]);
+          const security = await db.all(`SELECT seq,tenant_id,actor_type,action,result,entity_type,entity_id,reason,created_at
+            FROM audit_events WHERE result<>'success' ORDER BY seq DESC LIMIT 10`);
+          const recent = await db.all(`SELECT seq,tenant_id,actor_type,action,result,entity_type,entity_id,created_at
+            FROM audit_events ORDER BY seq DESC LIMIT 10`);
+          const mapEvent = r => ({ seq: r.seq, tenantId: r.tenant_id, actorType: r.actor_type, action: r.action, result: r.result, entityType: r.entity_type, entityId: r.entity_id, reason: r.reason || null, createdAt: r.created_at });
+          return json({ ok: true, environment: options.environment || 'staging', stage: 3, assetVersion: ASSET_VERSION,
+            registrations: { pending: Number(reg.pending || 0), approved: Number(reg.approved || 0), rejected: Number(reg.rejected || 0) },
+            businesses: { total: tenants.length, byAccess, expiringSoon, incompleteOnboarding },
+            sessions: { customer: Number(sessions.customer_sessions || 0), admin: Number(sessions.admin_sessions || 0) },
+            recentSecurityEvents: security.map(mapEvent), recentActivity: recent.map(mapEvent) });
+        });
+      }
+      const tenantDetail = path.match(/^\/api\/admin\/tenants\/([^/]+)$/);
+      if (req.method === 'GET' && tenantDetail) {
+        const id = decodeURIComponent(tenantDetail[1]);
+        return withLock(async () => {
+          const rows = await adminTenantRows('t.id=?', [id]);
+          if (!rows.length) throw new HttpError(404, 'not_found', 'کسب‌وکار پیدا نشد');
+          const r = rows[0];
+          await audit(meta, { tenantId: id, actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.tenant_detail_view', entityType: 'tenant', entityId: id });
+          const recentAudit = await db.all('SELECT seq,actor_type,action,result,entity_type,entity_id,reason,created_at FROM audit_events WHERE tenant_id=? ORDER BY seq DESC LIMIT 15', [id]);
+          return json({ ok: true, item: { ...mapAdminTenant(r), address: await cipher.decrypt(r.address), postalCode: await cipher.decrypt(r.postal_code),
+            onboardingAnswers: r.onboarding_answers_json ? JSON.parse(r.onboarding_answers_json) : null,
+            onboardingPreview: r.onboarding_features_json ? previewForFeatures(JSON.parse(r.onboarding_features_json)) : [],
+            recentAudit: recentAudit.map(x => ({ seq: x.seq, actorType: x.actor_type, action: x.action, result: x.result, entityType: x.entity_type, entityId: x.entity_id, reason: x.reason, createdAt: x.created_at })) } });
+        });
+      }
+      if (req.method === 'GET' && path.startsWith('/api/admin/export/')) {
+        const kind = path.slice('/api/admin/export/'.length);
+        if (!['tenants.csv','registrations.csv','audit.csv'].includes(kind)) throw new HttpError(404, 'not_found', 'خروجی پیدا نشد');
+        return withLock(async () => {
+          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.export', entityType: 'export', entityId: kind });
+          if (kind === 'tenants.csv') {
+            const rows = await adminTenantRows('1=1', []);
+            const out = [];
+            for (const r of rows) { const x = mapAdminTenant(r); out.push([x.id,x.businessName,x.ownerName,x.phone,x.province,x.city,await cipher.decrypt(r.address),await cipher.decrypt(r.postal_code),x.status,x.subscriptionStatus,x.accessState,x.tradeLabel||'',x.onboardingStatus,new Date(x.accessUntil).toISOString(),new Date(x.createdAt).toISOString()]); }
+            return csvResponse('anbar-businesses.csv', ['id','business_name','owner_name','phone','province','city','address','postal_code','status','subscription_status','access_state','trade','onboarding_status','access_until','created_at'], out);
+          }
+          if (kind === 'registrations.csv') {
+            const rows = await db.all('SELECT * FROM registration_requests ORDER BY created_at DESC LIMIT 1000');
+            const out = [];
+            for (const r of rows) out.push([r.id,r.business_name,r.full_name,r.phone_e164,r.province,r.city,await cipher.decrypt(r.address),await cipher.decrypt(r.postal_code),r.status,r.rejection_reason||'',new Date(r.created_at).toISOString(),r.reviewed_at?new Date(r.reviewed_at).toISOString():'']);
+            return csvResponse('anbar-registrations.csv', ['id','business_name','full_name','phone','province','city','address','postal_code','status','rejection_reason','created_at','reviewed_at'], out);
+          }
+          const rows = await db.all('SELECT * FROM audit_events ORDER BY seq DESC LIMIT 5000');
+          return csvResponse('anbar-audit.csv', ['seq','created_at','tenant_id','actor_type','platform_admin_id','action','result','entity_type','entity_id','reason','before_json','after_json','event_hash'],
+            rows.map(r => [r.seq,new Date(r.created_at).toISOString(),r.tenant_id||'',r.actor_type,r.platform_admin_id||'',r.action,r.result,r.entity_type,r.entity_id||'',r.reason||'',r.before_json||'',r.after_json||'',r.event_hash]));
+        });
+      }
       if (req.method === 'GET' && path === '/api/admin/registrations') {
         const q = `%${(url.searchParams.get('q') || '').trim()}%`; const status = url.searchParams.get('status') || '';
         return withLock(async () => {
@@ -471,27 +584,36 @@ export function createApp(options) {
       }
       if (req.method === 'GET' && path === '/api/admin/tenants') {
         const q = `%${(url.searchParams.get('q') || '').trim()}%`;
+        const access = url.searchParams.get('accessState') || '';
+        const tradeId = url.searchParams.get('tradeId') || '';
+        const onboardingStatus = url.searchParams.get('onboardingStatus') || '';
+        const subscriptionStatus = url.searchParams.get('subscriptionStatus') || '';
+        if (access && !['trial','active','expired','suspended'].includes(access)) throw new HttpError(400, 'validation', 'وضعیت دسترسی معتبر نیست');
+        if (onboardingStatus && !['complete','incomplete'].includes(onboardingStatus)) throw new HttpError(400, 'validation', 'وضعیت راه‌اندازی معتبر نیست');
+        if (subscriptionStatus && !['trial','active','expired'].includes(subscriptionStatus)) throw new HttpError(400, 'validation', 'وضعیت اشتراک معتبر نیست');
         return withLock(async () => {
-          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.tenants_view', entityType: 'tenant', after: { query: url.searchParams.get('q') || '' } });
-          const rows = await db.all(`SELECT t.*,u.id AS owner_id,u.display_name AS owner_display_name,u.status AS owner_status,o.trade_id AS onboarding_trade_id,o.trade_label AS onboarding_trade_label,o.archetype AS onboarding_archetype,o.status AS onboarding_status,o.completed_at AS onboarding_completed_at,o.updated_at AS onboarding_updated_at,
-            (SELECT COUNT(*) FROM products p WHERE p.tenant_id=t.id AND p.status='active') active_products,
-            (SELECT COUNT(*) FROM products p WHERE p.tenant_id=t.id AND p.status='paused') paused_products,
-            (SELECT COUNT(*) FROM products p WHERE p.tenant_id=t.id AND p.status='archived') archived_products,
-            (SELECT COUNT(*) FROM categories c WHERE c.tenant_id=t.id AND c.status='active') active_categories,
-            (SELECT COUNT(*) FROM warehouses w WHERE w.tenant_id=t.id AND w.status='active') active_warehouses,
-            (SELECT COUNT(*) FROM products p WHERE p.tenant_id=t.id AND p.status='active' AND COALESCE((SELECT SUM(b.qty_milli) FROM stock_balances b WHERE b.tenant_id=p.tenant_id AND b.product_id=p.id),0) <= p.low_stock_threshold_milli) low_stock_items,
-            (SELECT MAX(m.created_at) FROM stock_movements m WHERE m.tenant_id=t.id) last_movement_at,
-            (SELECT m.movement_type FROM stock_movements m WHERE m.tenant_id=t.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) last_movement_type,
-            (SELECT p.name FROM stock_movements m JOIN products p ON p.tenant_id=m.tenant_id AND p.id=m.product_id WHERE m.tenant_id=t.id ORDER BY m.created_at DESC, m.id DESC LIMIT 1) last_movement_product
-            FROM tenants t LEFT JOIN users u ON u.tenant_id=t.id AND u.user_kind='owner' AND u.deleted_at IS NULL LEFT JOIN tenant_onboarding o ON o.tenant_id=t.id WHERE t.business_name LIKE ? OR t.owner_full_name LIKE ? OR t.contact_phone_e164 LIKE ? OR t.city LIKE ? OR t.province LIKE ? OR o.trade_label LIKE ? ORDER BY t.created_at DESC LIMIT 200`, [q,q,q,q,q,q]);
-          return json({ ok: true, items: rows.map(r => ({ ...publicTenant(r, nowFn()), ownerId: r.owner_id, ownerStatus: r.owner_status, onboardingStatus: r.onboarding_status || 'incomplete', tradeId: r.onboarding_trade_id, tradeLabel: r.onboarding_trade_label, archetype: r.onboarding_archetype, onboardingCompletedAt: r.onboarding_completed_at, onboardingUpdatedAt: r.onboarding_updated_at,
-            inventory: { activeProducts: Number(r.active_products || 0), pausedProducts: Number(r.paused_products || 0), archivedProducts: Number(r.archived_products || 0), activeCategories: Number(r.active_categories || 0), activeWarehouses: Number(r.active_warehouses || 0), lowStockItems: Number(r.low_stock_items || 0), lastMovementAt: r.last_movement_at, lastMovementType: r.last_movement_type, lastMovementProduct: r.last_movement_product } })) });
+          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.tenants_view', entityType: 'tenant', after: { query: url.searchParams.get('q') || '', accessState: access, tradeId, onboardingStatus, subscriptionStatus } });
+          let items = (await adminTenantRows('(t.business_name LIKE ? OR t.owner_full_name LIKE ? OR t.contact_phone_e164 LIKE ? OR t.city LIKE ? OR t.province LIKE ? OR o.trade_label LIKE ?)', [q,q,q,q,q,q])).map(mapAdminTenant);
+          if (access) items = items.filter(x => x.accessState === access);
+          if (tradeId) items = items.filter(x => x.tradeId === tradeId);
+          if (onboardingStatus) items = items.filter(x => x.onboardingStatus === onboardingStatus);
+          if (subscriptionStatus) items = items.filter(x => x.subscriptionStatus === subscriptionStatus);
+          return json({ ok: true, items });
         });
       }
       if (req.method === 'GET' && path === '/api/admin/audit') {
         const q = `%${(url.searchParams.get('q') || '').trim()}%`;
+        const tenantId = url.searchParams.get('tenantId') || '';
+        const action = url.searchParams.get('action') || '';
+        const result = url.searchParams.get('result') || '';
+        const fromRaw = url.searchParams.get('from') || '';
+        const toRaw = url.searchParams.get('to') || '';
+        if (result && !['success','failure','denied'].includes(result)) throw new HttpError(400, 'validation', 'نتیجه ممیزی معتبر نیست');
+        const from = fromRaw ? Date.parse(fromRaw) : null;
+        const to = toRaw ? Date.parse(toRaw) : null;
+        if ((fromRaw && Number.isNaN(from)) || (toRaw && Number.isNaN(to))) throw new HttpError(400, 'validation', 'بازه تاریخ ممیزی معتبر نیست');
         return withLock(async () => {
-          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.audit_view', entityType: 'audit_event', after: { query: url.searchParams.get('q') || '' } });
+          await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.audit_view', entityType: 'audit_event', after: { query: url.searchParams.get('q') || '', tenantId, action, result, from: fromRaw, to: toRaw } });
           const all = await db.all('SELECT * FROM audit_events ORDER BY seq ASC LIMIT 5000');
           let chainValid = true; let prev = 'GENESIS';
           for (const r of all) {
@@ -499,7 +621,11 @@ export function createApp(options) {
             if (r.prev_hash !== prev || r.event_hash !== await sha256(prev + ':' + stable(row))) { chainValid = false; break; }
             prev = r.event_hash;
           }
-          const rows = await db.all(`SELECT * FROM audit_events WHERE action LIKE ? OR entity_type LIKE ? OR actor_type LIKE ? ORDER BY seq DESC LIMIT 200`, [q,q,q]);
+          const rows = await db.all(`SELECT * FROM audit_events
+            WHERE (action LIKE ? OR entity_type LIKE ? OR actor_type LIKE ? OR entity_id LIKE ?)
+              AND (?='' OR tenant_id=?) AND (?='' OR action=?) AND (?='' OR result=?)
+              AND (? IS NULL OR created_at>=?) AND (? IS NULL OR created_at<=?)
+            ORDER BY seq DESC LIMIT 200`, [q,q,q,q,tenantId,tenantId,action,action,result,result,from,from,to,to]);
           return json({ ok: true, chainValid, items: rows.map(r => ({ seq:r.seq,id:r.id,tenantId:r.tenant_id,actorType:r.actor_type,actorUserId:r.actor_user_id,platformAdminId:r.platform_admin_id,action:r.action,result:r.result,entityType:r.entity_type,entityId:r.entity_id,before:r.before_json?JSON.parse(r.before_json):null,after:r.after_json?JSON.parse(r.after_json):null,reason:r.reason,eventHash:r.event_hash,prevHash:r.prev_hash,createdAt:r.created_at })) });
         });
       }
@@ -533,7 +659,7 @@ export function createApp(options) {
           return json({ ok:true, tenantId, accessUntil, message:'کسب‌وکار تأیید شد و دوره پانزده‌روزه آغاز شد' });
         });
       }
-      const tenantAction = path.match(/^\/api\/admin\/tenants\/([^/]+)\/(suspend|activate|extend)$/);
+      const tenantAction = path.match(/^\/api\/admin\/tenants\/([^/]+)\/(suspend|activate|extend|revoke-sessions)$/);
       if (req.method === 'POST' && tenantAction) {
         const body = await readJson(req); requireObject(body, ['reason','days']);
         const id = decodeURIComponent(tenantAction[1]); const action = tenantAction[2];
@@ -541,7 +667,13 @@ export function createApp(options) {
           const tenant = await db.first('SELECT * FROM tenants WHERE id=?', [id]);
           if (!tenant) throw new HttpError(404, 'not_found', 'کسب‌وکار پیدا نشد');
           const now = nowFn(); const before = publicTenant(tenant, now); const stmts = []; let message = '';
-          if (action === 'suspend') {
+          if (action === 'revoke-sessions') {
+            const reason = cleanText(body.reason || 'قطع نشست‌ها توسط مدیر کل', 2, 500, 'دلیل قطع نشست');
+            const active = await db.first('SELECT COUNT(*) c FROM sessions WHERE tenant_id=? AND revoked_at IS NULL AND expires_at>?', [id, now]);
+            stmts.push({ sql:`UPDATE sessions SET revoked_at=?,revoke_reason='admin_revoke' WHERE tenant_id=? AND revoked_at IS NULL`, params:[now,id] });
+            message = 'نشست‌های فعال مالک قطع شد و ورود دوباره لازم است';
+            var after = { ...before, revokedSessions: Number(active.c || 0) }; var reasonText = reason;
+          } else if (action === 'suspend') {
             const reason = cleanText(body.reason || 'تعلیق توسط مدیر کل', 2, 500, 'دلیل تعلیق');
             stmts.push({ sql:`UPDATE tenants SET status='suspended',suspended_at=?,suspension_reason=?,updated_at=?,version=version+1 WHERE id=?`, params:[now,reason,now,id] });
             stmts.push({ sql:`UPDATE sessions SET revoked_at=?,revoke_reason='suspended' WHERE tenant_id=? AND revoked_at IS NULL`, params:[now,id] });

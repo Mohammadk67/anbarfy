@@ -103,13 +103,15 @@ export function createInventory(deps) {
   }
 
   const mapUnit = r => ({ id: r.id, name: r.name, symbol: r.symbol, status: r.status, version: r.version });
-  const mapCategory = r => ({ id: r.id, name: r.name, description: r.description, status: r.status, version: r.version });
+  const mapCategory = r => ({ id: r.id, name: r.name, description: r.description, status: r.status, version: r.version, productCount: Number(r.product_count || 0), activeProductCount: Number(r.active_product_count || 0) });
   const mapWarehouse = r => ({ id: r.id, name: r.name, address: r.address, isDefault: Boolean(r.is_default), status: r.status, totalQtyMilli: Number(r.total_qty_milli || 0), version: r.version });
 
   async function lists(tenantId) {
     const [units, categories, warehouses] = await Promise.all([
       db.all('SELECT * FROM units WHERE tenant_id=? ORDER BY status, normalized_name', [tenantId]),
-      db.all('SELECT * FROM categories WHERE tenant_id=? ORDER BY status, normalized_name', [tenantId]),
+      db.all(`SELECT c.*, COUNT(p.id) product_count, SUM(CASE WHEN p.status='active' THEN 1 ELSE 0 END) active_product_count
+        FROM categories c LEFT JOIN products p ON p.tenant_id=c.tenant_id AND p.category_id=c.id
+        WHERE c.tenant_id=? GROUP BY c.id ORDER BY c.status, c.normalized_name`, [tenantId]),
       db.all(`SELECT w.*, COALESCE(SUM(b.qty_milli),0) total_qty_milli FROM warehouses w
         LEFT JOIN stock_balances b ON b.tenant_id=w.tenant_id AND b.warehouse_id=w.id
         WHERE w.tenant_id=? GROUP BY w.id ORDER BY w.is_default DESC, w.status, w.normalized_name`, [tenantId])
@@ -198,7 +200,7 @@ export function createInventory(deps) {
   }
 
   async function validateProductBody(ctx, body, existingId = null) {
-    requireObject(body, ['name','categoryId','unitId','code','barcode','description','purchasePriceToman','salePriceToman','lowStockThreshold','attributes','openingStock']);
+    requireObject(body, ['name','categoryId','unitId','code','barcode','description','purchasePriceToman','salePriceToman','lowStockThreshold','attributes','openingStock','stockAdjustment','clientRequestId']);
     const name = cleanText(body.name, 1, 160, 'نام کالا');
     const unitId = cleanText(body.unitId, 1, 80, 'واحد کالا');
     const unit = await db.first('SELECT * FROM units WHERE tenant_id=? AND id=?', [ctx.tenant.id, unitId]);
@@ -212,6 +214,10 @@ export function createInventory(deps) {
       categoryId = cleanText(body.categoryId, 1, 80, 'دسته کالا');
       const category = await db.first('SELECT * FROM categories WHERE tenant_id=? AND id=?', [ctx.tenant.id, categoryId]);
       if (!category) throw new HttpError(404, 'not_found', 'دسته کالا پیدا نشد');
+      if (category.status !== 'active') {
+        const current = existingId ? await db.first('SELECT category_id FROM products WHERE tenant_id=? AND id=?', [ctx.tenant.id, existingId]) : null;
+        if (!current || current.category_id !== categoryId) throw new HttpError(409, 'invalid_state', 'این دسته بایگانی شده است و برای انتخاب تازه قابل استفاده نیست');
+      }
     }
     const code = optionalText(body.code, 64, 'کد کالا');
     const barcode = optionalText(body.barcode, 64, 'بارکد', 3);
@@ -339,24 +345,40 @@ export function createInventory(deps) {
       const now = nowFn();
 
       if (req.method === 'POST' && path === '/api/inventory/products') {
+        let clientRequestId = null;
+        if (body.clientRequestId !== undefined && body.clientRequestId !== null && String(body.clientRequestId).trim() !== '') {
+          clientRequestId = cleanText(body.clientRequestId, 8, 80, 'شناسه درخواست');
+          if (!/^[A-Za-z0-9._-]+$/.test(clientRequestId)) throw new HttpError(400, 'validation', 'شناسه درخواست معتبر نیست');
+          const prior = await db.first('SELECT entity_id FROM idempotency_keys WHERE tenant_id=? AND scope=? AND request_key=?', [ctx.tenant.id, 'product_create', clientRequestId]);
+          if (prior) {
+            const item = (await productRows(ctx.tenant.id)).find(p => p.id === prior.entity_id);
+            if (item) return json({ ok: true, item, duplicate: true, message: 'این کالا قبلاً با همین درخواست ثبت شده است' });
+          }
+        }
+        if (body.stockAdjustment !== undefined) throw new HttpError(400, 'validation', 'اصلاح موجودی فقط هنگام ویرایش کالا ثبت می‌شود');
         const data = await validateProductBody(ctx, body);
         const id = uuid(); const stmts = [];
         let opening = null;
         if (body.openingStock && body.openingStock.quantity !== undefined && String(body.openingStock.quantity).trim() !== '') {
           requireObject(body.openingStock, ['warehouseId','quantity']);
-          const warehouse = await getWarehouse(ctx.tenant.id, cleanText(body.openingStock.warehouseId, 1, 80, 'انبار'));
+          const qtyMilli = parseQtyMilli(body.openingStock.quantity, { allowZero: true, label: 'تعداد موجودی فعلی' });
+          let warehouse = null;
+          if (body.openingStock.warehouseId) warehouse = await getWarehouse(ctx.tenant.id, cleanText(body.openingStock.warehouseId, 1, 80, 'انبار'));
+          else warehouse = await db.first("SELECT * FROM warehouses WHERE tenant_id=? AND status='active' ORDER BY is_default DESC, normalized_name LIMIT 1", [ctx.tenant.id]);
+          if (!warehouse) throw new HttpError(409, 'invalid_state', 'انبار فعالی برای ثبت موجودی وجود ندارد');
           if (warehouse.status !== 'active') throw new HttpError(409, 'invalid_state', 'این انبار فعال نیست');
-          const qtyMilli = parseQtyMilli(body.openingStock.quantity, { label: 'موجودی اول دوره' });
           opening = { warehouse, qtyMilli };
         }
         stmts.push({ sql: `INSERT INTO products(tenant_id,id,category_id,unit_id,name,normalized_name,code,barcode,description,purchase_price_toman,sale_price_toman,low_stock_threshold_milli,attributes_json,status,created_at,updated_at)
           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'active',?,?)`,
           params: [ctx.tenant.id, id, data.categoryId, data.unitId, data.name, data.normalizedName, data.code, data.barcode, data.description,
             data.purchasePriceToman, data.salePriceToman, data.lowStockThresholdMilli, JSON.stringify(data.attributes), now, now] });
-        if (opening) {
+        if (opening && opening.qtyMilli > 0) {
           stmts.push(...movementStmts(ctx, [{ productId: id, warehouseId: opening.warehouse.id, type: 'opening', deltaMilli: opening.qtyMilli, balanceAfterMilli: opening.qtyMilli }],
             uuid(), 'موجودی اول دوره پیش از فعال شدن فاکتور خرید'));
         }
+        if (clientRequestId) stmts.push({ sql: 'INSERT INTO idempotency_keys(tenant_id,scope,request_key,entity_id,created_at) VALUES (?,?,?,?,?)',
+          params: [ctx.tenant.id, 'product_create', clientRequestId, id, now] });
         stmts.push(await auditStatement(meta, { tenantId: ctx.tenant.id, actorType: 'owner', actorUserId: ctx.session.user_id,
           action: 'inventory.product_create', entityType: 'product', entityId: id,
           after: { ...data, status: 'active', openingStock: opening ? { warehouseId: opening.warehouse.id, qtyMilli: opening.qtyMilli } : null } }));
@@ -370,18 +392,40 @@ export function createInventory(deps) {
         const id = decodeURIComponent(productMatch[1]);
         const before = await getProduct(ctx.tenant.id, id);
         if (body.openingStock !== undefined) throw new HttpError(400, 'validation', 'موجودی اول دوره فقط هنگام ساخت کالا ثبت می‌شود');
+        if (body.clientRequestId !== undefined) throw new HttpError(400, 'validation', 'شناسه درخواست فقط هنگام ساخت کالا پذیرفته می‌شود');
         const data = await validateProductBody(ctx, body, id);
+        let adjustment = null;
+        if (body.stockAdjustment && body.stockAdjustment.quantity !== undefined && String(body.stockAdjustment.quantity).trim() !== '') {
+          requireObject(body.stockAdjustment, ['warehouseId','direction','quantity','reason']);
+          const warehouse = await getWarehouse(ctx.tenant.id, cleanText(body.stockAdjustment.warehouseId, 1, 80, 'انبار'));
+          requireMovable(before, warehouse);
+          if (!['in','out'].includes(body.stockAdjustment.direction)) throw new HttpError(400, 'validation', 'جهت اصلاح موجودی معتبر نیست');
+          const qtyMilli = parseQtyMilli(body.stockAdjustment.quantity, { label: 'مقدار اصلاح موجودی' });
+          const reason = cleanText(body.stockAdjustment.reason, 2, 300, 'دلیل اصلاح موجودی');
+          const balance = await balanceOf(ctx.tenant.id, id, warehouse.id);
+          const delta = body.stockAdjustment.direction === 'in' ? qtyMilli : -qtyMilli;
+          if (balance + delta < 0) throw new HttpError(409, 'insufficient_stock', `موجودی این انبار فقط ${qtyText(balance)} است و کاهش بیشتر ممکن نیست و موجودی منفی ساخته نمی‌شود`);
+          adjustment = { warehouse, balance, delta, reason, type: body.stockAdjustment.direction === 'in' ? 'adjustment_in' : 'adjustment_out', groupId: uuid() };
+        } else if (body.stockAdjustment && (body.stockAdjustment.reason || body.stockAdjustment.direction)) {
+          throw new HttpError(400, 'validation', 'برای اصلاح موجودی مقدار و دلیل هر دو لازم است');
+        }
         if (data.unitId !== before.unit_id) {
           const moved = await db.first('SELECT COUNT(*) c FROM stock_movements WHERE tenant_id=? AND product_id=?', [ctx.tenant.id, id]);
           if (Number(moved.c) > 0) throw new HttpError(409, 'invalid_state', 'واحد کالایی که سابقه موجودی دارد تغییر نمی‌کند تا دفتر موجودی سالم بماند');
         }
         const auditStmt = await auditStatement(meta, { tenantId: ctx.tenant.id, actorType: 'owner', actorUserId: ctx.session.user_id,
-          action: 'inventory.product_update', entityType: 'product', entityId: id, before: productSnapshot(before), after: { ...data, status: before.status, version: before.version + 1 } });
-        await db.batch([
+          action: 'inventory.product_update', entityType: 'product', entityId: id,
+          before: { ...productSnapshot(before), stockAdjustment: adjustment ? { warehouseId: adjustment.warehouse.id, qtyMilli: adjustment.balance } : null },
+          after: { ...data, status: before.status, version: before.version + 1,
+            stockAdjustment: adjustment ? { warehouseId: adjustment.warehouse.id, qtyMilli: adjustment.balance + adjustment.delta, deltaMilli: adjustment.delta, movementType: adjustment.type, movementGroupId: adjustment.groupId } : null },
+          reason: adjustment ? adjustment.reason : null });
+        const stmts = [
           { sql: `UPDATE products SET category_id=?,unit_id=?,name=?,normalized_name=?,code=?,barcode=?,description=?,purchase_price_toman=?,sale_price_toman=?,low_stock_threshold_milli=?,attributes_json=?,updated_at=?,version=version+1 WHERE tenant_id=? AND id=?`,
-            params: [data.categoryId, data.unitId, data.name, data.normalizedName, data.code, data.barcode, data.description, data.purchasePriceToman, data.salePriceToman, data.lowStockThresholdMilli, JSON.stringify(data.attributes), now, ctx.tenant.id, id] },
-          auditStmt]);
-        return json({ ok: true, item: (await productRows(ctx.tenant.id)).find(p => p.id === id), message: 'کالا به‌روز شد' });
+            params: [data.categoryId, data.unitId, data.name, data.normalizedName, data.code, data.barcode, data.description, data.purchasePriceToman, data.salePriceToman, data.lowStockThresholdMilli, JSON.stringify(data.attributes), now, ctx.tenant.id, id] }];
+        if (adjustment) stmts.push(...movementStmts(ctx, [{ productId: id, warehouseId: adjustment.warehouse.id, type: adjustment.type, deltaMilli: adjustment.delta, balanceAfterMilli: adjustment.balance + adjustment.delta }], adjustment.groupId, adjustment.reason));
+        stmts.push(auditStmt);
+        await db.batch(stmts);
+        return json({ ok: true, item: (await productRows(ctx.tenant.id)).find(p => p.id === id), message: adjustment ? 'کالا و اصلاح موجودی با دلیل ثبت شد' : 'کالا به‌روز شد' });
       }
 
       const productAction = path.match(/^\/api\/inventory\/products\/([^/]+)\/(status|opening-stock|adjustment|photo)$/);
@@ -496,7 +540,7 @@ export function createInventory(deps) {
             action: `inventory.${table.slice(0, -1)}_create`, entityType: table.slice(0, -1), entityId: id, after: { name, [extraCol]: extra, status: 'active' } });
           await db.batch([{ sql: `INSERT INTO ${table}(tenant_id,id,name,normalized_name,${extraCol},status,created_at,updated_at) VALUES (?,?,?,?,?,'active',?,?)`,
             params: [ctx.tenant.id, id, name, normalizeName(name), extra, now, now] }, auditStmt]);
-          return json({ ok: true, id, message: `${label} ثبت شد` }, 201);
+          return json({ ok: true, id, item: map({ id, name, [extraCol]: extra, status: 'active', version: 1, product_count: 0, active_product_count: 0, total_qty_milli: 0, is_default: 0 }), message: `${label} ثبت شد` }, 201);
         }
         const itemMatch = path.match(new RegExp(`^/api/inventory/${table}/([^/]+)$`));
         const statusMatch = path.match(new RegExp(`^/api/inventory/${table}/([^/]+)/status$`));
@@ -518,7 +562,7 @@ export function createInventory(deps) {
             before: { name: before.name, [extraCol]: before[extraCol], status: before.status }, after: { name, [extraCol]: extra, status: before.status } });
           await db.batch([{ sql: `UPDATE ${table} SET name=?,normalized_name=?,${extraCol}=?,updated_at=?,version=version+1 WHERE tenant_id=? AND id=?`,
             params: [name, normalizeName(name), extra, now, ctx.tenant.id, id] }, auditStmt]);
-          return json({ ok: true, message: `${label} به‌روز شد` });
+          return json({ ok: true, item: map({ ...before, name, [extraCol]: extra, version: before.version + 1 }), message: `${label} به‌روز شد` });
         }
         if (req.method === 'POST' && statusMatch) {
           requireObject(body, ['status']);
@@ -538,7 +582,7 @@ export function createInventory(deps) {
             action: `inventory.${table.slice(0, -1)}_status`, entityType: table.slice(0, -1), entityId: id,
             before: { status: before.status }, after: { status: body.status } });
           await db.batch([{ sql: `UPDATE ${table} SET status=?,updated_at=?,version=version+1 WHERE tenant_id=? AND id=?`, params: [body.status, now, ctx.tenant.id, id] }, auditStmt]);
-          return json({ ok: true, message: body.status === 'active' ? `${label} دوباره فعال شد` : `${label} ${body.status === 'paused' ? 'متوقف' : 'بایگانی'} شد و سابقه آن حفظ می‌شود` });
+          return json({ ok: true, item: map({ ...before, status: body.status, version: before.version + 1 }), message: body.status === 'active' ? `${label} دوباره فعال شد` : `${label} ${body.status === 'paused' ? 'متوقف' : 'بایگانی'} شد و سابقه آن حفظ می‌شود` });
         }
         if (req.method === 'POST' && defaultMatch) {
           requireObject(body, []);

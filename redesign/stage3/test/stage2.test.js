@@ -10,7 +10,7 @@ import { resolveOnboarding, publicCatalog } from '../src/onboarding.js';
 const migration =
   fs.readFileSync(new URL('../migrations/0001_stage1.sql', import.meta.url), 'utf8') +
   fs.readFileSync(new URL('../migrations/0002_stage2_onboarding.sql', import.meta.url), 'utf8') +
-  fs.readFileSync(new URL('../migrations/0003_stage3_inventory.sql', import.meta.url), 'utf8');
+  ['0003_stage3_inventory.sql','0004_stage3_corrections.sql'].map(x=>fs.readFileSync(new URL('../migrations/'+x, import.meta.url),'utf8')).join('\n');
 const setupHash = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824';
 
 function makeApp() {
@@ -135,7 +135,7 @@ test('complete onboarding data flow: answers to config to dashboard data to admi
   r = await call(app, '/api/admin/tenants?q=' + encodeURIComponent('جریان داده'), { cookie: admin.cookie });
   assert.equal(r.data.items[0].onboardingStatus, 'complete');
   assert.equal(r.data.items[0].tradeLabel, 'قطعه‌فروشی خودرو');
-  assert.equal(r.data.items[0].archetype, 'compatibility');
+  assert.equal(r.data.items[0].archetype, undefined);
   assert.ok(r.data.items[0].onboardingCompletedAt);
 
   // Edit later without deleting data; version and audit before/after move.
@@ -192,7 +192,7 @@ test('subaccount cannot mutate onboarding and font assets are real woff2', async
   assert.equal(r.res.status, 403);
   assert.equal(sqlite.prepare('SELECT COUNT(*) c FROM tenant_onboarding').get().c, 0);
 
-  for (const path of ['/assets/vazirmatn-arabic.woff2?v=20261210-stage3-1', '/assets/vazirmatn-latin.woff2?v=20261210-stage3-1']) {
+  for (const path of ['/assets/vazirmatn-arabic.woff2?v=20261211-stage3-fix1', '/assets/vazirmatn-latin.woff2?v=20261211-stage3-fix1']) {
     r = await call(app, path);
     assert.equal(r.res.status, 200);
     assert.equal(r.res.headers.get('content-type'), 'font/woff2');
@@ -200,27 +200,27 @@ test('subaccount cannot mutate onboarding and font assets are real woff2', async
     assert.equal(r.buf.subarray(0, 4).toString('ascii'), 'wOF2');
     assert.ok(r.buf.length > 20000);
   }
-  r = await call(app, '/assets/app.css?v=20261210-stage3-1');
+  r = await call(app, '/assets/app.css?v=20261211-stage3-fix1');
   assert.equal(r.res.headers.get('cache-control'), 'no-store');
   assert.match(r.data, /@font-face\{font-family:'Vazirmatn'/);
-  assert.match(r.data, /url\(\/assets\/vazirmatn-arabic\.woff2\?v=20261210-stage3-1\) format\('woff2-variations'\),url\(\/assets\/vazirmatn-arabic\.woff2\?v=20261210-stage3-1\) format\('woff2'\)/);
+  assert.match(r.data, /url\(\/assets\/vazirmatn-arabic\.woff2\?v=20261211-stage3-fix1\) format\('woff2-variations'\),url\(\/assets\/vazirmatn-arabic\.woff2\?v=20261211-stage3-fix1\) format\('woff2'\)/);
   assert.match(r.data, /font-family:'Vazirmatn'/);
-  r = await call(app, '/assets/app.js?v=20261210-stage3-1');
+  r = await call(app, '/assets/app.js?v=20261211-stage3-fix1');
   assert.equal(r.res.headers.get('cache-control'), 'no-store');
-  assert.match(r.data, /admin-onboarding-summary/);
-  assert.match(r.data, /وضعیت راه‌اندازی و موجودی مرحله ۳/);
+  assert.match(r.data, /admin-overview/);
+  assert.match(r.data, /نمای کلی عملیات/);
   assert.match(r.data, /onboardingStatus/);
   assert.match(r.data, /tradeLabel/);
-  assert.match(r.data, /onboardingCompletedAt/);
+  assert.match(r.data, /جزئیات کامل/);
   r = await call(app, '/admin');
   assert.equal(r.res.headers.get('cache-control'), 'no-store');
-  assert.match(r.data, /\/assets\/app\.css\?v=20261210-stage3-1/);
-  assert.match(r.data, /\/assets\/app\.js\?v=20261210-stage3-1/);
-  assert.match(r.data, /id="admin-onboarding-summary"/);
+  assert.match(r.data, /\/assets\/app\.css\?v=20261211-stage3-fix1/);
+  assert.match(r.data, /\/assets\/app\.js\?v=20261211-stage3-fix1/);
+  assert.match(r.data, /id="admin-overview"/);
   assert.match(r.data, /محیط آزمایشی مرحله ۳/);
   r = await call(app, '/app');
   assert.match(r.data, /dir="rtl"/);
-  assert.match(r.data, /vazirmatn-arabic\.woff2\?v=20261210-stage3-1/);
+  assert.match(r.data, /vazirmatn-arabic\.woff2\?v=20261211-stage3-fix1/);
   assert.match(r.data, /محیط آزمایشی مرحله ۳/);
   r = await call(app, '/healthz');
   assert.equal(r.data.stage, 3);

@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261210-stage3-1';
+export const ASSET_VERSION = '20261211-stage3-fix1';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -108,9 +108,11 @@ export function pageHtml(path) {
     <section id="admin-auth" class="card narrow"><div class="hero-icon">${icon('shieldCheck')}</div><h1>پنل مدیر کل</h1><div id="admin-auth-body"><p>در حال بررسی…</p></div></section>
     <section id="admin-panel" class="hidden">
       <div class="card"><div class="row between"><div><h1>مدیر کل</h1><p id="admin-name" class="muted"></p></div><button id="admin-logout" class="button secondary small">${icon('logOut')}<span>خروج</span></button></div>
-      <div id="admin-onboarding-summary" class="admin-summary" aria-live="polite"><p class="muted">در حال دریافت وضعیت راه‌اندازی کسب‌وکارها…</p></div>
-      <div class="tabs"><button data-tab="registrations" class="tab active">ثبت‌نام‌ها</button><button data-tab="tenants" class="tab">کسب‌وکارها</button><button data-tab="audit" class="tab">ممیزی</button></div>
-      <form id="admin-search" class="search"><input name="q" placeholder="جست‌وجوی نام، کسب‌وکار، شهر یا شماره"><button class="button small">${icon('search')}<span>جست‌وجو</span></button></form>
+      <div id="admin-overview" class="admin-summary" aria-live="polite"><p class="muted">در حال دریافت نمای کلی عملیات…</p></div>
+      <div class="tabs"><button data-tab="overview" class="tab active">نمای کلی</button><button data-tab="registrations" class="tab">ثبت‌نام‌ها</button><button data-tab="tenants" class="tab">کسب‌وکارها</button><button data-tab="audit" class="tab">ممیزی</button></div>
+      <form id="admin-search" class="search"><input name="q" placeholder="جست‌وجوی نام، کسب‌وکار، شهر، شماره یا اقدام"><button class="button small">${icon('search')}<span>جست‌وجو</span></button></form>
+      <div id="admin-filters" class="admin-filters"></div>
+      <div class="actions"><a class="button secondary small" href="/api/admin/export/tenants.csv">خروجی کسب‌وکارها</a><a class="button secondary small" href="/api/admin/export/registrations.csv">خروجی ثبت‌نام‌ها</a><a class="button secondary small" href="/api/admin/export/audit.csv">خروجی ممیزی</a></div>
       <p id="admin-message" class="message" role="status"></p><div id="admin-results"></div></div>
     </section>`);
   return null;
@@ -155,6 +157,10 @@ details.panel{border:1px solid #dfe5ea;border-radius:14px;padding:14px;margin:14
 .stock-list{display:grid;gap:6px;margin:10px 0}.stock-list div{display:flex;justify-content:space-between;gap:10px;background:#f7f9fa;border-radius:9px;padding:6px 10px}
 .low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}
 .mini-form{display:grid;gap:9px;margin-top:10px;text-align:right}.mini-form label{display:grid;gap:4px;font-weight:650}.mini-form input,.mini-form select{width:100%;border:1px solid #bfcbd5;border-radius:10px;padding:9px;font:inherit}
+.stock-box{border:2px solid #087f6f;background:#eaf7f3;border-radius:16px;padding:16px;margin:4px 0}.stock-box h3{text-align:center;margin:0 0 10px}.stock-total{font-size:1.25rem;text-align:center;font-weight:900;color:#075e54}
+.quick-category{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;margin-top:8px}.quick-category label{display:grid;gap:5px;font-weight:650}
+.admin-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:12px 0}.admin-filters label{display:grid;gap:5px;font-weight:650}.admin-filters input,.admin-filters select{width:100%;border:1px solid #bfcbd5;border-radius:11px;padding:10px;font:inherit;background:#fff}
+.detail-box{background:#f7f9fa;border-radius:14px;padding:14px;margin-top:12px}.detail-box h4{text-align:center;margin:8px 0}
 @media(max-width:760px){.toolbar{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.wrap{width:calc(100% - 18px);margin:14px auto}.card{padding:18px 14px}.topbar{padding:10px 12px}.search{flex-direction:column}.actions .button{width:100%;text-align:center}.trade-grid{grid-template-columns:1fr 1fr}.yesno button{min-width:96px}}
 @media(max-width:380px){.trade-grid{grid-template-columns:1fr}}
@@ -271,7 +277,7 @@ if(page==='app'){
    });
   }
  }
- let inv=null, invProducts=[], editingProduct=null, editingCategory=null, editingUnit=null, editingWarehouse=null;
+ let inv=null, invProducts=[], editingProduct=null, editingCategory=null, editingUnit=null, editingWarehouse=null, productRequestId='';
  const invFilter={q:'',categoryId:'',warehouseId:'',status:'',lowStock:false};
  const qtyFa=m=>faDigits(String(m/1000).replace(/\.?0+$/,'')||'0');
  const statusFa=s=>({active:'فعال',paused:'متوقف',archived:'بایگانی'})[s]||s;
@@ -306,11 +312,28 @@ if(page==='app'){
  function productFormHtml(){
   const p=editingProduct||{};
   const attrs=p.attributes||{};
-  return '<details class="panel" id="product-panel" '+(editingProduct?'open':'')+'><summary>'+icon(editingProduct?'pencil':'plus')+' '+(editingProduct?'ویرایش کالا':'افزودن کالا')+'</summary>'
+  const activeWarehouses=inv.warehouses.filter(w=>w.status==='active');
+  const defaultWarehouse=(activeWarehouses.find(w=>w.isDefault)||activeWarehouses[0]||{}).id||'';
+  const stockBox=editingProduct
+   ? '<section class="stock-box"><h3>'+icon('package')+' تعداد موجودی فعلی این کالا</h3><p class="stock-total">موجودی کل: '+qtyFa(p.totalQtyMilli)+' '+esc(p.unitName)+'</p>'
+     +'<div class="stock-list">'+(p.stock&&p.stock.length?p.stock.map(x=>'<div><span>'+esc(x.warehouseName)+'</span><b>'+qtyFa(x.qtyMilli)+' '+esc(p.unitName)+'</b></div>').join(''):'<div><span>در هیچ انباری موجودی ثبت نشده است</span><b>'+faDigits(0)+' '+esc(p.unitName)+'</b></div>')+'</div>'
+     +'<p class="muted" style="text-align:center">تغییر تعداد فقط با اصلاح موجودی و دلیل ثبت می‌شود تا سابقه آن در دفتر موجودی و ممیزی بماند</p><div class="form-grid">'
+     +'<label>انبار اصلاح موجودی<select name="adjustmentWarehouseId">'+warehouseOptions(defaultWarehouse,true)+'</select></label>'
+     +'<label>جهت اصلاح<select name="adjustmentDirection"><option value="in">افزایش موجودی</option><option value="out">کاهش موجودی</option></select></label>'
+     +'<label>مقدار اصلاح موجودی<input name="adjustmentQuantity" inputmode="decimal" placeholder="اگر تغییری نیست خالی بماند"></label>'
+     +'<label>دلیل اصلاح موجودی<input name="adjustmentReason" maxlength="300" placeholder="مثلاً شمارش انبار"></label></div></section>'
+   : '<section class="stock-box"><h3>'+icon('package')+' تعداد موجودی فعلی</h3><div class="form-grid">'
+     +'<label>چقدر از این کالا دارید؟<input name="openingQuantity" inputmode="decimal" placeholder="مثلاً ۱۰" value="0"></label>'
+     +'<label>این موجودی در کدام انبار است؟<select name="openingWarehouseId" required>'+warehouseOptions(defaultWarehouse,true)+'</select></label></div>'
+     +'<p class="muted" style="text-align:center">اگر هنوز موجودی ندارید صفر بماند و اگر عددی بنویسید همان لحظه در دفتر موجودی همان انبار ثبت می‌شود</p></section>';
+  return '<details class="panel" id="product-panel" open><summary>'+icon(editingProduct?'pencil':'plus')+' '+(editingProduct?'ویرایش کالا و موجودی':'افزودن کالا و موجودی')+'</summary>'
   +'<form id="product-form" class="form" style="margin-top:14px"><div class="form-grid">'
   +'<label>نام کالا<input name="name" required maxlength="160" value="'+esc(p.name||'')+'"></label>'
-  +'<label>دسته<select name="categoryId">'+categoryOptions(p.categoryId||'')+'</select></label>'
+  +'<label>دسته کالا<select id="product-category" name="categoryId">'+categoryOptions(p.categoryId||'')+'</select></label>'
   +'<label>واحد<select name="unitId" required>'+unitOptions(p.unitId||'')+'</select></label>'
+  +'</div><div class="quick-category"><label>دسته تازه‌ای لازم دارید؟ نام آن را اینجا بنویسید<input id="quick-category-name" maxlength="100" placeholder="مثلاً لنت و ترمز"></label><button class="button secondary" type="button" id="quick-add-category">'+icon('plus')+'افزودن دسته و انتخاب آن</button></div><p id="quick-category-message" class="message" role="status"></p>'
+  +stockBox
+  +'<div class="form-grid">'
   +'<label>کد کالا<input name="code" maxlength="64" value="'+esc(p.code||'')+'"></label>'
   +'<label>بارکد<input id="product-barcode" name="barcode" maxlength="64" inputmode="numeric" value="'+esc(p.barcode||'')+'"></label>'
   +'<label>قیمت خرید به تومان<input name="purchasePriceToman" inputmode="numeric" value="'+esc(p.purchasePriceToman??'')+'"></label>'
@@ -318,18 +341,21 @@ if(page==='app'){
   +'<label>حد هشدار کمبود<input name="lowStockThreshold" inputmode="decimal" value="'+esc(editingProduct?String(p.lowStockThresholdMilli/1000):'0')+'"></label>'
   +inv.fields.map(f=>'<label>'+esc(f.label)+'<input name="attr_'+esc(f.key)+'" type="'+(f.type==='date'?'date':'text')+'" maxlength="200" value="'+esc(attrs[f.key]||'')+'"></label>').join('')
   +'</div><label>توضیح<textarea name="description" maxlength="500" rows="2">'+esc(p.description||'')+'</textarea></label>'
-  +(!editingProduct?'<div class="form-grid"><label>انبار موجودی اول دوره<select name="openingWarehouseId">'+warehouseOptions((inv.warehouses.find(w=>w.isDefault)||{}).id,true)+'</select></label><label>موجودی اول دوره<input name="openingQuantity" inputmode="decimal" placeholder="اگر موجودی دارید بنویسید"></label></div><p class="muted">موجودی اول دوره فقط برای شروع کار است و فاکتور خرید در مرحله بعد ساخته می‌شود</p>':'')
   +'<div id="scan-box"></div><div class="actions"><button class="button secondary" type="button" id="scan-product-barcode">'+icon('barcode')+'اسکن بارکد با دوربین</button>'
-  +'<button class="button" type="submit">'+icon('check')+(editingProduct?'ثبت ویرایش کالا':'ثبت کالا')+'</button>'
+  +'<button class="button" type="submit">'+icon('check')+(editingProduct?'ثبت ویرایش کالا':'ثبت کالا و موجودی')+'</button>'
   +(editingProduct?'<button class="button secondary" type="button" id="cancel-edit-product">لغو ویرایش</button>':'')+'</div></form></details>';
  }
  function managementHtml(){
-  const simpleList=(items,kind)=>items.length?items.map(x=>'<article class="item"><h3>'+esc(x.name)+' <span class="pill '+(x.status==='active'?'ok':'warn')+'">'+statusFa(x.status)+'</span></h3><div class="item-actions"><button class="button secondary small" data-edit-'+kind+'="'+esc(x.id)+'">ویرایش</button>'
-   +(x.status==='active'?'<button class="button danger small" data-status-'+kind+'="'+esc(x.id)+'" data-next="archived">بایگانی</button>':'<button class="button small" data-status-'+kind+'="'+esc(x.id)+'" data-next="active">فعال‌سازی دوباره</button>')+'</div></article>').join(''):'<p>موردی نیست</p>';
-  return '<details class="panel"><summary>'+icon('layers')+' دسته‌ها و واحدها</summary>'
-  +'<h2>دسته کالا</h2><form id="category-form" class="form"><div class="form-grid"><label>نام دسته<input name="name" required maxlength="100" value="'+esc(editingCategory?editingCategory.name:'')+'"></label><label>توضیح<input name="description" maxlength="300" value="'+esc(editingCategory?editingCategory.description||'':'')+'"></label></div><div class="actions"><button class="button small">'+(editingCategory?'ثبت ویرایش دسته':'افزودن دسته')+'</button></div></form>'+simpleList(inv.categories,'category')
-  +'<h2>واحد کالا</h2><form id="unit-form" class="form"><div class="form-grid"><label>نام واحد<input name="name" required maxlength="60" value="'+esc(editingUnit?editingUnit.name:'')+'"></label><label>نماد<input name="symbol" maxlength="20" value="'+esc(editingUnit?editingUnit.symbol||'':'')+'"></label></div><div class="actions"><button class="button small">'+(editingUnit?'ثبت ویرایش واحد':'افزودن واحد')+'</button></div></form>'+simpleList(inv.units,'unit')
-  +'<p class="muted" style="text-align:center">دسته و واحد حذف نمی‌شوند و فقط بایگانی یا دوباره فعال می‌شوند</p></details>';
+  const categoryList=inv.categories.length?inv.categories.map(x=>'<article class="item"><h3>'+esc(x.name)+' <span class="pill '+(x.status==='active'?'ok':'warn')+'">'+statusFa(x.status)+'</span></h3><div class="meta"><span>کالای این دسته: '+faDigits(x.productCount||0)+'</span><span>کالای فعال: '+faDigits(x.activeProductCount||0)+'</span>'+(x.description?'<span>'+esc(x.description)+'</span>':'')+'</div><div class="item-actions"><button class="button secondary small" data-edit-category="'+esc(x.id)+'">ویرایش دسته</button>'
+   +(x.status==='active'?'<button class="button danger small" data-status-category="'+esc(x.id)+'" data-next="archived">بایگانی دسته</button>':'<button class="button small" data-status-category="'+esc(x.id)+'" data-next="active">فعال‌سازی دوباره</button>')+'</div></article>').join(''):'<p class="message">هنوز دسته‌ای نساخته‌اید و از فرم بالا یا همین بخش می‌توانید نخستین دسته را اضافه کنید</p>';
+  const unitList=inv.units.length?inv.units.map(x=>'<article class="item"><h3>'+esc(x.name)+' <span class="pill '+(x.status==='active'?'ok':'warn')+'">'+statusFa(x.status)+'</span></h3><div class="item-actions"><button class="button secondary small" data-edit-unit="'+esc(x.id)+'">ویرایش واحد</button>'
+   +(x.status==='active'?'<button class="button danger small" data-status-unit="'+esc(x.id)+'" data-next="archived">بایگانی واحد</button>':'<button class="button small" data-status-unit="'+esc(x.id)+'" data-next="active">فعال‌سازی دوباره</button>')+'</div></article>').join(''):'<p>موردی نیست</p>';
+  return '<details class="panel" id="category-panel" open><summary>'+icon('layers')+' مدیریت دسته‌های کالا</summary>'
+  +'<p class="muted" style="text-align:center">دسته‌هایی که اینجا می‌سازید همان لحظه در فهرست کشویی دسته کالا دیده می‌شوند</p>'
+  +'<form id="category-form" class="form"><div class="form-grid"><label>نام دسته تازه<input name="name" required maxlength="100" value="'+esc(editingCategory?editingCategory.name:'')+'" placeholder="مثلاً لنت و ترمز"></label><label>توضیح دسته<input name="description" maxlength="300" value="'+esc(editingCategory?editingCategory.description||'':'')+'"></label></div><div class="actions"><button class="button">'+icon(editingCategory?'check':'plus')+(editingCategory?'ثبت ویرایش دسته':'افزودن دسته')+'</button>'+(editingCategory?'<button class="button secondary" type="button" id="cancel-edit-category">لغو ویرایش</button>':'')+'</div></form>'+categoryList
+  +'<p class="muted" style="text-align:center">دسته حذف نمی‌شود و فقط بایگانی یا دوباره فعال می‌شود تا سابقه کالاها حفظ شود</p></details>'
+  +'<details class="panel"><summary>'+icon('layers')+' واحدهای کالا</summary>'
+  +'<form id="unit-form" class="form"><div class="form-grid"><label>نام واحد<input name="name" required maxlength="60" value="'+esc(editingUnit?editingUnit.name:'')+'"></label><label>نماد<input name="symbol" maxlength="20" value="'+esc(editingUnit?editingUnit.symbol||'':'')+'"></label></div><div class="actions"><button class="button small">'+(editingUnit?'ثبت ویرایش واحد':'افزودن واحد')+'</button></div></form>'+unitList+'</details>';
  }
  function productCard(p){
   const activeWarehouses=inv.warehouses.filter(w=>w.status==='active');
@@ -391,27 +417,55 @@ if(page==='app'){
   $('#inventory-filter').addEventListener('submit',e=>{e.preventDefault();invFilter.q=$('#filter-q').value.trim();invFilter.categoryId=$('#filter-category').value;invFilter.warehouseId=$('#filter-warehouse').value;invFilter.status=$('#filter-status').value;invFilter.lowStock=$('#filter-low').checked;renderInventory()});
   $('#scan-search-barcode').addEventListener('click',()=>scanBarcode('filter-q'));
   const scanBtn=$('#scan-product-barcode');if(scanBtn)scanBtn.addEventListener('click',()=>scanBarcode('product-barcode'));
+  const quickCategory=$('#quick-add-category');
+  if(quickCategory)quickCategory.addEventListener('click',async()=>{
+   const input=$('#quick-category-name');const name=input.value.trim();const note=$('#quick-category-message');
+   if(!name){note.textContent='نام دسته تازه را بنویسید';note.className='message error';input.focus();return}
+   quickCategory.disabled=true;
+   try{
+    const d=await api('/api/inventory/categories',{method:'POST',body:JSON.stringify({name})});
+    const item=d.item||{id:d.id,name,status:'active',productCount:0,activeProductCount:0};
+    inv.categories.push(item);inv.categories.sort((a,b)=>a.name.localeCompare(b.name,'fa'));
+    const select=$('#product-category');select.innerHTML=categoryOptions(item.id);select.value=item.id;
+    input.value='';note.textContent='دسته ساخته و برای همین کالا انتخاب شد';note.className='message ok';
+   }catch(err){
+    const existing=inv.categories.find(c=>c.name.trim()===name);
+    if(existing&&existing.status==='active'){const select=$('#product-category');select.value=existing.id;note.textContent='این دسته از قبل وجود داشت و برای همین کالا انتخاب شد';note.className='message ok'}
+    else{note.textContent=err.message;note.className='message error'}
+   }finally{quickCategory.disabled=false}
+  });
   $('#product-form').addEventListener('submit',async e=>{
    e.preventDefault();const data=formData(e.target);const attributes={};
    inv.fields.forEach(f=>{if(data['attr_'+f.key])attributes[f.key]=data['attr_'+f.key];delete data['attr_'+f.key]});
    const openingWarehouseId=data.openingWarehouseId,openingQuantity=data.openingQuantity;delete data.openingWarehouseId;delete data.openingQuantity;
+   const adjustmentWarehouseId=data.adjustmentWarehouseId,adjustmentDirection=data.adjustmentDirection,adjustmentQuantity=data.adjustmentQuantity,adjustmentReason=data.adjustmentReason;
+   delete data.adjustmentWarehouseId;delete data.adjustmentDirection;delete data.adjustmentQuantity;delete data.adjustmentReason;
    data.attributes=attributes;if(!data.categoryId)delete data.categoryId;
    try{
     let d;
-    if(editingProduct)d=await api('/api/inventory/products/'+editingProduct.id,{method:'PUT',body:JSON.stringify(data)});
-    else{if(openingQuantity)data.openingStock={warehouseId:openingWarehouseId,quantity:openingQuantity};d=await api('/api/inventory/products',{method:'POST',body:JSON.stringify(data)})}
+    if(editingProduct){
+     if(adjustmentQuantity&&String(adjustmentQuantity).trim()!=='')data.stockAdjustment={warehouseId:adjustmentWarehouseId,direction:adjustmentDirection,quantity:adjustmentQuantity,reason:adjustmentReason};
+     d=await api('/api/inventory/products/'+editingProduct.id,{method:'PUT',body:JSON.stringify(data)});
+    }else{
+     if(!productRequestId)productRequestId=(crypto.randomUUID?crypto.randomUUID():'req-'+Date.now()+'-'+Math.random().toString(16).slice(2));
+     data.clientRequestId=productRequestId;
+     if(openingQuantity!==undefined&&String(openingQuantity).trim()!=='')data.openingStock={warehouseId:openingWarehouseId,quantity:openingQuantity};
+     d=await api('/api/inventory/products',{method:'POST',body:JSON.stringify(data)});
+     productRequestId='';
+    }
     editingProduct=null;await renderInventory(d.message);
    }catch(err){msg(err.message)}
   });
   const cancel=$('#cancel-edit-product');if(cancel)cancel.addEventListener('click',()=>{editingProduct=null;renderInventory()});
+  const cancelCategory=$('#cancel-edit-category');if(cancelCategory)cancelCategory.addEventListener('click',()=>{editingCategory=null;renderInventory()});
   $$('[data-edit-product]').forEach(b=>b.addEventListener('click',()=>{editingProduct=invProducts.find(p=>p.id===b.dataset.editProduct);renderInventory().then(()=>{const el=$('#product-panel');if(el)el.scrollIntoView({behavior:'smooth'})})}));
   $$('[data-product-status]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('وضعیت کالا تغییر کند؟ سابقه کالا حفظ می‌شود'))return;try{const d=await api('/api/inventory/products/'+b.dataset.productStatus+'/status',{method:'POST',body:JSON.stringify({status:b.dataset.next})});await renderInventory(d.message)}catch(e){msg(e.message)}}));
   $('#category-form').addEventListener('submit',async e=>{e.preventDefault();try{const d=await api('/api/inventory/categories'+(editingCategory?'/'+editingCategory.id:''),{method:editingCategory?'PUT':'POST',body:JSON.stringify(formData(e.target))});editingCategory=null;await renderInventory(d.message)}catch(err){msg(err.message)}});
   $('#unit-form').addEventListener('submit',async e=>{e.preventDefault();try{const d=await api('/api/inventory/units'+(editingUnit?'/'+editingUnit.id:''),{method:editingUnit?'PUT':'POST',body:JSON.stringify(formData(e.target))});editingUnit=null;await renderInventory(d.message)}catch(err){msg(err.message)}});
   $$('[data-edit-category]').forEach(b=>b.addEventListener('click',()=>{editingCategory=inv.categories.find(x=>x.id===b.dataset.editCategory);renderInventory()}));
   $$('[data-edit-unit]').forEach(b=>b.addEventListener('click',()=>{editingUnit=inv.units.find(x=>x.id===b.dataset.editUnit);renderInventory()}));
-  $$('[data-status-category]').forEach(b=>b.addEventListener('click',async()=>{try{const d=await api('/api/inventory/categories/'+b.dataset.statusCategory+'/status',{method:'POST',body:JSON.stringify({status:b.dataset.next})});await renderInventory(d.message)}catch(e){msg(e.message)}}));
-  $$('[data-status-unit]').forEach(b=>b.addEventListener('click',async()=>{try{const d=await api('/api/inventory/units/'+b.dataset.statusUnit+'/status',{method:'POST',body:JSON.stringify({status:b.dataset.next})});await renderInventory(d.message)}catch(e){msg(e.message)}}));
+  $$('[data-status-category]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('وضعیت دسته تغییر کند؟ سابقه آن حفظ می‌شود'))return;try{const d=await api('/api/inventory/categories/'+b.dataset.statusCategory+'/status',{method:'POST',body:JSON.stringify({status:b.dataset.next})});await renderInventory(d.message)}catch(e){msg(e.message)}}));
+  $$('[data-status-unit]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('وضعیت واحد تغییر کند؟ سابقه آن حفظ می‌شود'))return;try{const d=await api('/api/inventory/units/'+b.dataset.statusUnit+'/status',{method:'POST',body:JSON.stringify({status:b.dataset.next})});await renderInventory(d.message)}catch(e){msg(e.message)}}));
   $$('form[data-opening]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();try{const d=await api('/api/inventory/products/'+f.dataset.opening+'/opening-stock',{method:'POST',body:JSON.stringify(formData(f))});await renderInventory(d.message)}catch(err){msg(err.message)}}));
   $$('form[data-adjustment]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();try{const d=await api('/api/inventory/products/'+f.dataset.adjustment+'/adjustment',{method:'POST',body:JSON.stringify(formData(f))});await renderInventory(d.message)}catch(err){msg(err.message)}}));
   $$('form[data-transfer]').forEach(f=>f.addEventListener('submit',async e=>{e.preventDefault();const data=formData(f);data.productId=f.dataset.transfer;try{const d=await api('/api/inventory/transfers',{method:'POST',body:JSON.stringify(data)});await renderInventory(d.message)}catch(err){msg(err.message)}}));
@@ -442,7 +496,8 @@ if(page==='app'){
  })();
 }
 if(page==='admin'){
- let tab='registrations';
+ let tab='overview', adminTenants=[], auditTenantId='';
+ const filters={registrationStatus:'',accessState:'',tradeId:'',onboardingStatus:'',subscriptionStatus:'',auditAction:'',auditResult:'',auditFrom:'',auditTo:''};
  async function loadAuth(){
   try{const me=await api('/api/admin/me');csrf=me.csrfToken;$('#admin-auth').classList.add('hidden');$('#admin-panel').classList.remove('hidden');$('#admin-name').textContent=me.admin.displayName+' ('+me.admin.username+')';await loadSummary();await load();return}catch{}
   const s=await api('/api/admin/setup-status');
@@ -452,33 +507,107 @@ if(page==='admin'){
   const form=$('#setup-form')||$('#admin-login-form');
   form.addEventListener('submit',async e=>{e.preventDefault();try{await api(s.setupRequired?'/api/admin/setup':'/api/admin/login',{method:'POST',body:JSON.stringify(formData(e.target))});await loadAuth()}catch(err){msg(err.message)}});
  }
+ function eventHtml(x){return '<article class="item"><h3>#'+faDigits(x.seq)+' '+esc(x.action)+' '+statusPill(x.result)+'</h3><div class="meta"><span>'+esc(x.actorType)+'</span><span>'+esc(x.entityType)+'</span><span>'+esc(faDate(x.createdAt))+'</span>'+(x.tenantId?'<span>کسب‌وکار: '+esc(x.tenantId)+'</span>':'')+'</div>'+(x.reason?'<p style="text-align:center">'+esc(x.reason)+'</p>':'')+'</article>'}
  async function loadSummary(){
-  const box=$('#admin-onboarding-summary');
+  const box=$('#admin-overview');
   try{
-   const d=await api('/api/admin/tenants');
-   const complete=d.items.filter(x=>x.onboardingStatus==='complete').length;
-   const incomplete=d.items.length-complete;
-   box.innerHTML='<h2>وضعیت راه‌اندازی و موجودی مرحله ۳</h2><div class="grid"><div class="stat"><span>کسب‌وکارها</span><b>'+faDigits(d.items.length)+'</b></div><div class="stat"><span>راه‌اندازی کامل</span><b>'+faDigits(complete)+'</b></div><div class="stat"><span>راه‌اندازی ناتمام</span><b>'+faDigits(incomplete)+'</b></div><div class="stat"><span>کالای فعال</span><b>'+faDigits(d.items.reduce((n,x)=>n+(x.inventory?x.inventory.activeProducts:0),0))+'</b></div><div class="stat"><span>کم‌موجود</span><b>'+faDigits(d.items.reduce((n,x)=>n+(x.inventory?x.inventory.lowStockItems:0),0))+'</b></div><div class="stat"><span>انبار فعال</span><b>'+faDigits(d.items.reduce((n,x)=>n+(x.inventory?x.inventory.activeWarehouses:0),0))+'</b></div></div>';
-  }catch{box.innerHTML='<p class="muted">وضعیت راه‌اندازی کسب‌وکارها دریافت نشد</p>'}
+   const d=await api('/api/admin/overview');
+   box.innerHTML='<h2>نمای کلی عملیات</h2><div class="grid">'
+   +'<div class="stat"><span>ثبت‌نام در انتظار بررسی</span><b>'+faDigits(d.registrations.pending)+'</b></div>'
+   +'<div class="stat"><span>کسب‌وکارها</span><b>'+faDigits(d.businesses.total)+'</b></div>'
+   +'<div class="stat"><span>دوره آزمایشی</span><b>'+faDigits(d.businesses.byAccess.trial||0)+'</b></div>'
+   +'<div class="stat"><span>دسترسی فعال</span><b>'+faDigits(d.businesses.byAccess.active||0)+'</b></div>'
+   +'<div class="stat"><span>نزدیک پایان دسترسی</span><b>'+faDigits(d.businesses.expiringSoon)+'</b></div>'
+   +'<div class="stat"><span>دسترسی پایان‌یافته</span><b>'+faDigits(d.businesses.byAccess.expired||0)+'</b></div>'
+   +'<div class="stat"><span>تعلیق‌شده</span><b>'+faDigits(d.businesses.byAccess.suspended||0)+'</b></div>'
+   +'<div class="stat"><span>راه‌اندازی ناتمام</span><b>'+faDigits(d.businesses.incompleteOnboarding)+'</b></div>'
+   +'<div class="stat"><span>نشست فعال مشتری</span><b>'+faDigits(d.sessions.customer)+'</b></div>'
+   +'<div class="stat"><span>نشست فعال مدیر کل</span><b>'+faDigits(d.sessions.admin)+'</b></div></div>'
+   +'<p class="muted" style="text-align:center">محیط: '+esc(d.environment)+' و مرحله '+faDigits(d.stage)+' و نسخه رابط '+esc(faDigits(d.assetVersion))+'</p>'
+   +(tab==='overview'?'<h2>رویدادهای امنیتی و دسترسی ناموفق اخیر</h2>'+(d.recentSecurityEvents.length?d.recentSecurityEvents.map(eventHtml).join(''):'<p class="message ok">رویداد ناموفق یا رد دسترسی ثبت نشده است</p>')+'<h2>آخرین فعالیت‌های سامانه</h2>'+d.recentActivity.map(eventHtml).join(''):'');
+  }catch{box.innerHTML='<p class="muted">نمای کلی عملیات دریافت نشد</p>'}
  }
  function statusPill(s){const map={pending:'در انتظار',approved:'تأییدشده',rejected:'ردشده',trial:'دوره آزمایشی',active:'فعال',expired:'پایان‌یافته',suspended:'تعلیق‌شده',success:'موفق',failure:'ناموفق',denied:'رد دسترسی',complete:'راه‌اندازی کامل',incomplete:'راه‌اندازی ناتمام'};const cls=['approved','active','success','complete'].includes(s)?'ok':['rejected','expired','suspended','failure','denied'].includes(s)?'bad':'warn';return '<span class="pill '+cls+'">'+esc(map[s]||s)+'</span>'}
- async function load(){
-  const q=new FormData($('#admin-search')).get('q')||'';
-  const d=await api('/api/admin/'+tab+'?q='+encodeURIComponent(q));
-  const box=$('#admin-results');
-  if(tab==='registrations'){box.innerHTML=d.items.length?d.items.map(x=>'<article class="item"><h3>'+esc(x.businessName)+' '+statusPill(x.status)+'</h3><div class="meta"><span>'+esc(x.fullName)+'</span><span dir="ltr">'+esc(faDigits(x.phone))+'</span><span>'+esc(x.province)+'، '+esc(x.city)+'</span><span>کد پستی '+esc(faDigits(x.postalCode))+'</span><span>'+esc(faDate(x.createdAt))+'</span></div><p>'+esc(x.address)+'</p>'+(x.status==='pending'?'<div class="item-actions"><button class="button small" data-action="approve" data-id="'+x.id+'">تأیید و شروع '+faDigits(15)+' روز</button><button class="button danger small" data-action="reject" data-id="'+x.id+'">رد</button></div>':'')+'</article>').join(''):'<p>موردی نیست</p>'}
-  if(tab==='tenants'){box.innerHTML=d.items.length?d.items.map(x=>'<article class="item"><h3>'+esc(x.businessName)+' '+statusPill(x.accessState)+' '+statusPill(x.onboardingStatus)+'</h3><div class="meta"><span>'+esc(x.ownerName)+'</span><span dir="ltr">'+esc(faDigits(x.phone))+'</span><span>'+esc(x.province)+'، '+esc(x.city)+'</span><span>نوع کسب‌وکار: '+esc(x.tradeLabel||'تنظیم نشده')+'</span>'+(x.onboardingCompletedAt?'<span>راه‌اندازی: '+esc(faDate(x.onboardingCompletedAt))+'</span>':'')+'<span>پایان دسترسی '+esc(faDate(x.accessUntil))+'</span>'+(x.inventory?'<span>کالای فعال '+faDigits(x.inventory.activeProducts)+'</span><span>متوقف '+faDigits(x.inventory.pausedProducts)+'</span><span>بایگانی '+faDigits(x.inventory.archivedProducts)+'</span><span>دسته '+faDigits(x.inventory.activeCategories)+'</span><span>انبار '+faDigits(x.inventory.activeWarehouses)+'</span><span>کم‌موجود '+faDigits(x.inventory.lowStockItems)+'</span>'+(x.inventory.lastMovementAt?'<span>آخرین حرکت موجودی: '+esc(x.inventory.lastMovementProduct||'')+' در '+esc(faDate(x.inventory.lastMovementAt))+'</span>':'<span>حرکت موجودی ندارد</span>'):'')+'</div><div class="item-actions"><button class="button small" data-action="extend" data-id="'+x.id+'">تمدید یا آزادسازی پس از پرداخت</button>'+(x.status==='suspended'?'<button class="button secondary small" data-action="activate" data-id="'+x.id+'">فعال‌سازی</button>':'<button class="button danger small" data-action="suspend" data-id="'+x.id+'">تعلیق</button>')+'</div></article>').join(''):'<p>موردی نیست</p>'}
-  if(tab==='audit'){box.innerHTML='<p>اعتبار زنجیره ممیزی: <b>'+(d.chainValid?'سالم':'نیازمند بررسی')+'</b></p>'+(d.items.length?d.items.map(x=>'<article class="item"><h3>#'+faDigits(x.seq)+' '+esc(x.action)+' '+statusPill(x.result)+'</h3><div class="meta"><span>'+esc(x.actorType)+'</span><span>'+esc(x.entityType)+'</span><span>'+esc(faDate(x.createdAt))+'</span></div><pre>'+esc(JSON.stringify({before:x.before,after:x.after,hash:x.eventHash},null,2))+'</pre></article>').join(''):'<p>موردی نیست</p>')}
+ function renderFilters(){
+  const box=$('#admin-filters');
+  if(tab==='overview'){box.innerHTML='';return}
+  if(tab==='registrations'){
+   box.innerHTML='<label>وضعیت ثبت‌نام<select id="filter-registration-status"><option value="">همه وضعیت‌ها</option><option value="pending">در انتظار بررسی</option><option value="approved">تأییدشده</option><option value="rejected">ردشده</option></select></label>';
+   $('#filter-registration-status').value=filters.registrationStatus;
+   $('#filter-registration-status').addEventListener('change',e=>{filters.registrationStatus=e.target.value;load().catch(err=>msg(err.message))});
+   return;
+  }
+  if(tab==='tenants'){
+   const trades=[...new Map(adminTenants.filter(x=>x.tradeId).map(x=>[x.tradeId,x.tradeLabel||x.tradeId])).entries()];
+   box.innerHTML='<label>وضعیت دسترسی<select id="filter-access"><option value="">همه</option><option value="trial">دوره آزمایشی</option><option value="active">فعال</option><option value="expired">پایان‌یافته</option><option value="suspended">تعلیق‌شده</option></select></label>'
+   +'<label>نوع کسب‌وکار<select id="filter-trade"><option value="">همه صنف‌ها</option>'+trades.map(x=>'<option value="'+esc(x[0])+'">'+esc(x[1])+'</option>').join('')+'</select></label>'
+   +'<label>راه‌اندازی<select id="filter-onboarding"><option value="">همه</option><option value="complete">کامل</option><option value="incomplete">ناتمام</option></select></label>'
+   +'<label>اشتراک<select id="filter-subscription"><option value="">همه</option><option value="trial">آزمایشی</option><option value="active">فعال</option><option value="expired">پایان‌یافته</option></select></label>';
+   $('#filter-access').value=filters.accessState;$('#filter-trade').value=filters.tradeId;$('#filter-onboarding').value=filters.onboardingStatus;$('#filter-subscription').value=filters.subscriptionStatus;
+   [['filter-access','accessState'],['filter-trade','tradeId'],['filter-onboarding','onboardingStatus'],['filter-subscription','subscriptionStatus']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>{filters[key]=e.target.value;load().catch(err=>msg(err.message))}));
+   return;
+  }
+  box.innerHTML='<label>اقدام دقیق<input id="filter-audit-action" placeholder="مثلاً admin.tenant_suspend" value="'+esc(filters.auditAction)+'"></label>'
+  +'<label>نتیجه<select id="filter-audit-result"><option value="">همه نتیجه‌ها</option><option value="success">موفق</option><option value="failure">ناموفق</option><option value="denied">رد دسترسی</option></select></label>'
+  +'<label>از تاریخ<input id="filter-audit-from" type="date" value="'+esc(filters.auditFrom)+'"></label>'
+  +'<label>تا تاریخ<input id="filter-audit-to" type="date" value="'+esc(filters.auditTo)+'"></label>'
+  +(auditTenantId?'<div><span class="pill warn">فقط ممیزی یک کسب‌وکار</span> <button class="button secondary small" type="button" id="clear-audit-tenant">برداشتن این محدودیت</button></div>':'');
+  $('#filter-audit-result').value=filters.auditResult;
+  [['filter-audit-action','auditAction'],['filter-audit-result','auditResult'],['filter-audit-from','auditFrom'],['filter-audit-to','auditTo']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>{filters[key]=e.target.value;load().catch(err=>msg(err.message))}));
+  const clear=$('#clear-audit-tenant');if(clear)clear.addEventListener('click',()=>{auditTenantId='';load().catch(err=>msg(err.message))});
  }
- $$('.tab[data-tab]').forEach(b=>b.addEventListener('click',async()=>{tab=b.dataset.tab;$$('.tab[data-tab]').forEach(x=>x.classList.toggle('active',x===b));try{await load()}catch(e){msg(e.message)}}));
+ function tenantDetailHtml(x){
+  return '<div class="detail-box"><h4>جزئیات کسب‌وکار</h4><div class="meta"><span>مالک: '+esc(x.ownerName)+'</span><span dir="ltr">'+esc(faDigits(x.phone))+'</span><span>'+esc(x.province)+'، '+esc(x.city)+'</span><span>کد پستی '+esc(faDigits(x.postalCode))+'</span><span>نشانی: '+esc(x.address)+'</span></div>'
+  +'<div class="meta"><span>ثبت‌نام: '+statusPill(x.registrationStatus||'approved')+'</span><span>راه‌اندازی: '+statusPill(x.onboardingStatus)+'</span><span>صنف: '+esc(x.tradeLabel||'تنظیم نشده')+'</span><span>اشتراک: '+statusPill(x.subscriptionStatus)+'</span><span>پایان دسترسی: '+esc(faDate(x.accessUntil))+'</span>'+(x.paidUntil?'<span>پرداخت تا: '+esc(faDate(x.paidUntil))+'</span>':'')+'</div>'
+  +'<div class="meta"><span>آخرین ورود مالک: '+esc(faDate(x.ownerLastLoginAt))+'</span><span>آخرین فعالیت: '+esc(faDate(x.lastActivityAt))+'</span><span>نشست فعال: '+faDigits(x.activeSessions)+'</span><span>کاربران: '+faDigits(x.userCount)+'</span></div>'
+  +(x.suspensionReason?'<p class="message error">دلیل تعلیق: '+esc(x.suspensionReason)+'</p>':'')
+  +'<h4>موجودی همین کسب‌وکار</h4><div class="meta"><span>کالای فعال '+faDigits(x.inventory.activeProducts)+'</span><span>متوقف '+faDigits(x.inventory.pausedProducts)+'</span><span>بایگانی '+faDigits(x.inventory.archivedProducts)+'</span><span>دسته فعال '+faDigits(x.inventory.activeCategories)+'</span><span>انبار فعال '+faDigits(x.inventory.activeWarehouses)+'</span><span>کم‌موجود '+faDigits(x.inventory.lowStockItems)+'</span><span>'+(x.inventory.lastMovementAt?'آخرین حرکت: '+esc(x.inventory.lastMovementProduct||'')+' در '+esc(faDate(x.inventory.lastMovementAt)):'حرکت موجودی ندارد')+'</span></div>'
+  +(x.onboardingPreview&&x.onboardingPreview.length?'<h4>بخش‌های آماده‌شده از راه‌اندازی</h4><ul class="preview-list">'+x.onboardingPreview.map(v=>'<li>'+icon('check')+'<span>'+esc(v)+'</span></li>').join('')+'</ul>':'')
+  +'<h4>آخرین ممیزی همین کسب‌وکار</h4>'+(x.recentAudit.length?x.recentAudit.map(eventHtml).join(''):'<p>موردی نیست</p>')+'</div>';
+ }
+ async function load(){
+  renderFilters();
+  const box=$('#admin-results');
+  if(tab==='overview'){box.innerHTML='';await loadSummary();return}
+  const q=new FormData($('#admin-search')).get('q')||'';
+  const params=new URLSearchParams({q});
+  if(tab==='registrations'&&filters.registrationStatus)params.set('status',filters.registrationStatus);
+  if(tab==='tenants'){if(filters.accessState)params.set('accessState',filters.accessState);if(filters.tradeId)params.set('tradeId',filters.tradeId);if(filters.onboardingStatus)params.set('onboardingStatus',filters.onboardingStatus);if(filters.subscriptionStatus)params.set('subscriptionStatus',filters.subscriptionStatus)}
+  if(tab==='audit'){if(auditTenantId)params.set('tenantId',auditTenantId);if(filters.auditAction)params.set('action',filters.auditAction);if(filters.auditResult)params.set('result',filters.auditResult);if(filters.auditFrom)params.set('from',filters.auditFrom+'T00:00:00');if(filters.auditTo)params.set('to',filters.auditTo+'T23:59:59')}
+  const d=await api('/api/admin/'+tab+'?'+params.toString());
+  if(tab==='registrations'){box.innerHTML=d.items.length?d.items.map(x=>'<article class="item"><h3>'+esc(x.businessName)+' '+statusPill(x.status)+'</h3><div class="meta"><span>'+esc(x.fullName)+'</span><span dir="ltr">'+esc(faDigits(x.phone))+'</span><span>'+esc(x.province)+'، '+esc(x.city)+'</span><span>کد پستی '+esc(faDigits(x.postalCode))+'</span><span>ثبت درخواست: '+esc(faDate(x.createdAt))+'</span>'+(x.reviewedAt?'<span>بررسی: '+esc(faDate(x.reviewedAt))+'</span>':'')+'</div><p>'+esc(x.address)+'</p>'+(x.rejectionReason?'<p class="message error">دلیل رد: '+esc(x.rejectionReason)+'</p>':'')+(x.status==='pending'?'<div class="item-actions"><button class="button small" data-action="approve" data-id="'+x.id+'">تأیید و شروع '+faDigits(15)+' روز</button><button class="button danger small" data-action="reject" data-id="'+x.id+'">رد درخواست</button></div>':'')+'</article>').join(''):'<p>موردی نیست</p>'}
+  if(tab==='tenants'){
+   adminTenants=d.items;renderFilters();
+   box.innerHTML=d.items.length?d.items.map(x=>'<article class="item"><h3>'+esc(x.businessName)+' '+statusPill(x.accessState)+' '+statusPill(x.onboardingStatus)+'</h3><div class="meta"><span>'+esc(x.ownerName)+'</span><span dir="ltr">'+esc(faDigits(x.phone))+'</span><span>'+esc(x.province)+'، '+esc(x.city)+'</span><span>نوع کسب‌وکار: '+esc(x.tradeLabel||'تنظیم نشده')+'</span><span>پایان دسترسی '+esc(faDate(x.accessUntil))+'</span><span>نشست فعال '+faDigits(x.activeSessions)+'</span><span>آخرین فعالیت '+esc(faDate(x.lastActivityAt))+'</span></div>'
+   +'<div class="item-actions"><button class="button secondary small" data-detail="'+x.id+'">جزئیات کامل</button><button class="button small" data-action="extend" data-id="'+x.id+'">تمدید یا آزادسازی پس از پرداخت</button>'
+   +(x.status==='suspended'?'<button class="button secondary small" data-action="activate" data-id="'+x.id+'">رفع تعلیق</button>':'<button class="button danger small" data-action="suspend" data-id="'+x.id+'">تعلیق دسترسی</button>')
+   +'<button class="button secondary small" data-action="revoke-sessions" data-id="'+x.id+'">قطع نشست‌های مالک</button><button class="button secondary small" data-audit-tenant="'+x.id+'">ممیزی همین کسب‌وکار</button></div><div id="detail-'+esc(x.id)+'"></div></article>').join(''):'<p>موردی نیست</p>';
+  }
+  if(tab==='audit'){box.innerHTML='<p>اعتبار زنجیره ممیزی: <b>'+(d.chainValid?'سالم':'نیازمند بررسی')+'</b></p>'+(d.items.length?d.items.map(x=>'<article class="item"><h3>#'+faDigits(x.seq)+' '+esc(x.action)+' '+statusPill(x.result)+'</h3><div class="meta"><span>'+esc(x.actorType)+'</span><span>'+esc(x.entityType)+'</span><span>'+esc(faDate(x.createdAt))+'</span>'+(x.tenantId?'<span>کسب‌وکار: '+esc(x.tenantId)+'</span>':'')+'</div>'+(x.reason?'<p style="text-align:center">'+esc(x.reason)+'</p>':'')+'<pre>'+esc(JSON.stringify({before:x.before,after:x.after,hash:x.eventHash},null,2))+'</pre></article>').join(''):'<p>موردی نیست</p>')}
+ }
+ $$('.tab[data-tab]').forEach(b=>b.addEventListener('click',async()=>{tab=b.dataset.tab;$$('.tab[data-tab]').forEach(x=>x.classList.toggle('active',x===b));try{await loadSummary();await load()}catch(e){msg(e.message)}}));
  $('#admin-search').addEventListener('submit',async e=>{e.preventDefault();try{await load()}catch(err){msg(err.message)}});
- $('#admin-results').addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action,id=b.dataset.id;let body={};
-  if(action==='reject')body.reason=prompt('دلیل رد را بنویسید')||'';
-  if(action==='suspend')body.reason=prompt('دلیل تعلیق را بنویسید')||'';
+ $('#admin-results').addEventListener('click',async e=>{
+  const detailBtn=e.target.closest('[data-detail]');
+  if(detailBtn){
+   const box=document.getElementById('detail-'+detailBtn.dataset.detail);
+   if(box.innerHTML){box.innerHTML='';detailBtn.textContent='جزئیات کامل';return}
+   detailBtn.disabled=true;
+   try{const d=await api('/api/admin/tenants/'+detailBtn.dataset.detail);box.innerHTML=tenantDetailHtml(d.item);detailBtn.textContent='بستن جزئیات'}catch(err){msg(err.message)}finally{detailBtn.disabled=false}
+   return;
+  }
+  const auditBtn=e.target.closest('[data-audit-tenant]');
+  if(auditBtn){auditTenantId=auditBtn.dataset.auditTenant;tab='audit';$$('.tab[data-tab]').forEach(x=>x.classList.toggle('active',x.dataset.tab==='audit'));try{await loadSummary();await load()}catch(err){msg(err.message)}return}
+  const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action,id=b.dataset.id;let body={};
+  if(action==='reject'){body.reason=prompt('دلیل رد درخواست را بنویسید')||'';if(!body.reason)return}
+  if(action==='suspend'){body.reason=prompt('دلیل تعلیق دسترسی را بنویسید')||'';if(!body.reason)return}
+  if(action==='revoke-sessions'){body.reason=prompt('دلیل قطع نشست‌های مالک را بنویسید','قطع نشست توسط مدیر کل')||'';if(!body.reason)return}
   if(action==='extend'){const days=prompt('چند روز تمدید شود؟','۳۰');if(days===null)return;body.days=Number(String(days).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)))}
-  if(!confirm('این اقدام انجام شود؟'))return;
+  const confirmText={approve:'این کسب‌وکار تأیید شود و دوره پانزده‌روزه آغاز شود؟',reject:'این درخواست رد شود؟',suspend:'دسترسی این کسب‌وکار تعلیق و نشست‌های آن قطع شود؟',activate:'تعلیق این کسب‌وکار برداشته شود؟',extend:'دسترسی این کسب‌وکار تمدید و آزاد شود؟','revoke-sessions':'همه نشست‌های فعال مالک قطع شود؟'}[action]||'این اقدام انجام شود؟';
+  if(!confirm(confirmText))return;
   const path=['approve','reject'].includes(action)?'/api/admin/registrations/'+id+'/'+action:'/api/admin/tenants/'+id+'/'+action;
-  try{const d=await api(path,{method:'POST',body:JSON.stringify(body)});msg(d.message,true);await loadSummary();await load()}catch(err){msg(err.message)}});
+  b.disabled=true;
+  try{const d=await api(path,{method:'POST',body:JSON.stringify(body)});msg(d.message,true);await loadSummary();await load()}catch(err){msg(err.message);b.disabled=false}});
  $('#admin-logout').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'})}finally{location.reload()}});
  loadAuth().catch(e=>msg(e.message));
 }
