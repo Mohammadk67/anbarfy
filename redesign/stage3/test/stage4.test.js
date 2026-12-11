@@ -249,12 +249,12 @@ test('stage 4 suppliers purchases payments returns ledger isolation admin and mo
     assert.ok(actions.includes(action), action);
   }
 
-  r = await call(app, '/assets/app.css?v=20261211-stage5-nav1');
+  r = await call(app, '/assets/app.css?v=20261211-stage5-nav2');
   assert.match(r.data, /@media\(max-width:760px\)/);
   assert.match(r.data, /\.app-nav,\.admin-tabs\{position:fixed/);
   assert.match(r.data, /safe-area-inset-bottom/);
   assert.match(r.data, /\.sticky-actions/);
-  r = await call(app, '/assets/app.js?v=20261211-stage5-nav1');
+  r = await call(app, '/assets/app.js?v=20261211-stage5-nav2');
   assert.match(r.data, /item\('purchases','truck','خرید'\)/);
   assert.match(r.data, /purchase-tabs/);
   assert.match(r.data, /این سند داخلی انبار است و صورت‌حساب رسمی مالیاتی نیست/);

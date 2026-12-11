@@ -402,9 +402,9 @@ test('stage 5 sales customers receipts cheques reminders settings formal invoice
   }
 
   // Mobile structure and section colors: sales nav and section, formal invoice A4 styles, grouped money in the client.
-  r = await call(app, '/assets/app.css?v=20261211-stage5-nav1');
+  r = await call(app, '/assets/app.css?v=20261211-stage5-nav2');
   assert.match(r.data, /@media\(max-width:760px\)/);
-  assert.match(r.data, /\.section-sales\{--accent:#be123c/);
+  assert.match(r.data, /\.section-sales\{--accent:#c026d3/);
   assert.match(r.data, /\.section-home\{--accent:#1d4ed8/);
   assert.match(r.data, /\.section-inventory\{--accent:#0f766e/);
   assert.match(r.data, /\.section-purchases\{--accent:#b45309/);
@@ -412,7 +412,7 @@ test('stage 5 sales customers receipts cheques reminders settings formal invoice
   assert.match(r.data, /\.section-warehouses\{--accent:#0369a1/);
   assert.match(r.data, /\.invoice/);
   assert.match(r.data, /@media print/);
-  r = await call(app, '/assets/app.js?v=20261211-stage5-nav1');
+  r = await call(app, '/assets/app.js?v=20261211-stage5-nav2');
   assert.match(r.data, /item\('sales','receiptText','فروش'\)/);
   assert.match(r.data, /فروش و مشتری/);
   assert.match(r.data, /sale-tabs/);

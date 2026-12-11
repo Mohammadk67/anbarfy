@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261211-stage5-nav1';
+export const ASSET_VERSION = '20261211-stage5-nav2';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -109,7 +109,7 @@ export function pageHtml(path) {
     <section id="admin-auth" class="card narrow"><div class="hero-icon">${icon('shieldCheck')}</div><h1>پنل مدیر کل</h1><div id="admin-auth-body"><p>در حال بررسی…</p></div></section>
     <section id="admin-panel" class="hidden">
       <div class="card admin-card"><div class="row between"><div><h1>مدیر کل</h1><p id="admin-name" class="muted"></p></div><button id="admin-logout" class="button secondary small">${icon('logOut')}<span>خروج</span></button></div>
-      <nav class="tabs admin-tabs" aria-label="بخش‌های مدیر کل"><button type="button" data-tab="overview" class="tab active"><span class="nav-disc">${icon('layoutDashboard')}</span><span class="nav-label">نمای کلی</span></button><button type="button" data-tab="registrations" class="tab"><span class="nav-disc">${icon('userPlus')}</span><span class="nav-label">ثبت‌نام‌ها</span></button><button type="button" data-tab="tenants" class="tab"><span class="nav-disc">${icon('store')}</span><span class="nav-label">کسب‌وکارها</span></button><button type="button" data-tab="ai" class="tab"><span class="nav-disc">${icon('aiSpark')}</span><span class="nav-label">هوش مصنوعی</span></button><button type="button" data-tab="audit" class="tab"><span class="nav-disc">${icon('shieldCheck')}</span><span class="nav-label">ممیزی</span></button></nav>
+      <nav class="tabs admin-tabs" aria-label="بخش‌های مدیر کل"><svg class="nav-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M10 0 H90 Q100 0 100 50 Q100 100 90 100 H10 Q0 100 0 50 Q0 0 10 0 Z"></path></svg><span class="nav-bubble" aria-hidden="true"></span><button type="button" data-tab="overview" class="tab active"><span class="nav-disc">${icon('layoutDashboard')}</span><span class="nav-label">نمای کلی</span></button><button type="button" data-tab="registrations" class="tab"><span class="nav-disc">${icon('userPlus')}</span><span class="nav-label">ثبت‌نام‌ها</span></button><button type="button" data-tab="tenants" class="tab"><span class="nav-disc">${icon('store')}</span><span class="nav-label">کسب‌وکارها</span></button><button type="button" data-tab="ai" class="tab"><span class="nav-disc">${icon('aiSpark')}</span><span class="nav-label">هوش مصنوعی</span></button><button type="button" data-tab="audit" class="tab"><span class="nav-disc">${icon('shieldCheck')}</span><span class="nav-label">ممیزی</span></button></nav>
       <section id="admin-overview" class="admin-summary" aria-live="polite"><p class="muted">در حال دریافت نمای کلی عملیات…</p></section>
       <section id="admin-list-section" class="hidden">
       <h2 id="admin-section-title"></h2>
@@ -142,6 +142,7 @@ pre{white-space:pre-wrap;word-break:break-word;background:#f7f9fa;border-radius:
 .app-nav .tab .nav-disc,.admin-tabs .tab .nav-disc{display:inline-flex;align-items:center;justify-content:center}
 .app-nav .tab .nav-label,.admin-tabs .tab .nav-label{display:inline}
 .nav-more{display:none}
+.nav-bg,.nav-bubble{display:none}
 .more-sheet{display:none}
 .more-sheet.open{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .more-backdrop{position:absolute;inset:0;background:rgba(15,25,35,.45)}
@@ -195,7 +196,7 @@ details.panel>summary{min-height:44px;display:flex;align-items:center;justify-co
 .app-nav [data-nav="purchases"],.admin-tabs [data-tab="registrations"]{--nav:#b45309;--nav-bg:#fdeeda}
 .app-nav [data-nav="ai"],.admin-tabs [data-tab="ai"]{--nav:#6d28d9;--nav-bg:#ede6fd}
 .app-nav [data-nav="warehouses"]{--nav:#0369a1;--nav-bg:#e0f0fa}
-.app-nav [data-nav="sales"]{--nav:#be123c;--nav-bg:#fde7ec}
+.app-nav [data-nav="sales"]{--nav:#c026d3;--nav-bg:#fae8ff}
 .app-nav [data-nav="setup"],.admin-tabs [data-tab="audit"]{--nav:#475569;--nav-bg:#e8edf2}
 .app-nav .nav-logout{--nav:#b42318;--nav-bg:#fde9e7}
 .admin-tabs .tab{display:inline-flex;align-items:center;justify-content:center;gap:7px}
@@ -226,28 +227,40 @@ details.panel>summary{min-height:44px;display:flex;align-items:center;justify-co
 .ai-section-title{text-align:center;margin:18px 0 6px}
 
 /* Stage 5 section accents: home blue, inventory green, purchases orange,
-   sales rose, AI purple, warehouses dark sky blue, settings slate.
+   sales magenta, AI purple, warehouses dark sky blue, settings slate.
    The active nav icon color is the same variable, so the page, its
-   colored boxes and the nav icon always agree. */
+   colored boxes and the nav icon always agree: the icon background, the
+   section page and every box in it use the one section color. */
 .section-home{--accent:#1d4ed8;--accent-bg:#e2ebfd}
 .section-inventory{--accent:#0f766e;--accent-bg:#d9f2ec}
 .section-purchases{--accent:#b45309;--accent-bg:#fdeeda}
-.section-sales{--accent:#be123c;--accent-bg:#fde7ec}
+.section-sales{--accent:#c026d3;--accent-bg:#fae8ff}
 .section-ai{--accent:#6d28d9;--accent-bg:#ede6fd}
 .section-warehouses{--accent:#0369a1;--accent-bg:#e0f0fa}
 .section-settings{--accent:#475569;--accent-bg:#e8edf2}
-[class*="section-"] .hero-icon{color:var(--accent)}
+[class*="section-"] .hero-icon{background:var(--accent);color:#fff;width:64px;height:64px;border-radius:20px;margin:0 auto 8px;align-items:center}
 [class*="section-"] .button:not(.secondary):not(.danger){background:var(--accent)}
 [class*="section-"] .stat b{color:var(--accent)}
 [class*="section-"] .stock-box{border-color:var(--accent);background:var(--accent-bg)}
 [class*="section-"] .stock-total{color:var(--accent)}
+[class*="section-"] .line-total{color:var(--accent)}
+[class*="section-"] .detail-box{background:var(--accent-bg);border-right:4px solid var(--accent)}
+.section-purchases .purchase-tabs .tab.active,.section-sales .sale-tabs .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.section-purchases .purchase-tabs .tab.active .icon,.section-sales .sale-tabs .tab.active .icon{color:#fff;opacity:1}
 .admin-card{--accent:#1d4ed8;--accent-bg:#e2ebfd}
 .admin-registrations{--accent:#b45309;--accent-bg:#fdeeda}
 .admin-tenants{--accent:#0f766e;--accent-bg:#d9f2ec}
 .admin-ai{--accent:#6d28d9;--accent-bg:#ede6fd}
 .admin-audit{--accent:#475569;--accent-bg:#e8edf2}
-.admin-card .admin-stat .icon{color:var(--accent)}
+.admin-card .button:not(.secondary):not(.danger){background:var(--accent)}
+.admin-card .admin-stat .icon{background:var(--accent);color:#fff;width:42px;height:42px;border-radius:12px;padding:6px}
+.admin-card .admin-stat:hover,.admin-card .admin-stat:focus-visible{border-color:var(--accent);background:var(--accent-bg);outline-color:var(--accent)}
 .admin-card .admin-stat b{color:var(--accent)}
+.admin-stage5{--accent:#c026d3;--accent-bg:#fae8ff}
+.admin-stage5 .stage5-tabs .tab.active{background:var(--accent);border-color:var(--accent);color:#fff}
+.admin-stage5 .stage5-tabs .tab.active .icon{color:#fff;opacity:1}
+.admin-stage5 .detail-box{background:var(--accent-bg);border-right:4px solid var(--accent)}
+.admin-stage5-settings{--accent:#475569;--accent-bg:#e8edf2}
 
 .invoice{border:2px solid #17202a;border-radius:8px;padding:18px;background:#fff;color:#17202a;direction:rtl;text-align:right}
 .invoice-head{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start;border-bottom:2px solid #17202a;padding-bottom:12px}
@@ -270,14 +283,19 @@ details.panel>summary{min-height:44px;display:flex;align-items:center;justify-co
 @media print{body{background:#fff}.topbar,.app-nav,.admin-tabs,.more-sheet,.actions,.sticky-actions{display:none!important}.wrap{width:100%;margin:0}.card{border:0;box-shadow:none;padding:0}.invoice{border-width:1.5px;page-break-inside:avoid}.invoice table{page-break-inside:auto}.invoice tr{page-break-inside:avoid}}
 @media(max-width:760px){
  .wrap{padding-bottom:calc(122px + env(safe-area-inset-bottom))}
- .app-nav,.admin-tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-wrap:nowrap;gap:2px;margin:0;padding:8px 10px 7px;background:#17202a;border:0;border-radius:999px;box-shadow:0 12px 32px rgba(10,20,30,.35)}
- .app-nav .tab,.admin-tabs .tab{flex:1 1 0;min-width:0;min-height:74px;border:0;border-radius:999px;padding:4px 1px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:.74rem;line-height:1.3;background:transparent;color:rgba(255,255,255,.72)}
- .app-nav .tab .nav-disc,.admin-tabs .tab .nav-disc{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:rgba(255,255,255,.78);background:transparent;border:3px solid transparent;transition:transform .18s,background .18s,color .18s,border-color .18s}
+ .app-nav,.admin-tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-wrap:nowrap;gap:2px;margin:0;padding:8px 10px 7px;background:transparent;border:0;border-radius:999px;box-shadow:0 12px 32px rgba(10,20,30,.35)}
+ .app-nav .nav-bg,.admin-tabs .nav-bg{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+ .app-nav .nav-bg path,.admin-tabs .nav-bg path{fill:#17202a}
+ .app-nav .nav-bubble,.admin-tabs .nav-bubble{position:absolute;top:-20px;left:0;width:56px;height:56px;border-radius:50%;z-index:2;display:flex;align-items:center;justify-content:center;color:#fff;background:#1d4ed8;box-shadow:0 8px 18px rgba(10,20,30,.35);pointer-events:none;transition:background-color .25s}
+ .app-nav .nav-bubble .icon,.admin-tabs .nav-bubble .icon{width:26px;height:26px;color:#fff}
+ .app-nav .tab,.admin-tabs .tab{flex:1 1 0;min-width:0;min-height:74px;border:0;border-radius:999px;padding:4px 1px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:.74rem;line-height:1.3;background:transparent;color:rgba(255,255,255,.72);position:relative;z-index:1}
+ .app-nav .tab .nav-disc,.admin-tabs .tab .nav-disc{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:rgba(255,255,255,.78);background:transparent;border:3px solid transparent;transition:opacity .18s}
  .app-nav .tab .nav-disc .icon,.admin-tabs .tab .nav-disc .icon{width:22px;height:22px;color:inherit;opacity:1}
  .app-nav .tab .nav-label,.admin-tabs .tab .nav-label{color:rgba(255,255,255,.72);font-weight:650}
  .app-nav .tab.active,.admin-tabs .tab.active{background:transparent;box-shadow:none;color:#fff}
- .app-nav .tab.active .nav-disc,.admin-tabs .tab.active .nav-disc{width:56px;height:56px;margin-top:-34px;background:var(--nav);color:#fff;border-color:#f4f6f8;box-shadow:0 8px 18px rgba(10,20,30,.35)}
+ .app-nav .tab.active .nav-disc,.admin-tabs .tab.active .nav-disc{opacity:0}
  .app-nav .tab.active .nav-label,.admin-tabs .tab.active .nav-label{color:#fff;font-weight:800}
+ @media (prefers-reduced-motion:reduce){.app-nav .nav-bubble,.admin-tabs .nav-bubble{transition:none}}
  .app-nav .tab:hover,.admin-tabs .tab:hover{border-color:transparent}
  .app-nav [data-nav="warehouses"],.app-nav [data-nav="setup"],.app-nav .nav-logout{display:none}
  .app-nav .nav-more{display:flex}
@@ -307,6 +325,48 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const faDigits=v=>String(v??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const groupFa=v=>String(Math.trunc(Number(v)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'٬');
 const faDate=v=>v?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
+/* Sliding-bubble bottom nav: one raised disc slides to the active tab and
+   the bar behind it is a real SVG path whose top edge dips into a curved
+   notch under the disc. Positions are physical pixels (offsetLeft), so the
+   bubble lands correctly in Persian RTL where the first tab is on the right.
+   The disc takes the active section color; hidden tabs (display:none) are
+   skipped so the More button carries the bubble for sheet sections. */
+const navBubbleState={};
+function navNotchPath(w,h,cx){
+  const rx=3800/w,nw=5400/w,nd=2200/h,s=2200/w,cxp=cx/w*100;
+  const a=Math.max(rx,cxp-nw-s),b=Math.min(100-rx,cxp+nw+s);
+  const l1=Math.max(a,cxp-nw+2600/w),r1=Math.min(b,cxp+nw-2600/w);
+  const f=n=>Math.round(n*100)/100;
+  return 'M '+f(rx)+' 0 L '+f(a)+' 0 C '+f(a+1000/w)+' 0 '+f(l1-800/w)+' '+f(nd)+' '+f(l1)+' '+f(nd)
+   +' L '+f(r1)+' '+f(nd)+' C '+f(r1+800/w)+' '+f(nd)+' '+f(b-1000/w)+' 0 '+f(b)+' 0'
+   +' L '+f(100-rx)+' 0 Q 100 0 100 50 L 100 50 Q 100 100 '+f(100-rx)+' 100 L '+f(rx)+' 100 Q 0 100 0 50 L 0 50 Q 0 0 '+f(rx)+' 0 Z';
+}
+function navEaseOutBack(t){const c=1.70158;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)}
+function positionNavBubble(nav,animate){
+  if(!nav||typeof window==='undefined')return;
+  const tabs=[...nav.querySelectorAll('.tab')].filter(t=>t.offsetParent!==null);
+  const active=tabs.find(t=>t.classList.contains('active'))||tabs[0];
+  if(!active)return;
+  const bubble=nav.querySelector('.nav-bubble');
+  const path=nav.querySelector('.nav-bg path');
+  const w=nav.clientWidth,h=nav.clientHeight;
+  if(!w||!h)return;
+  const cx=active.offsetLeft+active.offsetWidth/2;
+  const color=(window.getComputedStyle(active).getPropertyValue('--nav')||'').trim()||'#1d4ed8';
+  const disc=active.querySelector('.nav-disc');
+  if(bubble){bubble.innerHTML=disc?disc.innerHTML:'';bubble.style.background=color}
+  const key=nav.classList.contains('admin-tabs')?'admin':'app';
+  const prev=navBubbleState[key];
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const set=c=>{if(bubble)bubble.style.left=Math.max(0,Math.min(w-56,c-28))+'px';if(path)path.setAttribute('d',navNotchPath(w,h,c))};
+  if(!animate||reduce||prev===undefined){navBubbleState[key]=cx;set(cx);return}
+  const from=prev,to=cx,start=performance.now(),dur=420;
+  if(navBubbleState[key+'Raf'])cancelAnimationFrame(navBubbleState[key+'Raf']);
+  const step=now=>{const t=Math.min(1,(now-start)/dur);const c=from+(to-from)*navEaseOutBack(t);navBubbleState[key]=c;set(c);if(t<1)navBubbleState[key+'Raf']=requestAnimationFrame(step)};
+  navBubbleState[key+'Raf']=requestAnimationFrame(step);
+}
+function refreshNavBubbles(animate){if(typeof document==='undefined')return;document.querySelectorAll('.app-nav,.admin-tabs').forEach(n=>positionNavBubble(n,animate))}
+if(typeof window!=='undefined')window.addEventListener('resize',()=>refreshNavBubbles(false));
 async function api(path,options={}){const headers={'content-type':'application/json',...(options.headers||{})};if(csrf&&options.method&&options.method!=='GET')headers['x-csrf-token']=csrf;const r=await fetch(path,{...options,headers,credentials:'same-origin'});let data={};try{data=await r.json()}catch{}if(data.csrfToken)csrf=data.csrfToken;if(!r.ok){const err=new Error(data.error?.message||'خطایی رخ داد');err.status=r.status;err.code=data.error?.code;throw err}return data}
 function msg(text,ok=false){const el=$('#message')||$('#admin-message');if(el){el.textContent=text;el.className='message '+(ok?'ok':'error')}}
 function formData(form){return Object.fromEntries(new FormData(form).entries())}
@@ -329,6 +389,7 @@ if(page==='app'){
    +'<button type="button" class="more-item danger" id="logout-sheet">'+icon('logOut')+'<span>خروج</span></button></div></div>';
   const item=(key,ic,label)=>'<button class="tab '+(active===key?'active':'')+'" data-nav="'+key+'"><span class="nav-disc">'+icon(ic)+'</span><span class="nav-label">'+label+'</span></button>';
   return '<nav class="app-nav" aria-label="ناوبری اصلی">'
+   +'<svg class="nav-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M10 0 H90 Q100 0 100 50 Q100 100 90 100 H10 Q0 100 0 50 Q0 0 10 0 Z"></path></svg><span class="nav-bubble" aria-hidden="true"></span>'
    +item('home','layoutDashboard','خانه')
    +item('inventory','package','کالا و موجودی')
    +item('purchases','truck','خرید')
@@ -349,6 +410,7 @@ if(page==='app'){
   const lo=$('#logout');if(lo)lo.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:'{}'})}finally{location.href='/login'}});
   const loSheet=$('#logout-sheet');if(loSheet)loSheet.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:'{}'})}finally{location.href='/login'}});
   const bd=$('[data-close-more]');if(bd)bd.addEventListener('click',()=>{const s=$('#more-sheet');if(s)s.classList.remove('open')});
+  positionNavBubble($('.app-nav'),true);
  }
 
  let aiData=null;
@@ -1495,6 +1557,7 @@ if(page==='admin'){
   $('#admin-section-title').textContent={registrations:'ثبت‌نام‌ها',tenants:'کسب‌وکارها',ai:'هوش مصنوعی و مصرف حساب‌ها',audit:'ممیزی'}[tab]||'';
   msg('');
   await load();
+  refreshNavBubbles(true);
  }
  async function openAdminSection(target,filterKey='',filterValue=''){
   resetAdminFilters();
@@ -1503,7 +1566,7 @@ if(page==='admin'){
   await switchAdminTab(target);
   document.querySelector('.admin-card').scrollIntoView({block:'start'});
  }
- function statusPill(s){const map={pending:'در انتظار',approved:'تأییدشده',rejected:'ردشده',trial:'دوره آزمایشی',active:'فعال',expired:'پایان‌یافته',suspended:'تعلیق‌شده',success:'موفق',failure:'ناموفق',denied:'رد دسترسی',complete:'راه‌اندازی کامل',incomplete:'راه‌اندازی ناتمام'};const cls=['approved','active','success','complete'].includes(s)?'ok':['rejected','expired','suspended','failure','denied'].includes(s)?'bad':'warn';return '<span class="pill '+cls+'">'+esc(map[s]||s)+'</span>'}
+ function statusPill(s){const map={pending:'در انتظار',approved:'تأییدشده',rejected:'ردشده',trial:'دوره آزمایشی',active:'فعال',expired:'پایان‌یافته',suspended:'تعلیق‌شده',success:'موفق',failure:'ناموفق',denied:'رد دسترسی',complete:'راه‌اندازی کامل',incomplete:'راه‌اندازی ناتمام',draft:'پیش‌نویس',finalized:'نهایی‌شده',cancelled:'لغوشده',posted:'ثبت‌شده',reversed:'برگشت‌خورده',cleared:'وصول‌شده',bounced:'برگشت‌خورده',queued:'در صف',sent:'ارسال‌شده',failed:'ناموفق',archived:'بایگانی'};const cls=['approved','active','success','complete','finalized','cleared'].includes(s)?'ok':['rejected','expired','suspended','failure','denied','cancelled','bounced','failed'].includes(s)?'bad':'warn';return '<span class="pill '+cls+'">'+esc(map[s]||s)+'</span>'}
  function renderFilters(){
   const box=$('#admin-filters');
   if(tab==='overview'){box.innerHTML='';return}
@@ -1605,10 +1668,71 @@ if(page==='admin'){
   +(x.suspensionReason?'<p class="message error">دلیل تعلیق: '+esc(x.suspensionReason)+'</p>':'')
   +'<details class="panel"><summary>خرید و تأمین‌کننده همین کسب‌وکار</summary><div class="meta"><span>تأمین‌کننده فعال '+faDigits(x.purchases.activeSuppliers)+'</span><span>بایگانی '+faDigits(x.purchases.archivedSuppliers)+'</span><span>مانده خالص تأمین‌کنندگان '+faMoneyAdmin(x.purchases.supplierBalanceToman)+'</span><span>فاکتور نهایی '+faDigits(x.purchases.finalizedPurchases)+'</span><span>جمع خرید نهایی '+faMoneyAdmin(x.purchases.finalizedPurchaseTotalToman)+'</span><span>پیش‌نویس '+faDigits(x.purchases.draftPurchases)+'</span><span>فاکتور باز '+faDigits(x.purchases.openPurchaseInvoices)+' به مبلغ '+faMoneyAdmin(x.purchases.openPurchaseToman)+'</span><span>برگشت نهایی '+faDigits(x.purchases.finalizedReturns)+' به مبلغ '+faMoneyAdmin(x.purchases.finalizedReturnTotalToman)+'</span><span>پرداخت به تأمین‌کننده '+faMoneyAdmin(x.purchases.supplierPaymentsTotalToman)+'</span><span>'+(x.purchases.lastPurchaseDate?'آخرین خرید '+esc(faDigits(x.purchases.lastPurchaseDate)):'خرید نهایی ندارد')+'</span></div></details>'
   +(x.sales?'<details class="panel"><summary>فروش و مشتری همین کسب‌وکار</summary><div class="meta"><span>مشتری فعال '+faDigits(x.sales.activeCustomers)+'</span><span>بایگانی '+faDigits(x.sales.archivedCustomers)+'</span><span>مانده خالص مشتریان '+faMoneyAdmin(x.sales.customerBalanceToman)+'</span><span>فاکتور فروش نهایی '+faDigits(x.sales.finalizedSales)+'</span><span>جمع فروش نهایی '+faMoneyAdmin(x.sales.finalizedSalesTotalToman)+'</span><span>پیش‌نویس فروش '+faDigits(x.sales.draftSales)+'</span><span>پیش‌فاکتور '+faDigits(x.sales.draftProformas)+'</span><span>فاکتور باز '+faDigits(x.sales.openSalesInvoices)+' به مبلغ '+faMoneyAdmin(x.sales.openSalesToman)+'</span><span>برگشت نهایی '+faDigits(x.sales.finalizedReturns)+' به مبلغ '+faMoneyAdmin(x.sales.finalizedReturnTotalToman)+'</span><span>دریافت از مشتری '+faMoneyAdmin(x.sales.receiptsTotalToman)+'</span><span>چک در انتظار '+faDigits(x.sales.pendingCheques)+' به مبلغ '+faMoneyAdmin(x.sales.pendingChequesTotalToman)+'</span><span>'+(x.sales.lastSaleDate?'آخرین فروش '+esc(faDigits(x.sales.lastSaleDate)):'فروش نهایی ندارد')+'</span></div></details>':'')
+  +(x.sales?'<section class="admin-stage5"><h4>مدیریت مرحله پنج همین کسب‌وکار</h4><p class="muted" style="text-align:center">فروش، مشتری، دریافت، چک، سربرگ فاکتور رسمی و صف ارسال؛ فقط مشاهده و جست‌وجو است و سندهای کسب‌وکار از اینجا تغییر نمی‌کنند و ممیزی جداست</p><div data-stage5-box data-stage5-tenant="'+esc(x.id)+'"><p class="message">در حال دریافت مدیریت مرحله پنج…</p></div></section>':'')
   +'<details class="panel"><summary>موجودی همین کسب‌وکار</summary><div class="meta"><span>کالای فعال '+faDigits(x.inventory.activeProducts)+'</span><span>متوقف '+faDigits(x.inventory.pausedProducts)+'</span><span>بایگانی '+faDigits(x.inventory.archivedProducts)+'</span><span>دسته فعال '+faDigits(x.inventory.activeCategories)+'</span><span>انبار فعال '+faDigits(x.inventory.activeWarehouses)+'</span><span>کم‌موجود '+faDigits(x.inventory.lowStockItems)+'</span><span>'+(x.inventory.lastMovementAt?'آخرین حرکت: '+esc(x.inventory.lastMovementProduct||'')+' در '+esc(faDate(x.inventory.lastMovementAt)):'حرکت موجودی ندارد')+'</span></div></details>'
   +(x.ai?'<details class="panel" open><summary>کنترل و مصرف هوش مصنوعی همین حساب</summary><div class="meta"><span>'+(x.ai.settings.enabled?'ماژول فعال':'ماژول غیرفعال')+'</span><span>امروز '+faDigits(x.ai.usage?x.ai.usage.requestsToday:0)+' از '+faDigits(x.ai.settings.dailyQuota)+'</span><span>این ماه '+faDigits(x.ai.usage?x.ai.usage.requestsMonth:0)+' از '+faDigits(x.ai.settings.monthlyQuota)+'</span><span>کل درخواست '+faDigits(x.ai.usage?x.ai.usage.requestsTotal:0)+'</span><span>موفق '+faDigits(x.ai.usage?x.ai.usage.successTotal:0)+'</span><span>خطا '+faDigits(x.ai.usage?x.ai.usage.failureTotal:0)+'</span><span>آخرین استفاده '+esc(faDate(x.ai.usage?x.ai.usage.lastRequestAt:null))+'</span></div>'+aiSettingsFormHtml({tenantId:x.id,settings:x.ai.settings})+'</details>':'')
   +(x.onboardingPreview&&x.onboardingPreview.length?'<details class="panel"><summary>بخش‌های آماده‌شده از راه‌اندازی</summary><ul class="preview-list">'+x.onboardingPreview.map(v=>'<li>'+icon('check')+'<span>'+esc(v)+'</span></li>').join('')+'</ul></details>':'')
   +'</div>';
+ }
+ function stage5KindLabel(k){return {overview:'نمای کلی فروش',invoices:'فاکتورهای فروش',customers:'مشتریان',receipts:'دریافت‌ها',cheques:'چک‌ها',settings:'سربرگ و تنظیمات',deliveries:'صف ارسال'}[k]||k}
+ function stage5StatusOptions(kind){
+  const opts={invoices:[['','همه وضعیت‌ها'],['draft','پیش‌نویس'],['finalized','نهایی‌شده'],['cancelled','لغوشده']],
+   customers:[['','همه وضعیت‌ها'],['active','فعال'],['archived','بایگانی']],
+   receipts:[['','همه وضعیت‌ها'],['posted','ثبت‌شده'],['reversed','برگشت‌خورده']],
+   cheques:[['','همه وضعیت‌ها'],['pending','در انتظار'],['cleared','وصول‌شده'],['bounced','برگشت‌خورده']]}[kind];
+  if(!opts)return '';
+  return '<label>وضعیت<select name="status">'+opts.map(o=>'<option value="'+o[0]+'">'+o[1]+'</option>').join('')+'</select></label>';
+ }
+ function stage5InvoiceItem(x){
+  const num=x.documentNumber?faDigits(x.documentYear||'')+'-'+faDigits(x.documentNumber):'بدون شماره';
+  return '<article class="item"><h3>فاکتور فروش '+num+' '+statusPill(x.status)+'</h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>'+esc(faDigits(x.invoiceDate))+'</span><span>جمع '+faMoneyAdmin(x.totalToman)+'</span>'+(x.status==='finalized'?'<span>مانده باز '+faMoneyAdmin(x.openToman)+'</span>':'')+(x.dueDate?'<span>سررسید '+esc(faDigits(x.dueDate))+'</span>':'')+'</div>'
+  +(x.sellerSnapshot?'<p class="muted" style="text-align:center">سربرگ ثبت‌شده روی فاکتور: '+esc(x.sellerSnapshot.brandName||x.sellerSnapshot.businessName||'')+' - '+esc(x.sellerSnapshot.ownerName||'')+' - '+esc(faDigits(x.sellerSnapshot.phone||''))+'</p>':'')+'</article>';
+ }
+ function stage5CustomerItem(x){
+  return '<article class="item"><h3>'+esc(x.name)+' '+statusPill(x.status)+'</h3><div class="meta"><span dir="ltr">'+esc(faDigits(x.phone))+'</span><span>'+esc(x.city||'')+'</span><span>مانده '+faMoneyAdmin(x.balanceToman)+'</span><span>سقف اعتبار '+faMoneyAdmin(x.creditLimitToman)+'</span></div></article>';
+ }
+ function stage5Html(d,kind,q,status){
+  const s=d.summary;
+  const tabs=['overview','invoices','customers','receipts','cheques','settings','deliveries'].map(k=>'<button type="button" class="tab '+(kind===k?'active':'')+'" data-stage5-kind="'+k+'" data-stage5-tenant="'+esc(d.tenant.id)+'">'+stage5KindLabel(k)+'</button>').join('');
+  const summaryStrip='<div class="meta"><span>مشتری فعال '+faDigits(s.activeCustomers)+'</span><span>مانده خالص مشتریان '+faMoneyAdmin(s.customerBalanceToman)+'</span><span>فاکتور فروش نهایی '+faDigits(s.finalizedSales)+' به مبلغ '+faMoneyAdmin(s.finalizedSalesTotalToman)+'</span><span>پیش‌نویس فروش '+faDigits(s.draftSales)+'</span><span>فاکتور باز '+faDigits(s.openSalesInvoices)+' به مبلغ '+faMoneyAdmin(s.openSalesToman)+'</span><span>دریافت از مشتری '+faMoneyAdmin(s.receiptsTotalToman)+'</span><span>چک در انتظار '+faDigits(s.pendingCheques)+' به مبلغ '+faMoneyAdmin(s.pendingChequesTotalToman)+'</span><span>'+(s.lastSaleDate?'آخرین فروش '+esc(faDigits(s.lastSaleDate)):'فروش نهایی ندارد')+'</span></div>';
+  let body='';
+  if(!d.stage5Available)body='<p class="message error">جدول‌های مرحله پنج در این پایگاه داده نیست و مدیریت فروش در دسترس نیست</p>';
+  else if(kind==='overview'){
+    body=summaryStrip
+     +'<div class="meta"><span>پیش‌فاکتور '+faDigits(s.draftProformas)+'</span><span>برگشت نهایی '+faDigits(s.finalizedReturns)+' به مبلغ '+faMoneyAdmin(s.finalizedReturnTotalToman)+'</span><span>یادآوری در انتظار '+faDigits(d.pendingReminders||0)+'</span></div>'
+     +(d.invoices&&d.invoices.length?'<h4>تازه‌ترین فاکتورهای فروش</h4>'+d.invoices.slice(0,5).map(stage5InvoiceItem).join(''):'<p class="message">هنوز فاکتور فروش ثبت نشده است</p>')
+     +(d.customers&&d.customers.length?'<h4>تازه‌ترین مشتریان</h4>'+d.customers.slice(0,5).map(stage5CustomerItem).join(''):'<p class="message">هنوز مشتری ثبت نشده است</p>');
+  }
+  else if(kind==='invoices'){body=summaryStrip+(d.invoices&&d.invoices.length?d.invoices.map(stage5InvoiceItem).join(''):'<p class="message">با این جست‌وجو فاکتور فروش نیست</p>')}
+  else if(kind==='customers'){body=d.customers&&d.customers.length?d.customers.map(stage5CustomerItem).join(''):'<p class="message">با این جست‌وجو مشتری نیست</p>'}
+  else if(kind==='receipts'){body=d.receipts&&d.receipts.length?d.receipts.map(x=>'<article class="item"><h3>'+faMoneyAdmin(x.amountToman)+' '+statusPill(x.status)+'</h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>'+({receipt:'دریافت',reversal:'برگشت دریافت',cheque_clearance:'وصول چک'}[x.kind]||x.kind)+'</span><span>'+({cash:'نقد',card:'کارت',transfer:'انتقال',cheque:'چک',other:'سایر'}[x.method]||x.method)+'</span><span>'+esc(faDigits(x.receiptDate))+'</span>'+(x.reference?'<span>پیگیری '+esc(x.reference)+'</span>':'')+'</div></article>').join(''):'<p class="message">با این جست‌وجو دریافت نیست</p>'}
+  else if(kind==='cheques'){body=d.cheques&&d.cheques.length?d.cheques.map(x=>'<article class="item"><h3>'+faMoneyAdmin(x.amountToman)+' '+statusPill(x.status)+'</h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>چک '+esc(faDigits(x.chequeNumber))+'</span>'+(x.bankName?'<span>'+esc(x.bankName)+'</span>':'')+'<span>سررسید '+esc(faDigits(x.dueDate))+'</span></div><p class="muted" style="text-align:center">تغییر وضعیت چک با مالک کسب‌وکار است و مدیرکل فقط می‌بیند</p></article>').join(''):'<p class="message">با این جست‌وجو چک نیست</p>'}
+  else if(kind==='settings'){
+    const st=d.settings;
+    body='<div class="detail-box admin-stage5-settings"><h4>سربرگ فاکتور رسمی همین کسب‌وکار</h4><div class="meta"><span>نام نمایشی: '+esc(st.displayName)+'</span><span>برند: '+esc(st.brandName)+'</span><span>مالک یا مسئول: '+esc(st.ownerName)+'</span><span dir="ltr">'+esc(faDigits(st.phone))+'</span><span>'+esc(st.province)+'، '+esc(st.city)+'</span><span>نشانی: '+esc(st.address||'ثبت نشده')+'</span><span>کد پستی '+esc(faDigits(st.postalCode||'—'))+'</span><span>کد اقتصادی '+esc(faDigits(st.economicCode||'—'))+'</span><span>شناسه ملی '+esc(faDigits(st.nationalId||'—'))+'</span><span>مالیات پیش‌فرض '+(st.taxPercent===null||st.taxPercent===undefined?'—':faDigits(st.taxPercent)+'٪')+'</span><span>شرایط پرداخت: '+esc(st.paymentTerms||'ثبت نشده')+'</span><span>حساب بانکی '+esc(faDigits(st.bankAccount||'—'))+'</span><span>شبا '+esc(st.sheba||'—')+'</span><span>'+(st.hasLogo?'لوگو ثبت شده است ('+faDigits(st.logoByteSize)+' بایت)':'لوگو ثبت نشده است')+'</span><span>کانال تلگرام '+esc(st.telegramChannel||'ثبت نشده')+'</span><span>کانال روبیکا '+esc(st.rubikaChannel||'ثبت نشده')+'</span><span>گزارش روزانه '+(st.dailyReportEnabled?'فعال، ساعت '+esc(faDigits(st.dailyReportTime)):'غیرفعال')+'</span></div>'
+    +(st.configured?'':'<p class="muted" style="text-align:center">مالک هنوز تنظیمات سربرگ را کامل نکرده است و مقادیر بالا از ثبت‌نام آمده است</p>')
+    +'<p class="muted" style="text-align:center">فاکتور رسمی داخلی کسب‌وکار است و فاکتور مالیاتی نیست و به سامانه مالیاتی وصل نمی‌شود</p></div>';
+  }
+  else if(kind==='deliveries'){
+    const by=(d.deliveries&&d.deliveries.byStatus)||[];
+    body='<div class="meta">'+(by.length?by.map(x=>'<span>'+({invoice:'ارسال فاکتور',daily_report:'گزارش روزانه'}[x.kind]||x.kind)+' - '+(x.channel==='telegram'?'تلگرام':'روبیکا')+' - '+statusPill(x.status)+' '+faDigits(x.count)+'</span>').join(''):'<span>درخواستی در صف ارسال نیست</span>')+'<span>یادآوری در انتظار '+faDigits(d.pendingReminders||0)+'</span></div>'
+    +((d.deliveries&&d.deliveries.recent&&d.deliveries.recent.length)?d.deliveries.recent.map(x=>'<article class="item"><h3>'+({invoice:'ارسال فاکتور',daily_report:'گزارش روزانه'}[x.kind]||x.kind)+' - '+(x.channel==='telegram'?'تلگرام':'روبیکا')+' '+statusPill(x.status)+'</h3><div class="meta"><span>'+esc(x.target)+'</span><span>'+esc(faDate(x.createdAt))+'</span></div></article>').join(''):'')
+    +'<p class="muted" style="text-align:center">ارسال زنده تلگرام و روبیکا در مرحله هفت فعال می‌شود و اکنون فقط صف دیده می‌شود و چیزی ارسال نمی‌شود</p>';
+  }
+  return '<nav class="stage5-tabs tabs" aria-label="بخش‌های مدیریت مرحله پنج">'+tabs+'</nav>'
+   +'<form class="search" data-stage5-search data-stage5-tenant="'+esc(d.tenant.id)+'" data-kind="'+kind+'"><input name="q" placeholder="جست‌وجوی مشتری یا شماره" value="'+esc(q)+'">'+stage5StatusOptions(kind)+'<button class="button secondary small" type="submit">جست‌وجو</button></form>'
+   +body;
+ }
+ async function loadStage5(tenantId,kind,q,status){
+  const box=document.querySelector('[data-stage5-box][data-stage5-tenant="'+tenantId+'"]');
+  if(!box)return;
+  const qq=String(q||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  const params=new URLSearchParams({kind:kind||'overview'});
+  if(qq)params.set('q',qq);
+  if(status)params.set('status',status);
+  try{const d=await api('/api/admin/tenants/'+tenantId+'/stage5?'+params.toString());box.innerHTML=stage5Html(d,kind||'overview',q||'',status||'');
+   const sel=box.querySelector('[name="status"]');if(sel)sel.value=status||'';
+  }catch(e){box.innerHTML='<p class="message error">'+esc(e.message)+'</p>'}
  }
  async function load(){
   renderFilters();
@@ -1645,17 +1769,24 @@ if(page==='admin'){
   const btn=form.querySelector('button');btn.disabled=true;
   try{const d=await api('/api/admin/tenants/'+form.dataset.aiSettingsForm+'/ai-settings',{method:'PUT',body:JSON.stringify({enabled:data.enabled==='1',dailyQuota:Number(faToEn(data.dailyQuota)),monthlyQuota:Number(faToEn(data.monthlyQuota))})});msg(d.message,true);await load()}catch(err){msg(err.message);btn.disabled=false}
  });
+ $('#admin-results').addEventListener('submit',async e=>{
+  const form=e.target.closest('[data-stage5-search]');if(!form)return;e.preventDefault();
+  const data=formData(form);
+  try{await loadStage5(form.dataset.stage5Tenant,form.dataset.kind,data.q||'',data.status||'')}catch(err){msg(err.message)}
+ });
  $('#admin-results').addEventListener('click',async e=>{
   const detailBtn=e.target.closest('[data-detail]');
   if(detailBtn){
    const box=document.getElementById('detail-'+detailBtn.dataset.detail);
    if(box.innerHTML){box.innerHTML='';detailBtn.textContent='جزئیات کامل';return}
    detailBtn.disabled=true;
-   try{const d=await api('/api/admin/tenants/'+detailBtn.dataset.detail);box.innerHTML=tenantDetailHtml(d.item);detailBtn.textContent='بستن جزئیات'}catch(err){msg(err.message)}finally{detailBtn.disabled=false}
+   try{const d=await api('/api/admin/tenants/'+detailBtn.dataset.detail);box.innerHTML=tenantDetailHtml(d.item);loadStage5(detailBtn.dataset.detail,'overview','','').catch(err=>msg(err.message));detailBtn.textContent='بستن جزئیات'}catch(err){msg(err.message)}finally{detailBtn.disabled=false}
    return;
   }
   const auditBtn=e.target.closest('[data-audit-tenant]');
   if(auditBtn){resetAdminFilters();auditTenantId=auditBtn.dataset.auditTenant;try{await switchAdminTab('audit')}catch(err){msg(err.message)}return}
+  const s5=e.target.closest('[data-stage5-kind]');
+  if(s5){try{await loadStage5(s5.dataset.stage5Tenant,s5.dataset.stage5Kind,'','')}catch(err){msg(err.message)}return}
   const b=e.target.closest('[data-action]');if(!b)return;const action=b.dataset.action,id=b.dataset.id;let body={};
   if(action==='reject'){body.reason=prompt('دلیل رد درخواست را بنویسید')||'';if(!body.reason)return}
   if(action==='suspend'){body.reason=prompt('دلیل تعلیق دسترسی را بنویسید')||'';if(!body.reason)return}
@@ -1668,5 +1799,6 @@ if(page==='admin'){
   try{const d=await api(path,{method:'POST',body:JSON.stringify(body)});msg(d.message,true);await load()}catch(err){msg(err.message);b.disabled=false}});
  $('#admin-logout').addEventListener('click',async()=>{try{await api('/api/admin/logout',{method:'POST',body:'{}'})}finally{location.reload()}});
  loadAuth().catch(e=>msg(e.message));
+ refreshNavBubbles(false);
 }
 `;

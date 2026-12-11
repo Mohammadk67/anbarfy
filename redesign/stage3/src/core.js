@@ -646,6 +646,76 @@ export function createApp(options) {
             onboardingPreview: r.onboarding_features_json ? previewForFeatures(JSON.parse(r.onboarding_features_json)) : [] } });
         }
       }
+      // Stage 5 management for one business: real sales, customer, receipt,
+      // cheque, formal-invoice-header and delivery-queue data for the
+      // super-admin. Read-only: the super-admin inspects and filters, the
+      // business itself stays responsible for its own documents, so no
+      // tenant business data is mutated from here. Audit stays separate.
+      const tenantStage5 = path.match(/^\/api\/admin\/tenants\/([^/]+)\/stage5$/);
+      if (req.method === 'GET' && tenantStage5) {
+        const id = decodeURIComponent(tenantStage5[1]);
+        const kind = url.searchParams.get('kind') || 'overview';
+        if (!['overview','invoices','customers','receipts','cheques','settings','deliveries'].includes(kind)) throw new HttpError(400, 'validation', 'نوع مدیریت معتبر نیست');
+        const q = (url.searchParams.get('q') || '').trim();
+        const status = url.searchParams.get('status') || '';
+        {
+          const rows = await adminTenantRows('t.id=?', [id]);
+          if (!rows.length) throw new HttpError(404, 'not_found', 'کسب‌وکار پیدا نشد');
+          const r = rows[0];
+          const hasSalesTables = await db.first(`SELECT name FROM sqlite_master WHERE type='table' AND name='customers'`);
+          const summary = await sales.tenantSummary(id);
+          const out = { summary, stage5Available: Boolean(hasSalesTables) };
+          if (hasSalesTables) {
+            const hasQ = (s) => !q || String(s || '').includes(q);
+            if (kind === 'overview' || kind === 'invoices') {
+              const inv = await db.all(`SELECT i.id,i.document_number,i.document_year,i.invoice_date,i.due_date,i.status,i.total_toman,i.seller_snapshot_json,
+                c.name customer_name,
+                COALESCE((SELECT SUM(a.amount_toman) FROM receipt_allocations a WHERE a.tenant_id=i.tenant_id AND a.invoice_id=i.id AND a.status='active'),0) allocated,
+                COALESCE((SELECT SUM(rt.total_toman) FROM sales_returns rt WHERE rt.tenant_id=i.tenant_id AND rt.original_invoice_id=i.id AND rt.status='finalized'),0) returned
+                FROM sales_invoices i JOIN customers c ON c.tenant_id=i.tenant_id AND c.id=i.customer_id
+                WHERE i.tenant_id=? ORDER BY i.invoice_date DESC,i.created_at DESC LIMIT 50`, [id]);
+              out.invoices = inv.filter(x => (!status || x.status === status) && (hasQ(x.customer_name) || hasQ(x.document_number)))
+                .map(x => ({ id: x.id, documentNumber: x.document_number, documentYear: x.document_year, invoiceDate: x.invoice_date, dueDate: x.due_date, status: x.status, totalToman: Number(x.total_toman), openToman: x.status === 'finalized' ? Math.max(0, Number(x.total_toman) - Number(x.allocated) - Number(x.returned)) : 0, customerName: x.customer_name, sellerSnapshot: (() => { try { return x.seller_snapshot_json ? JSON.parse(x.seller_snapshot_json) : null; } catch { return null; } })() }));
+            }
+            if (kind === 'overview' || kind === 'customers') {
+              const cust = await db.all(`SELECT c.id,c.name,c.phone,c.city,c.status,c.credit_limit_toman,
+                COALESCE((SELECT SUM(l.signed_amount_toman) FROM customer_ledger_entries l WHERE l.tenant_id=c.tenant_id AND l.customer_id=c.id),0) balance_toman
+                FROM customers c WHERE c.tenant_id=? ORDER BY c.status,c.name LIMIT 50`, [id]);
+              out.customers = cust.filter(x => (!status || x.status === status) && (hasQ(x.name) || hasQ(x.phone) || hasQ(x.city)))
+                .map(x => ({ id: x.id, name: x.name, phone: x.phone, city: x.city, status: x.status, balanceToman: Number(x.balance_toman), creditLimitToman: Number(x.credit_limit_toman) }));
+            }
+            if (kind === 'overview' || kind === 'receipts') {
+              const rec = await db.all(`SELECT p.id,p.receipt_date,p.kind,p.status,p.amount_toman,p.method,p.reference,c.name customer_name
+                FROM customer_receipts p JOIN customers c ON c.tenant_id=p.tenant_id AND c.id=p.customer_id
+                WHERE p.tenant_id=? ORDER BY p.receipt_date DESC,p.created_at DESC LIMIT 50`, [id]);
+              out.receipts = rec.filter(x => (!status || x.status === status) && (hasQ(x.customer_name) || hasQ(x.reference)))
+                .map(x => ({ id: x.id, receiptDate: x.receipt_date, kind: x.kind, status: x.status, amountToman: Number(x.amount_toman), method: x.method, reference: x.reference, customerName: x.customer_name }));
+            }
+            if (kind === 'overview' || kind === 'cheques') {
+              const chq = await db.all(`SELECT ch.id,ch.cheque_number,ch.bank_name,ch.due_date,ch.amount_toman,ch.status,c.name customer_name
+                FROM cheques ch JOIN customers c ON c.tenant_id=ch.tenant_id AND c.id=ch.customer_id
+                WHERE ch.tenant_id=? ORDER BY ch.due_date,ch.created_at LIMIT 50`, [id]);
+              out.cheques = chq.filter(x => (!status || x.status === status) && (hasQ(x.customer_name) || hasQ(x.cheque_number)))
+                .map(x => ({ id: x.id, chequeNumber: x.cheque_number, bankName: x.bank_name, dueDate: x.due_date, amountToman: Number(x.amount_toman), status: x.status, customerName: x.customer_name }));
+            }
+            if (kind === 'overview' || kind === 'settings') {
+              const srow = await db.first('SELECT * FROM tenant_settings WHERE tenant_id=?', [id]);
+              let s = {};
+              try { s = srow && srow.settings_json ? JSON.parse(srow.settings_json) : {}; } catch { s = {}; }
+              out.settings = { displayName: s.displayName || r.business_name, brandName: s.brandName || r.business_name, ownerName: s.ownerName || r.owner_full_name, phone: s.phone || r.contact_phone_e164, address: s.address || null, postalCode: s.postalCode || null, province: s.province || r.province, city: s.city || r.city, economicCode: s.economicCode || null, nationalId: s.nationalId || null, taxPercent: s.taxPercent ?? null, paymentTerms: s.paymentTerms || null, bankAccount: s.bankAccount || null, sheba: s.sheba || null, telegramChannel: s.telegramChannel || null, rubikaChannel: s.rubikaChannel || null, dailyReportEnabled: Boolean(s.dailyReportEnabled), dailyReportTime: s.dailyReportTime || '08:00', hasLogo: Boolean(srow && srow.logo_base64), logoByteSize: srow ? srow.logo_byte_size : null, configured: Boolean(srow && srow.settings_json && srow.settings_json !== '{}') };
+            }
+            if (kind === 'overview' || kind === 'deliveries') {
+              const dq = await db.all(`SELECT kind,channel,status,COUNT(*) c FROM delivery_queue WHERE tenant_id=? GROUP BY kind,channel,status`, [id]);
+              const recent = await db.all(`SELECT id,kind,channel,target,status,created_at FROM delivery_queue WHERE tenant_id=? ORDER BY created_at DESC LIMIT 10`, [id]);
+              out.deliveries = { byStatus: dq.map(x => ({ kind: x.kind, channel: x.channel, status: x.status, count: Number(x.c) })), recent: recent.map(x => ({ id: x.id, kind: x.kind, channel: x.channel, target: x.target, status: x.status, createdAt: x.created_at })) };
+              const rem = await db.first(`SELECT COUNT(*) c FROM sales_reminders WHERE tenant_id=? AND status='pending'`, [id]);
+              out.pendingReminders = Number(rem ? rem.c : 0);
+            }
+          }
+          await audit(meta, { tenantId: id, actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.tenant_stage5_view', entityType: 'tenant', entityId: id, after: { kind, q, status } });
+          return json({ ok: true, tenant: { id, businessName: r.business_name }, ...out });
+        }
+      }
       if (req.method === 'GET' && path.startsWith('/api/admin/export/')) {
         const kind = path.slice('/api/admin/export/'.length);
         if (!['tenants.csv','registrations.csv','audit.csv'].includes(kind)) throw new HttpError(404, 'not_found', 'خروجی پیدا نشد');
