@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261211-stage5';
+export const ASSET_VERSION = '20261211-stage5-nav1';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -46,7 +46,8 @@ export const lucideIcons = {
   "history": "<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />",
   "arrowLeftRight": "<path d=\"M8 3 4 7l4 4\" /><path d=\"M4 7h16\" /><path d=\"m16 21 4-4-4-4\" /><path d=\"M20 17H4\" />",
   "layers": "<path d=\"m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z\" /><path d=\"m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65\" /><path d=\"m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65\" />",
-  "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><circle cx=\"9\" cy=\"7\" r=\"4\" />"
+  "users": "<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><circle cx=\"9\" cy=\"7\" r=\"4\" />",
+  "ellipsis": "<circle cx=\"12\" cy=\"12\" r=\"1\" /><circle cx=\"19\" cy=\"12\" r=\"1\" /><circle cx=\"5\" cy=\"12\" r=\"1\" />"
 };
 function icon(name) {
   return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lucideIcons[name] || ''}</svg>`;
@@ -108,7 +109,7 @@ export function pageHtml(path) {
     <section id="admin-auth" class="card narrow"><div class="hero-icon">${icon('shieldCheck')}</div><h1>پنل مدیر کل</h1><div id="admin-auth-body"><p>در حال بررسی…</p></div></section>
     <section id="admin-panel" class="hidden">
       <div class="card admin-card"><div class="row between"><div><h1>مدیر کل</h1><p id="admin-name" class="muted"></p></div><button id="admin-logout" class="button secondary small">${icon('logOut')}<span>خروج</span></button></div>
-      <nav class="tabs admin-tabs" aria-label="بخش‌های مدیر کل"><button type="button" data-tab="overview" class="tab active">${icon('layoutDashboard')}نمای کلی</button><button type="button" data-tab="registrations" class="tab">${icon('userPlus')}ثبت‌نام‌ها</button><button type="button" data-tab="tenants" class="tab">${icon('store')}کسب‌وکارها</button><button type="button" data-tab="ai" class="tab">${icon('aiSpark')}هوش مصنوعی</button><button type="button" data-tab="audit" class="tab">${icon('shieldCheck')}ممیزی</button></nav>
+      <nav class="tabs admin-tabs" aria-label="بخش‌های مدیر کل"><button type="button" data-tab="overview" class="tab active"><span class="nav-disc">${icon('layoutDashboard')}</span><span class="nav-label">نمای کلی</span></button><button type="button" data-tab="registrations" class="tab"><span class="nav-disc">${icon('userPlus')}</span><span class="nav-label">ثبت‌نام‌ها</span></button><button type="button" data-tab="tenants" class="tab"><span class="nav-disc">${icon('store')}</span><span class="nav-label">کسب‌وکارها</span></button><button type="button" data-tab="ai" class="tab"><span class="nav-disc">${icon('aiSpark')}</span><span class="nav-label">هوش مصنوعی</span></button><button type="button" data-tab="audit" class="tab"><span class="nav-disc">${icon('shieldCheck')}</span><span class="nav-label">ممیزی</span></button></nav>
       <section id="admin-overview" class="admin-summary" aria-live="polite"><p class="muted">در حال دریافت نمای کلی عملیات…</p></section>
       <section id="admin-list-section" class="hidden">
       <h2 id="admin-section-title"></h2>
@@ -138,6 +139,17 @@ a{color:#075e54}.topbar{position:sticky;top:0;z-index:5;display:flex;justify-con
 .item{border:1px solid #dfe5ea;border-radius:14px;padding:16px;margin:12px 0}.item h3{margin:0 0 6px;text-align:center}.meta{display:flex;gap:8px 18px;flex-wrap:wrap;justify-content:center;color:#4d5a66;text-align:center}.item-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}.pill{display:inline-block;border-radius:999px;background:#e8eef2;padding:1px 9px;font-size:.88rem}.pill.ok{background:#d9f2e7}.pill.warn{background:#fff3cd}.pill.bad{background:#fde3df}
 pre{white-space:pre-wrap;word-break:break-word;background:#f7f9fa;border-radius:10px;padding:10px;direction:ltr;text-align:left;font-size:.78rem}
 .app-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 18px}.app-nav .tab{display:inline-flex;align-items:center;gap:7px}
+.app-nav .tab .nav-disc,.admin-tabs .tab .nav-disc{display:inline-flex;align-items:center;justify-content:center}
+.app-nav .tab .nav-label,.admin-tabs .tab .nav-label{display:inline}
+.nav-more{display:none}
+.more-sheet{display:none}
+.more-sheet.open{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.more-backdrop{position:absolute;inset:0;background:rgba(15,25,35,.45)}
+.more-panel{position:relative;width:min(560px,100%);background:#fff;border-radius:22px 22px 0 0;padding:14px 16px calc(20px + env(safe-area-inset-bottom));box-shadow:0 -10px 32px rgba(10,20,30,.25)}
+.more-panel h2{margin:4px 0 10px}
+.more-item{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:1px solid #dfe5ea;background:#fff;border-radius:14px;padding:10px 14px;margin:8px 0;font:inherit;font-weight:700;color:#17202a;cursor:pointer;text-align:right}
+.more-item .icon{width:24px;height:24px;color:var(--nav,#475569)}
+.more-item.danger{color:#b42318}.more-item.danger .icon{color:#b42318}
 .trade-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:18px 0}
 .trade{border:2px solid #dfe5ea;background:#fff;border-radius:16px;padding:18px 12px;cursor:pointer;text-align:center;font:inherit;color:#17202a}
 .trade .icon{width:34px;height:34px;color:#087f6f}.trade b{display:block;margin:8px 0 2px}.trade span{color:#64707c;font-size:.92rem;display:block}
@@ -255,18 +267,27 @@ details.panel>summary{min-height:44px;display:flex;align-items:center;justify-co
 .invoice-disclaimer{margin-top:14px;font-size:.85rem;color:#64707c;text-align:center}
 @media(max-width:640px){.invoice-parties{grid-template-columns:1fr}.invoice-head{grid-template-columns:1fr;text-align:center}}
 @page{size:A4;margin:12mm}
-@media print{body{background:#fff}.topbar,.app-nav,.admin-tabs,.actions,.sticky-actions{display:none!important}.wrap{width:100%;margin:0}.card{border:0;box-shadow:none;padding:0}.invoice{border-width:1.5px;page-break-inside:avoid}.invoice table{page-break-inside:auto}.invoice tr{page-break-inside:avoid}}
+@media print{body{background:#fff}.topbar,.app-nav,.admin-tabs,.more-sheet,.actions,.sticky-actions{display:none!important}.wrap{width:100%;margin:0}.card{border:0;box-shadow:none;padding:0}.invoice{border-width:1.5px;page-break-inside:avoid}.invoice table{page-break-inside:auto}.invoice tr{page-break-inside:avoid}}
 @media(max-width:760px){
- .wrap{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
- .app-nav,.admin-tabs{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-wrap:nowrap;gap:4px;margin:0;padding:7px;background:rgba(255,255,255,.97);border:1px solid #cfd9e1;border-radius:18px;box-shadow:0 10px 30px rgba(20,35,50,.18)}
- .app-nav .tab,.admin-tabs .tab{flex:1 1 0;min-width:0;min-height:54px;border-radius:13px;padding:5px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.76rem;line-height:1.35}
- .app-nav .icon{width:21px;height:21px}.admin-tabs{top:auto}
+ .wrap{padding-bottom:calc(122px + env(safe-area-inset-bottom))}
+ .app-nav,.admin-tabs{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;display:flex;flex-wrap:nowrap;gap:2px;margin:0;padding:8px 10px 7px;background:#17202a;border:0;border-radius:999px;box-shadow:0 12px 32px rgba(10,20,30,.35)}
+ .app-nav .tab,.admin-tabs .tab{flex:1 1 0;min-width:0;min-height:74px;border:0;border-radius:999px;padding:4px 1px 5px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;font-size:.74rem;line-height:1.3;background:transparent;color:rgba(255,255,255,.72)}
+ .app-nav .tab .nav-disc,.admin-tabs .tab .nav-disc{display:flex;align-items:center;justify-content:center;width:42px;height:42px;border-radius:50%;color:rgba(255,255,255,.78);background:transparent;border:3px solid transparent;transition:transform .18s,background .18s,color .18s,border-color .18s}
+ .app-nav .tab .nav-disc .icon,.admin-tabs .tab .nav-disc .icon{width:22px;height:22px;color:inherit;opacity:1}
+ .app-nav .tab .nav-label,.admin-tabs .tab .nav-label{color:rgba(255,255,255,.72);font-weight:650}
+ .app-nav .tab.active,.admin-tabs .tab.active{background:transparent;box-shadow:none;color:#fff}
+ .app-nav .tab.active .nav-disc,.admin-tabs .tab.active .nav-disc{width:56px;height:56px;margin-top:-34px;background:var(--nav);color:#fff;border-color:#f4f6f8;box-shadow:0 8px 18px rgba(10,20,30,.35)}
+ .app-nav .tab.active .nav-label,.admin-tabs .tab.active .nav-label{color:#fff;font-weight:800}
+ .app-nav .tab:hover,.admin-tabs .tab:hover{border-color:transparent}
+ .app-nav [data-nav="warehouses"],.app-nav [data-nav="setup"],.app-nav .nav-logout{display:none}
+ .app-nav .nav-more{display:flex}
+ .admin-tabs{top:auto}
  .grid,.admin-grid{grid-template-columns:1fr 1fr}.stat{padding:12px 7px}.item,.compact-card{padding:12px 10px}
  .toolbar{grid-template-columns:1fr 1fr}.toolbar>*:first-child{grid-column:1/-1}
  .form-grid{grid-template-columns:1fr 1fr}.form-grid label{min-width:0}
  .purchase-tabs{position:sticky;top:58px;z-index:3;background:#fff;padding:8px 0;border-bottom:1px solid #dfe5ea}
  .purchase-tabs .tab{flex:1 1 42%;padding:7px 4px}
- .sticky-actions{bottom:calc(92px + env(safe-area-inset-bottom))}
+ .sticky-actions{bottom:calc(122px + env(safe-area-inset-bottom))}
  .actions .button{flex:1 1 42%}
  .product-grid{grid-template-columns:1fr}.product-card img{height:140px}
  .admin-filters{grid-template-columns:1fr 1fr}.detail-box{padding:11px 8px}
@@ -298,12 +319,36 @@ if(page==='app'){
  let account=null,onboarding=null,catalog=null;
  const state={step:1,tradeId:'',tradeLabel:'',answers:{},preview:null,editing:false};
  function nav(active){
-  const setupTab=onboarding?'':'<button class="tab '+(active==='setup'?'active':'')+'" data-nav="setup">'+icon('settings')+'راه‌اندازی کسب‌وکار</button>';
-  return '<nav class="app-nav"><button class="tab '+(active==='home'?'active':'')+'" data-nav="home">'+icon('layoutDashboard')+'خانه</button><button class="tab '+(active==='inventory'?'active':'')+'" data-nav="inventory">'+icon('package')+'کالا و موجودی</button><button class="tab '+(active==='purchases'?'active':'')+'" data-nav="purchases">'+icon('truck')+'خرید</button><button class="tab '+(active==='sales'?'active':'')+'" data-nav="sales">'+icon('receiptText')+'فروش</button><button class="tab '+(active==='ai'?'active':'')+'" data-nav="ai">'+icon('aiSpark')+'تحلیل هوشمند</button><button class="tab '+(active==='warehouses'?'active':'')+'" data-nav="warehouses">'+icon('warehouse')+'انبارها</button>'+setupTab+'<button class="tab nav-logout" id="logout">'+icon('logOut')+'خروج</button></nav>';
+  const setupTab=onboarding?'':'<button class="tab '+(active==='setup'?'active':'')+'" data-nav="setup"><span class="nav-disc">'+icon('settings')+'</span><span class="nav-label">راه‌اندازی کسب‌وکار</span></button>';
+  const moreActive=active==='warehouses'||active==='setup';
+  const moreColor=active==='warehouses'?'#0369a1':'#475569';
+  const moreSheet='<div class="more-sheet" id="more-sheet" role="dialog" aria-modal="true" aria-label="بخش‌های بیشتر"><div class="more-backdrop" data-close-more></div><div class="more-panel"><h2>بخش‌های بیشتر</h2>'
+   +'<button type="button" class="more-item" data-nav="warehouses" style="--nav:#0369a1">'+icon('warehouse')+'<span>انبارها</span></button>'
+   +'<button type="button" class="more-item" data-nav="settings" style="--nav:#475569">'+icon('settings')+'<span>تنظیمات کسب‌وکار و سربرگ فاکتور</span></button>'
+   +(onboarding?'':'<button type="button" class="more-item" data-nav="setup" style="--nav:#475569">'+icon('settings')+'<span>راه‌اندازی کسب‌وکار</span></button>')
+   +'<button type="button" class="more-item danger" id="logout-sheet">'+icon('logOut')+'<span>خروج</span></button></div></div>';
+  const item=(key,ic,label)=>'<button class="tab '+(active===key?'active':'')+'" data-nav="'+key+'"><span class="nav-disc">'+icon(ic)+'</span><span class="nav-label">'+label+'</span></button>';
+  return '<nav class="app-nav" aria-label="ناوبری اصلی">'
+   +item('home','layoutDashboard','خانه')
+   +item('inventory','package','کالا و موجودی')
+   +item('purchases','truck','خرید')
+   +item('sales','receiptText','فروش')
+   +item('ai','aiSpark','تحلیل هوشمند')
+   +'<button class="tab '+(active==='warehouses'?'active':'')+'" data-nav="warehouses"><span class="nav-disc">'+icon('warehouse')+'</span><span class="nav-label">انبارها</span></button>'
+   +setupTab
+   +'<button class="tab nav-logout" id="logout"><span class="nav-disc">'+icon('logOut')+'</span><span class="nav-label">خروج</span></button>'
+   +'<button type="button" class="tab nav-more '+(moreActive?'active':'')+'" data-nav="more" aria-expanded="false" style="--nav:'+moreColor+'"><span class="nav-disc">'+icon('ellipsis')+'</span><span class="nav-label">بیشتر</span></button>'
+   +'</nav>'+moreSheet;
  }
  function bindNav(){
-  $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.nav==='setup')startSetup(true);else if(b.dataset.nav==='inventory')renderInventory();else if(b.dataset.nav==='purchases')renderPurchases();else if(b.dataset.nav==='sales')renderSales();else if(b.dataset.nav==='ai')renderAi();else if(b.dataset.nav==='warehouses')renderWarehouses();else renderDashboard()}));
+  $$('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
+   const sheet=$('#more-sheet');if(sheet)sheet.classList.remove('open');
+   if(b.dataset.nav==='more'){const s=$('#more-sheet');if(s){s.classList.toggle('open');b.setAttribute('aria-expanded',s.classList.contains('open')?'true':'false')}return}
+   if(b.dataset.nav==='settings'){salTab='settings';renderSales();return}
+   if(b.dataset.nav==='setup')startSetup(true);else if(b.dataset.nav==='inventory')renderInventory();else if(b.dataset.nav==='purchases')renderPurchases();else if(b.dataset.nav==='sales')renderSales();else if(b.dataset.nav==='ai')renderAi();else if(b.dataset.nav==='warehouses')renderWarehouses();else renderDashboard()}));
   const lo=$('#logout');if(lo)lo.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:'{}'})}finally{location.href='/login'}});
+  const loSheet=$('#logout-sheet');if(loSheet)loSheet.addEventListener('click',async()=>{try{await api('/api/logout',{method:'POST',body:'{}'})}finally{location.href='/login'}});
+  const bd=$('[data-close-more]');if(bd)bd.addEventListener('click',()=>{const s=$('#more-sheet');if(s)s.classList.remove('open')});
  }
 
  let aiData=null;

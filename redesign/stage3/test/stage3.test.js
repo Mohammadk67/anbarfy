@@ -231,7 +231,7 @@ test('stage 3 inventory ledger, warehouses, low stock, no-delete, photo, admin a
   // UI carries stage 3, Vazirmatn, Lucide inventory nav and barcode fallback text.
   r = await call(app, '/app');
   assert.match(r.data, /محیط آزمایشی مرحله ۵/);
-  r = await call(app, '/assets/app.js?v=20261211-stage5');
+  r = await call(app, '/assets/app.js?v=20261211-stage5-nav1');
   assert.match(r.data, /کالا و موجودی/);
   assert.match(r.data, /BarcodeDetector/);
   assert.match(r.data, /بارکد را دستی وارد کنید/);
@@ -371,7 +371,7 @@ test('stage 3 corrections: prominent quantity, category counts, idempotency, edi
   assert.ok(r.data.indexOf('class="tabs admin-tabs"') < r.data.indexOf('id="admin-overview"'), 'admin nav must stay above overview content');
   assert.ok(r.data.indexOf('class="tabs admin-tabs"') < r.data.indexOf('id="admin-list-section"'), 'admin nav must stay above list sections');
   // UI strings for corrections
-  r = await call(app, '/assets/app.js?v=20261211-stage5');
+  r = await call(app, '/assets/app.js?v=20261211-stage5-nav1');
   for (const s of ['چقدر از این کالا دارید','افزودن دسته و انتخاب آن','مدیریت دسته‌های کالا','تعداد موجودی فعلی این کالا','نمای کلی عملیات','جزئیات کامل','قطع نشست‌های مالک']) assert.ok(r.data.includes(s), s);
   assert.doesNotMatch(r.data, /وضعیت راه‌اندازی و موجودی مرحله/);
   for (const s of ['data-admin-target','registrationStatus','tenantSpecial','expiringSoon','activeSessions','auditSecurityOnly','switchAdminTab','openAdminSection','admin-list-section']) assert.ok(r.data.includes(s), s);
