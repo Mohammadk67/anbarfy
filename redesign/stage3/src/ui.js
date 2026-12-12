@@ -324,7 +324,7 @@ const icon=n=>'<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="current
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const faDigits=v=>String(v??'').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
 const groupFa=v=>String(Math.trunc(Number(v)||0)).replace(/\B(?=(\d{3})+(?!\d))/g,'٬');
-const faDate=v=>v?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short'}).format(new Date(v)):'—';
+const faDate=v=>v?new Intl.DateTimeFormat('fa-IR',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Tehran'}).format(new Date(v)):'—';
 /* Sliding-bubble bottom nav: one raised disc slides to the active tab and
    the bar behind it is a real SVG path whose top edge dips into a curved
    notch under the disc. Positions are physical pixels (offsetLeft), so the
@@ -1759,7 +1759,7 @@ if(page==='admin'){
    +(x.status==='suspended'?'<button class="button secondary small" data-action="activate" data-id="'+x.id+'">رفع تعلیق</button>':'<button class="button danger small" data-action="suspend" data-id="'+x.id+'">تعلیق دسترسی</button>')
    +'<button class="button secondary small" data-action="revoke-sessions" data-id="'+x.id+'">قطع نشست‌های مالک</button><button class="button secondary small" data-audit-tenant="'+x.id+'">ممیزی همین کسب‌وکار</button></div><div id="detail-'+esc(x.id)+'"></div></article>').join(''):'<p>موردی نیست</p>';
   }
-  if(tab==='audit'){box.innerHTML='<p>اعتبار زنجیره ممیزی: <b>'+(d.chainValid?'سالم':'نیازمند بررسی')+'</b></p>'+(d.items.length?d.items.map(x=>'<article class="item"><h3>#'+faDigits(x.seq)+' '+esc(x.action)+' '+statusPill(x.result)+'</h3><div class="meta"><span>'+esc(x.actorType)+'</span><span>'+esc(x.entityType)+'</span><span>'+esc(faDate(x.createdAt))+'</span>'+(x.tenantId?'<span>کسب‌وکار: '+esc(x.tenantId)+'</span>':'')+'</div>'+(x.reason?'<p style="text-align:center">'+esc(x.reason)+'</p>':'')+'<pre>'+esc(JSON.stringify({before:x.before,after:x.after,hash:x.eventHash},null,2))+'</pre></article>').join(''):'<p>موردی نیست</p>')}
+  if(tab==='audit'){box.innerHTML='<div class="row between" style="margin-bottom:8px"><p>اعتبار زنجیره ممیزی: <b>'+(d.chainValid?'سالم':'نیازمند بررسی')+'</b> ('+faDigits(d.items.length)+' رویداد اخیر)</p><button type="button" class="button secondary small" id="refresh-audit">بروزرسانی ممیزی</button></div>'+(d.items.length?d.items.map(x=>'<article class="item"><h3>#'+faDigits(x.seq)+' '+esc(x.action)+' '+statusPill(x.result)+'</h3><div class="meta"><span>'+esc(x.actorType)+'</span><span>'+esc(x.entityType)+'</span><span>'+esc(faDate(x.createdAt))+'</span>'+(x.tenantId?'<span>کسب‌وکار: '+esc(x.tenantId)+'</span>':'')+'</div>'+(x.reason?'<p style="text-align:center">'+esc(x.reason)+'</p>':'')+'<pre>'+esc(JSON.stringify({before:x.before,after:x.after,hash:x.eventHash},null,2))+'</pre></article>').join(''):'<p>موردی نیست</p>');const rBtn=$('#refresh-audit');if(rBtn)rBtn.addEventListener('click',()=>load().catch(err=>msg(err.message)))}
  }
  $$('.tab[data-tab]').forEach(b=>b.addEventListener('click',async()=>{try{await switchAdminTab(b.dataset.tab)}catch(e){msg(e.message)}}));
  $('#admin-search').addEventListener('submit',async e=>{e.preventDefault();try{await load()}catch(err){msg(err.message)}});

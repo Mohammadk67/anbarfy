@@ -787,8 +787,12 @@ export function createApp(options) {
         if ((fromRaw && Number.isNaN(from)) || (toRaw && Number.isNaN(to))) throw new HttpError(400, 'validation', 'بازه تاریخ ممیزی معتبر نیست');
         {
           await audit(meta, { actorType: 'platform_admin', platformAdminId: admin.platform_admin_id, action: 'admin.audit_view', entityType: 'audit_event', after: { query: url.searchParams.get('q') || '', tenantId, action, result, from: fromRaw, to: toRaw, securityOnly: securityOnly === '1' } });
-          const all = await db.all('SELECT * FROM audit_events ORDER BY seq ASC LIMIT 5000');
-          let chainValid = true; let prev = 'GENESIS';
+          const cntRow = await db.first('SELECT COUNT(*) AS c FROM audit_events');
+          const totalAudit = Number(cntRow?.c || 0);
+          const all = totalAudit <= 5000
+            ? await db.all('SELECT * FROM audit_events ORDER BY seq ASC')
+            : await db.all('SELECT * FROM (SELECT * FROM audit_events ORDER BY seq DESC LIMIT 1000) ORDER BY seq ASC');
+          let chainValid = true; let prev = totalAudit <= 5000 ? 'GENESIS' : (all[0]?.prev_hash || 'GENESIS');
           for (const r of all) {
             const row = { id:r.id,tenant_id:r.tenant_id,actor_type:r.actor_type,actor_user_id:r.actor_user_id,platform_admin_id:r.platform_admin_id,action:r.action,result:r.result,entity_type:r.entity_type,entity_id:r.entity_id,before_json:r.before_json,after_json:r.after_json,reason:r.reason,ip_hash:r.ip_hash,user_agent_hash:r.user_agent_hash,request_id:r.request_id,prev_hash:r.prev_hash,created_at:r.created_at };
             if (r.prev_hash !== prev || r.event_hash !== await sha256(prev + ':' + stable(row))) { chainValid = false; break; }
