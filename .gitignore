@@ -8,3 +8,5 @@ node_modules/
 !.dev.vars.example
 scripts/logs/
 report.txt
+
+report*.txt
