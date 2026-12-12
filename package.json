@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@phosphor-icons/web": "^2.1.2",
+    "vazirmatn": "^33.0.3"
+  },
+  "devDependencies": {
+    "sharp": "^0.35.5"
+  }
+}

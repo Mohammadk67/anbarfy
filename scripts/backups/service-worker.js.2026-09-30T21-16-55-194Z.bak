@@ -1,0 +1,108 @@
+const CACHE_VERSION = 'v1790801954842';
+const CACHE_NAME = 'anbar-' + CACHE_VERSION;
+
+const CDN_HOSTS = ['cdn.jsdelivr.net', 'unpkg.com'];
+
+const PRECACHE = [
+  './',
+  './index.html',
+  './style.css',
+  './app2.js',
+  './api.js',
+  './db.js',
+  './crm.js',
+  './config.js',
+  './notes.js',
+  './map.js',
+  './manifest.json',
+  './icon.svg'
+];
+
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(c => Promise.allSettled(PRECACHE.map(u => c.add(u))))
+      .then(() => self.skipWaiting())
+  );
+});
+
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  // API bypass
+  if (url.pathname.startsWith('/api/')) return;
+  if (req.method !== 'GET') return;
+  if (url.hostname.includes('supabase.co')) return;
+
+  const isOwn = url.hostname === self.location.hostname;
+  const isCdn = CDN_HOSTS.includes(url.hostname);
+  if (!isOwn && !isCdn) return;
+
+  // ⭐ Navigation → cache-first
+  if (req.mode === 'navigate') {
+    event.respondWith(handleNavigate(req));
+    return;
+  }
+
+  event.respondWith(handleAsset(req));
+});
+
+async function handleNavigate(req) {
+  const cache = await caches.open(CACHE_NAME);
+
+  // اول از کش
+  let cached = await cache.match('./index.html');
+  if (!cached) cached = await cache.match('./');
+
+  if (cached) {
+    // پس‌زمینه: نسخه‌ی تازه بگیر
+    fetch(req, { cache: 'no-store' }).then(res => {
+      if (res && res.status === 200) cache.put('./index.html', res.clone());
+    }).catch(() => {});
+    return cached;
+  }
+
+  // کش نداشتیم → شبکه
+  try {
+    const res = await fetch(req);
+    if (res && res.status === 200) cache.put('./index.html', res.clone());
+    return res;
+  } catch (e) {
+    return new Response('آفلاین — یک‌بار آنلاین باز کن', {
+      status: 503,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8' }
+    });
+  }
+}
+
+async function handleAsset(req) {
+  // ✅ استراتژی Network-First: اول از سرور، بعد از کش
+  try {
+    const res = await fetch(req);
+    // اگر پاسخ موفق بود، آن را در کش ذخیره کن
+    if (res && res.status === 200) {
+      const cache = await caches.open(CACHE_NAME);
+      cache.put(req, res.clone());
+    }
+    return res;
+  } catch (e) {
+    // اگر شبکه در دسترس نبود، از کش برگردان
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(req, { ignoreSearch: true });
+    if (cached) return cached;
+    return new Response('', { status: 503 });
+  }
+}
+
+self.addEventListener('message', (e) => {
+  if (e.data === 'SKIP_WAITING') self.skipWaiting();
+});

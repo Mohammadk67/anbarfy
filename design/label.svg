@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="60mm" height="40mm">
+  <defs>
+    <linearGradient id="blueGrad3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5BA3D9"/>
+      <stop offset="100%" stop-color="#2E6BA8"/>
+    </linearGradient>
+    <linearGradient id="headerGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5BA3D9"/>
+      <stop offset="100%" stop-color="#3B7BBF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- پس‌زمینه -->
+  <rect width="600" height="400" fill="#FFFFFF"/>
+
+  <!-- حاشیه -->
+  <rect x="0" y="0" width="600" height="400" fill="none" stroke="#5BA3D9" stroke-width="3"/>
+
+  <!-- هدر آبی -->
+  <rect x="0" y="0" width="600" height="90" fill="url(#headerGrad)"/>
+
+  <!-- لوگو در هدر -->
+  <g transform="translate(80 45) scale(0.35)">
+    <path d="M-120 -80 L-120 80 L-30 80 C50 80 100 40 100 -20 C100 -70 50 -80 -20 -80 Z" fill="#FFFFFF"/>
+    <path d="M-80 -50 L-80 50 L-30 50 C20 50 50 30 50 -10 C50 -40 20 -50 -20 -50 Z" fill="#3B7BBF"/>
+    <path d="M150 -80 C80 -80 30 -30 30 40 C30 110 80 140 150 140 C200 140 240 120 260 90 L260 10 L170 10 L170 50 L215 50 C205 70 180 90 150 90 C100 90 70 60 70 30 C70 -10 100 -40 150 -40 C185 -40 210 -25 225 0 L265 -20 C245 -55 205 -80 150 -80 Z" fill="#FFFFFF"/>
+  </g>
+
+  <!-- نام شرکت در هدر -->
+  <text x="160" y="55" font-family="Vazirmatn, Tahoma, sans-serif" font-size="26" font-weight="900" fill="#FFFFFF">
+    دیار گستر
+  </text>
+
+  <!-- شعار در هدر -->
+  <text x="560" y="55" text-anchor="end" font-family="Vazirmatn, Tahoma, sans-serif" font-size="14" font-weight="500" fill="#E0F2FE">
+    توزیع و پخش نایلون و ظروف
+  </text>
+
+  <!-- محتوای اصلی -->
+  <g font-family="Vazirmatn, Tahoma, sans-serif">
+
+    <!-- عنوان محصول -->
+    <text x="560" y="150" text-anchor="end" font-size="22" font-weight="800" fill="#1E293B">
+      نام محصول
+    </text>
+
+    <!-- خط جداکننده -->
+    <line x1="40" y1="175" x2="560" y2="175" stroke="#CBD5E1" stroke-width="1"/>
+
+    <!-- مشخصات -->
+    <g font-size="15" fill="#334155">
+      <text x="560" y="215" text-anchor="end" font-weight="600">سایز:</text>
+      <text x="540" y="215" text-anchor="end" fill="#64748B">۳۰ × ۴۰ سانتی‌متر</text>
+
+      <text x="560" y="245" text-anchor="end" font-weight="600">جنس:</text>
+      <text x="540" y="245" text-anchor="end" fill="#64748B">نایلون دسته‌دار</text>
+
+      <text x="560" y="275" text-anchor="end" font-weight="600">تعداد:</text>
+      <text x="540" y="275" text-anchor="end" fill="#64748B">۵۰ عدد در بسته</text>
+    </g>
+
+    <!-- خط جداکننده دوم -->
+    <line x1="40" y1="305" x2="560" y2="305" stroke="#CBD5E1" stroke-width="1" stroke-dasharray="3,3"/>
+
+    <!-- اطلاعات تماس -->
+    <g font-size="14" fill="#475569">
+      <text x="560" y="340" text-anchor="end" font-weight="700" fill="#2E6BA8" direction="ltr">
+        09183818041
+      </text>
+      <text x="540" y="340" text-anchor="end" font-size="13">
+        📞 تلفن سفارش:
+      </text>
+
+      <text x="560" y="370" text-anchor="end" font-weight="600">
+        دهگلان، بلوار بعثت، کوچه هاوین ۵
+      </text>
+    </g>
+  </g>
+
+  <!-- QR Code گوشه (اختیاری — بعداً پر کن) -->
+  <rect x="40" y="320" width="60" height="60" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <text x="70" y="355" text-anchor="middle" font-size="10" fill="#94A3B8" font-family="Tahoma">QR</text>
+</svg>

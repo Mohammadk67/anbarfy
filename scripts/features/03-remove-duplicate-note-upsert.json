@@ -1,0 +1,12 @@
+{
+  "description": "فاز 1.4 - حذف بلوک تکراری note_upsert در applyPendingOpLocal",
+  "operations": [
+    {
+      "file": "public/app2.js",
+      "type": "replace",
+      "search": "case 'quotation_delete': {\r\n  state.quotations = state.quotations.filter(x => x.id !== op.payload.id);\r\n  delete state.quotationItems[op.payload.id];\r\n  break;\r\n}\r\n    case 'note_upsert': {\r\n      const { _existing, ...note } = op.payload;\r\n      const idx = state.notes.findIndex(x => x.id === note.id);\r\n      if (idx >= 0) state.notes[idx] = { ...state.notes[idx], ...note, _pending: true };\r\n      else state.notes.unshift({ ...note, _pending: true });\r\n      break;\r\n    }\r\n    case 'note_delete':\r\n      state.notes = state.notes.filter(x => x.id !== op.payload.id);\r\n      break;\r\n    case 'payment_delete': {",
+      "replace": "case 'quotation_delete': {\r\n  state.quotations = state.quotations.filter(x => x.id !== op.payload.id);\r\n  delete state.quotationItems[op.payload.id];\r\n  break;\r\n}\r\n    case 'payment_delete': {",
+      "note": "بلوک تکراری note_upsert و note_delete حذف شد"
+    }
+  ]
+}

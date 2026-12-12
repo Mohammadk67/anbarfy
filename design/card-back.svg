@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 500" width="90mm" height="50mm">
+  <defs>
+    <linearGradient id="blueGrad2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5BA3D9"/>
+      <stop offset="100%" stop-color="#2E6BA8"/>
+    </linearGradient>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F0F9FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- پس‌زمینه -->
+  <rect width="900" height="500" fill="url(#bgGrad)"/>
+
+  <!-- نوار آبی سمت راست -->
+  <rect x="0" y="0" width="20" height="500" fill="url(#blueGrad2)"/>
+
+  <!-- لوگو کوچک — گوشه بالا -->
+  <g transform="translate(790 70) scale(0.5)">
+    <path d="M-120 -80 L-120 80 L-30 80 C50 80 100 40 100 -20 C100 -70 50 -80 -20 -80 Z"
+          fill="url(#blueGrad2)"/>
+    <path d="M-80 -50 L-80 50 L-30 50 C20 50 50 30 50 -10 C50 -40 20 -50 -20 -50 Z"
+          fill="#FFFFFF"/>
+    <path d="M150 -80 C80 -80 30 -30 30 40 C30 110 80 140 150 140 C200 140 240 120 260 90 L260 10 L170 10 L170 50 L215 50 C205 70 180 90 150 90 C100 90 70 60 70 30 C70 -10 100 -40 150 -40 C185 -40 210 -25 225 0 L265 -20 C245 -55 205 -80 150 -80 Z"
+          fill="url(#blueGrad2)"/>
+  </g>
+
+  <!-- نام شرکت -->
+  <text x="820" y="170" text-anchor="end"
+        font-family="Vazirmatn, Tahoma, sans-serif" font-size="24" font-weight="800"
+        fill="#2E6BA8">
+    دیار گستر
+  </text>
+
+  <!-- خط جداکننده -->
+  <line x1="60" y1="210" x2="840" y2="210" stroke="#5BA3D9" stroke-width="1" opacity="0.4"/>
+
+  <!-- نام و سمت -->
+  <text x="840" y="260" text-anchor="end"
+        font-family="Vazirmatn, Tahoma, sans-serif" font-size="26" font-weight="800"
+        fill="#1E293B">
+    محمد کریم‌زاده
+  </text>
+  <text x="840" y="290" text-anchor="end"
+        font-family="Vazirmatn, Tahoma, sans-serif" font-size="16" font-weight="500"
+        fill="#64748B">
+    مدیر فروش و توزیع
+  </text>
+
+  <!-- اطلاعات تماس -->
+  <g font-family="Vazirmatn, Tahoma, sans-serif" font-size="17" fill="#334155">
+
+    <!-- تلفن -->
+    <g transform="translate(0 345)">
+      <circle cx="810" cy="0" r="14" fill="#5BA3D9" opacity="0.15"/>
+      <text x="810" y="6" text-anchor="middle" font-size="14" fill="#2E6BA8">📞</text>
+      <text x="780" y="6" text-anchor="end" font-weight="600" direction="ltr">09183818041</text>
+    </g>
+
+    <!-- آدرس -->
+    <g transform="translate(0 385)">
+      <circle cx="810" cy="0" r="14" fill="#5BA3D9" opacity="0.15"/>
+      <text x="810" y="6" text-anchor="middle" font-size="14" fill="#2E6BA8">📍</text>
+      <text x="780" y="6" text-anchor="end" font-weight="600" font-size="15">
+        دهگلان، بلوار بعثت، کوچه هاوین ۵
+      </text>
+    </g>
+
+    <!-- زمینه فعالیت -->
+    <g transform="translate(0 425)">
+      <circle cx="810" cy="0" r="14" fill="#5BA3D9" opacity="0.15"/>
+      <text x="810" y="6" text-anchor="middle" font-size="14" fill="#2E6BA8">📦</text>
+      <text x="780" y="6" text-anchor="end" font-weight="600" font-size="15">
+        توزیع و پخش نایلون و ظروف یکبار مصرف
+      </text>
+    </g>
+  </g>
+
+  <!-- نوار پایین -->
+  <rect x="0" y="480" width="900" height="20" fill="url(#blueGrad2)"/>
+</svg>

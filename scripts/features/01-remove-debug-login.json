@@ -1,0 +1,12 @@
+{
+  "description": "فاز 1.1 - حذف کد DEBUG از تابع login",
+  "operations": [
+    {
+      "file": "_worker.js",
+      "type": "replace",
+      "search": "return err('DEBUG — email=[' + email + '] len=' + email.length + ' | pass=[' + JSON.stringify(password) + '] len=' + password.length, 401);",
+      "replace": "return err('ایمیل یا رمز اشتباه است', 401);",
+      "note": "حذف نمایش اطلاعات حساس"
+    }
+  ]
+}
