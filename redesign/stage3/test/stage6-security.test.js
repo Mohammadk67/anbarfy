@@ -12,7 +12,7 @@ const migration = [
   '0001_stage1.sql', '0002_stage2_onboarding.sql', '0003_stage3_inventory.sql',
   '0004_stage3_corrections.sql', '0005_stage4_purchases.sql', '0006_stage4_ai.sql',
   '0007_stage4_scoped_locks.sql', '0008_stage5_sales.sql', '0009_stage5_cheque_request_id.sql',
-  '0010_stage6_audit_immutability.sql', '0011_phase1_customer_messengers.sql'
+  '0010_stage6_audit_immutability.sql', '0011_phase1_customer_messengers.sql', '0012_phase2_invoice_payment_method.sql'
 ].map(f => fs.readFileSync(new URL('../migrations/' + f, import.meta.url), 'utf8')).join('\n');
 
 const setupHash = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824'; // sha256('hello')

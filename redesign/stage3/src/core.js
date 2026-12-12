@@ -166,17 +166,25 @@ export function createApp(options) {
   // or AI model call. A stale lease from an interrupted holder expires
   // and is taken over; busy is returned only for genuine same-scope
   // contention that outlasts the bounded wait.
-  async function withScopedLock(scope, fn, { waitMs = 8000, leaseMs = 15000 } = {}) {
+  async function withScopedLock(scope, fn, { waitMs = 12000, leaseMs = 8000 } = {}) {
     const key = String(scope).slice(0, 180);
     const owner = randomToken(18); const deadline = Date.now() + waitMs;
     while (true) {
       const now = nowFn();
-      await rawDb.run('INSERT OR IGNORE INTO operation_locks(lock_key,owner,expires_at,updated_at) VALUES (?,NULL,0,?)', [key, now]);
-      const r = await rawDb.run('UPDATE operation_locks SET owner=?,expires_at=?,updated_at=? WHERE lock_key=? AND (owner IS NULL OR expires_at<=?)',
-        [owner, now + leaseMs, now, key, now]);
-      if (r.changes === 1) break;
+      try {
+        const r = await rawDb.run(
+          `INSERT INTO operation_locks(lock_key,owner,expires_at,updated_at) VALUES (?,?,?,?)
+           ON CONFLICT(lock_key) DO UPDATE SET owner=excluded.owner,expires_at=excluded.expires_at,updated_at=excluded.updated_at
+           WHERE operation_locks.owner IS NULL OR operation_locks.expires_at<=excluded.updated_at`,
+          [key, owner, now + leaseMs, now]
+        );
+        if (r.changes === 1) break;
+      } catch (err) {
+        const msg = String(err?.message || err || '');
+        if (!/SQLITE_BUSY|database is locked|D1_ERROR|overload/i.test(msg)) throw err;
+      }
       if (Date.now() > deadline) throw new HttpError(503, 'busy', 'سامانه موقتاً مشغول است دوباره تلاش کنید');
-      await new Promise(resolve => setTimeout(resolve, 25 + Math.floor(Math.random() * 35)));
+      await new Promise(resolve => setTimeout(resolve, 30 + Math.floor(Math.random() * 45)));
     }
     try { return await fn(); }
     finally {
@@ -211,7 +219,7 @@ export function createApp(options) {
       return withScopedLock('audit-chain', async () => {
         const last = await rawDb.first('SELECT event_hash FROM audit_events ORDER BY seq DESC LIMIT 1');
         return rawDb.run(sql, await prepareAuditParams(params, last?.event_hash || 'GENESIS'));
-      });
+      }, { waitMs: 12000, leaseMs: 5000 });
     },
     async batch(statements) {
       if (!statements.some(st => isAuditInsert(st.sql))) return rawDb.batch(statements);
@@ -227,7 +235,7 @@ export function createApp(options) {
           } else prepared.push(st);
         }
         return rawDb.batch(prepared);
-      });
+      }, { waitMs: 12000, leaseMs: 5000 });
     }
   };
   async function auditStatement(meta, event) {

@@ -140,12 +140,16 @@ export function createSales(deps) {
       dailyReportTime: s.dailyReportTime || '08:00',
       hasLogo: Boolean(row.logo_base64),
       logoMimeType: row.logo_mime_type || null,
-      logoByteSize: row.logo_byte_size || null
+      logoByteSize: row.logo_byte_size || null,
+      hasStamp: Boolean(s.stampBase64),
+      stampMimeType: s.stampMimeType || null,
+      stampByteSize: s.stampByteSize || null
     };
     // Address/postal code fall back to the encrypted registration values
     // only when the owner has not set a profile address yet; the tenant
     // row values are already decrypted by the caller when available.
     if (includeLogo && row.logo_base64) profile.logoDataUrl = `data:${row.logo_mime_type};base64,${row.logo_base64}`;
+    if (includeLogo && s.stampBase64) profile.stampDataUrl = `data:${s.stampMimeType || 'image/png'};base64,${s.stampBase64}`;
     return { profile, row, json: s };
   }
   function sellerSnapshot(profile) {
@@ -154,7 +158,8 @@ export function createSales(deps) {
       phone: profile.phone, address: profile.address, postalCode: profile.postalCode,
       province: profile.province, city: profile.city,
       economicCode: profile.economicCode, nationalId: profile.nationalId,
-      logoMimeType: profile.logoMimeType || null, logoDataUrl: profile.logoDataUrl || null
+      logoMimeType: profile.logoMimeType || null, logoDataUrl: profile.logoDataUrl || null,
+      stampMimeType: profile.stampMimeType || null, stampDataUrl: profile.stampDataUrl || null
     };
   }
   function buyerSnapshot(customer) {
@@ -205,6 +210,16 @@ export function createSales(deps) {
       VALUES (?,?,?,?,?,?,?,?,?,?,?)`, params: [ctx.tenant.id, uuid(), customerId, entryType, signedAmount, sourceType, sourceId, occurredDate, notes || null, ctx.session.user_id, now] };
   }
 
+  const INVOICE_PAYMENT_METHODS = ['instant_cash', 'instant_card', 'instant_transfer', 'credit', 'cheque'];
+  const INSTANT_PAYMENT_MAP = { instant_cash: 'cash', instant_card: 'card', instant_transfer: 'transfer' };
+  const INVOICE_PAYMENT_LABELS = {
+    instant_cash: 'پرداخت و تسویه آنی در محل (نقدی)',
+    instant_card: 'پرداخت و تسویه آنی در محل (کارت‌خوان)',
+    instant_transfer: 'پرداخت و تسویه آنی در محل (کارت‌به‌کارت / واریز)',
+    credit: 'نسیه (اعتباری)',
+    cheque: 'چکی'
+  };
+
   // ---- sales documents ----
   const invoiceSql = `SELECT i.*, c.name customer_name, w.name warehouse_name,
     COALESCE((SELECT SUM(a.amount_toman) FROM receipt_allocations a WHERE a.tenant_id=i.tenant_id AND a.invoice_id=i.id AND a.status='active'),0) allocated_toman,
@@ -227,6 +242,9 @@ export function createSales(deps) {
       totalToman: Number(r.total_toman), costSnapshotToman: Number(r.cost_snapshot_toman || 0),
       allocatedToman: allocated, returnedToman: returned, openToman: open,
       paymentState: r.status !== 'finalized' ? r.status : open === 0 ? 'paid' : allocated + returned > 0 ? 'partial' : 'open',
+      paymentMethod: r.payment_method || 'credit',
+      paymentMethodLabel: INVOICE_PAYMENT_LABELS[r.payment_method || 'credit'] || 'نسیه (اعتباری)',
+      isInstantPayment: Boolean(INSTANT_PAYMENT_MAP[r.payment_method || 'credit']),
       paymentTerms: r.payment_terms, bankAccount: r.bank_account, sheba: r.sheba,
       sellerSnapshot: r.seller_snapshot_json ? JSON.parse(r.seller_snapshot_json) : null,
       buyerSnapshot: r.buyer_snapshot_json ? JSON.parse(r.buyer_snapshot_json) : null,
@@ -286,7 +304,9 @@ export function createSales(deps) {
     } catch { err(400, 'validation', 'تخفیف کلی از جمع فاکتور بیشتر است یا مبلغ نهایی معتبر نیست'); }
     const dateField = proforma ? 'proformaDate' : 'invoiceDate';
     const dateLabel = proforma ? 'تاریخ پیش‌فاکتور' : 'تاریخ فاکتور';
-    return { customer, warehouse, lines, totals,
+    const paymentMethod = body.paymentMethod ? String(body.paymentMethod).trim() : 'credit';
+    if (!INVOICE_PAYMENT_METHODS.includes(paymentMethod)) err(400, 'validation', 'روش پرداخت فاکتور معتبر نیست');
+    return { customer, warehouse, lines, totals, paymentMethod,
       invoiceDate: parseDate(body[dateField] || today(), dateLabel),
       dueDate: parseDate(body.dueDate, 'تاریخ سررسید', false),
       validUntilDate: parseDate(body.validUntilDate, 'تاریخ اعتبار پیش‌فاکتور', false),
@@ -542,6 +562,9 @@ export function createSales(deps) {
       documentDiscountToman: doc.documentDiscountToman, taxBps: doc.taxBps, taxToman: doc.taxToman,
       shippingToman: doc.shippingToman, otherChargesToman: doc.otherChargesToman,
       totalToman: doc.totalToman, totalInWords: amountInWordsToman(doc.totalToman),
+      paymentMethod: isInvoice ? (doc.paymentMethod || 'credit') : null,
+      paymentMethodLabel: isInvoice ? (doc.paymentMethodLabel || INVOICE_PAYMENT_LABELS[doc.paymentMethod || 'credit'] || null) : null,
+      isInstantPayment: isInvoice ? Boolean(doc.isInstantPayment) : false,
       paymentTerms: doc.paymentTerms || null, bankAccount: doc.bankAccount || null, sheba: doc.sheba || null,
       notes: doc.notes || null,
       disclaimer: 'این فاکتور، صورت‌حساب رسمی کسب‌وکار است و صورت‌حساب رسمی مالیاتی نیست و به سامانه مودیان متصل نیست'
@@ -642,12 +665,20 @@ export function createSales(deps) {
         for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
         return new Response(bytes, { headers: { 'content-type': row.logo_mime_type, 'cache-control': 'private, no-store' } });
       }
+      if (req.method === 'GET' && path === '/api/sales/settings/stamp') {
+        const row = await readSettingsRow(ctx.tenant.id);
+        const s = settingsJson(row);
+        if (!s.stampBase64) err(404, 'not_found', 'مهر شرکت ثبت نشده است');
+        const bin = atob(s.stampBase64); const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new Response(bytes, { headers: { 'content-type': s.stampMimeType || 'image/png', 'cache-control': 'private, no-store' } });
+      }
       if (req.method === 'PUT' && path === '/api/sales/settings') {
         const body = await readJsonLarge(req);
         requireObject(body, ['displayName','brandName','ownerName','phone','address','postalCode','province','city',
           'economicCode','nationalId','taxPercent','paymentTerms','bankAccount','sheba',
           'telegramChannel','rubikaChannel','dailyReportEnabled','dailyReportTime',
-          'logoDataBase64','logoMimeType','removeLogo']);
+          'logoDataBase64','logoMimeType','removeLogo','stampDataBase64','stampMimeType','removeStamp']);
         const { json: current } = await getSettings(ctx.tenant);
         const next = { ...current };
         const setText = (key, value, max, label) => { if (value !== undefined) next[key] = optionalText(value, max, label); };
@@ -683,6 +714,17 @@ export function createSales(deps) {
           const t = String(body.dailyReportTime || '').trim();
           if (t && !/^([01]\d|2[0-3]):[0-5]\d$/.test(t)) err(400, 'validation', 'ساعت گزارش روزانه معتبر نیست');
           next.dailyReportTime = t || '08:00';
+        }
+        if (body.removeStamp) {
+          delete next.stampBase64; delete next.stampMimeType; delete next.stampByteSize;
+        } else if (body.stampDataBase64 !== undefined && body.stampDataBase64 !== null && body.stampDataBase64 !== '') {
+          const mime = String(body.stampMimeType || 'image/png').toLowerCase();
+          if (!['image/png','image/jpeg','image/webp'].includes(mime)) err(400, 'validation', 'فرمت تصویر مهر باید PNG، JPG یا WebP باشد');
+          const rawB64 = String(body.stampDataBase64).replace(/^data:[^;]+;base64,/, '').replace(/\s+/g, '');
+          if (!/^[A-Za-z0-9+/=]+$/.test(rawB64)) err(400, 'validation', 'داده تصویر مهر معتبر نیست');
+          const byteLen = Math.floor((rawB64.length * 3) / 4) - (rawB64.endsWith('==') ? 2 : rawB64.endsWith('=') ? 1 : 0);
+          if (byteLen > 210 * 1024) err(400, 'validation', 'حجم تصویر مهر نباید بیشتر از ۲۰۰ کیلوبایت باشد');
+          next.stampBase64 = rawB64; next.stampMimeType = mime; next.stampByteSize = byteLen;
         }
         const row = await readSettingsRow(ctx.tenant.id);
         let logoSql = null, logoParams = [];
@@ -821,17 +863,19 @@ export function createSales(deps) {
       }
       if (req.method === 'POST' && path === '/api/sales/invoices') {
         const body = await readJson(req);
-        requireObject(body, ['customerId','warehouseId','invoiceDate','dueDate','items','documentDiscountToman','taxBps','taxPercent','shippingToman','otherChargesToman','paymentTerms','notes','clientRequestId','finalize']);
+        requireObject(body, ['customerId','warehouseId','invoiceDate','dueDate','items','documentDiscountToman','taxBps','taxPercent','shippingToman','otherChargesToman','paymentMethod','paymentTerms','notes','chequeNumber','chequeBankName','chequeDueDate','clientRequestId','finalize']);
         const requestId = clientRequestId(body);
+        const chequeOpts = body.chequeNumber ? { chequeNumber: body.chequeNumber, chequeBankName: body.chequeBankName, chequeDueDate: body.chequeDueDate } : null;
         if (requestId) {
           const existing = await db.first(`${invoiceSql} WHERE i.tenant_id=? AND i.client_request_id=?`, [ctx.tenant.id, requestId]);
           if (existing) {
-            if (body.finalize && existing.status === 'draft') return finalizeInvoice(ctx, meta, existing.id);
+            if (body.finalize && existing.status === 'draft') return finalizeInvoice(ctx, meta, existing.id, chequeOpts);
             return json({ ok: true, item: mapInvoice(existing), items: await invoiceItems(ctx.tenant.id, existing.id), duplicate: true,
               message: 'این فاکتور قبلاً با همین درخواست ثبت شده بود و دوباره ساخته نشد' });
           }
         }
         const v = await validateInvoiceInput(ctx, body);
+        const isInstant = Boolean(INSTANT_PAYMENT_MAP[v.paymentMethod]);
         if (body.finalize) {
           for (const item of v.lines) {
             const balance = await db.first('SELECT qty_milli FROM stock_balances WHERE tenant_id=? AND product_id=? AND warehouse_id=?',
@@ -841,25 +885,30 @@ export function createSales(deps) {
               err(409, 'insufficient_stock', `موجودی ${item.productName} در انبار انتخاب‌شده فقط ${qtyText(available)} ${item.unitName} است و فروش ${qtyText(item.qtyMilli)} ممکن نیست؛ موجودی منفی ساخته نمی‌شود`);
             }
           }
-          const creditLimit = Number(v.customer.credit_limit_toman || 0);
-          const balanceAfter = Number(v.customer.balance_toman || 0) + Number(v.totals.totalToman);
-          if (creditLimit > 0 && balanceAfter > creditLimit) {
-            err(409, 'credit_limit', `با این فاکتور مانده مشتری به ${faDigits(groupFa(balanceAfter))} تومان می‌رسد و از سقف اعتبار ${faDigits(groupFa(creditLimit))} تومان او بیشتر می‌شود؛ اول سقف اعتبار را در پرونده مشتری به‌روز کنید یا دریافت ثبت کنید`);
+          if (!isInstant) {
+            if (Number(v.customer.is_system_default || 0) === 1) {
+              err(409, 'credit_limit', 'فروش نسیه یا چکی برای «مشتری عمومی (گذری)» مجاز نیست؛ روش پرداخت را «پرداخت و تسویه آنی در محل» انتخاب کنید یا مشتری مشخص برگزینید');
+            }
+            const creditLimit = Number(v.customer.credit_limit_toman || 0);
+            const balanceAfter = Number(v.customer.balance_toman || 0) + Number(v.totals.totalToman);
+            if (creditLimit > 0 && balanceAfter > creditLimit) {
+              err(409, 'credit_limit', `با این فاکتور (${INVOICE_PAYMENT_LABELS[v.paymentMethod]}) مانده مشتری به ${faDigits(groupFa(balanceAfter))} تومان می‌رسد و از سقف اعتبار ${faDigits(groupFa(creditLimit))} تومان او بیشتر می‌شود؛ اول سقف اعتبار را در پرونده مشتری به‌روز کنید یا دریافت ثبت کنید`);
+            }
           }
         }
         const id = uuid();
-        const stmts = [{ sql: `INSERT INTO sales_invoices(tenant_id,id,customer_id,warehouse_id,status,invoice_date,due_date,subtotal_toman,line_discount_toman,document_discount_toman,tax_bps,tax_toman,shipping_toman,other_charges_toman,total_toman,payment_terms,notes,client_request_id,version,created_by,created_at,updated_at)
-          VALUES (?,?,?,?,'draft',?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)`,
-          params: [ctx.tenant.id, id, ...invoiceHeaderParams(v), v.paymentTerms, requestId, ctx.session.user_id, now, now] },
+        const stmts = [{ sql: `INSERT INTO sales_invoices(tenant_id,id,customer_id,warehouse_id,status,invoice_date,due_date,subtotal_toman,line_discount_toman,document_discount_toman,tax_bps,tax_toman,shipping_toman,other_charges_toman,total_toman,payment_method,payment_terms,notes,client_request_id,version,created_by,created_at,updated_at)
+          VALUES (?,?,?,?,'draft',?,?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)`,
+          params: [ctx.tenant.id, id, ...invoiceHeaderParams(v).slice(0, 12), v.paymentMethod, v.paymentTerms, v.notes, requestId, ctx.session.user_id, now, now] },
           ...invoiceItemStatements(ctx.tenant.id, id, v.lines, now),
           await audit(meta, ctx, 'sales.invoice_draft_create', 'sales_invoice', id, null,
-            { customerId: v.customer.id, warehouseId: v.warehouse.id, totalToman: v.totals.totalToman, itemCount: v.lines.length, status: 'draft' })];
+            { customerId: v.customer.id, warehouseId: v.warehouse.id, totalToman: v.totals.totalToman, paymentMethod: v.paymentMethod, itemCount: v.lines.length, status: 'draft' })];
         await db.batch(stmts);
-        if (body.finalize) return finalizeInvoice(ctx, meta, id);
+        if (body.finalize) return finalizeInvoice(ctx, meta, id, chequeOpts);
         return json({ ok: true, item: mapInvoice(await getInvoice(ctx.tenant.id, id)), items: await invoiceItems(ctx.tenant.id, id),
           message: 'پیش‌نویس فاکتور فروش ثبت شد و هنوز موجودی و مانده مشتری تغییر نکرده است' }, 201);
       }
-      async function finalizeInvoice(ctx2, meta2, id) {
+      async function finalizeInvoice(ctx2, meta2, id, chequeOpts = null) {
         const invoice = await getInvoice(ctx2.tenant.id, id);
         if (invoice.status === 'finalized') {
           return json({ ok: true, item: mapInvoice(invoice), items: await invoiceItems(ctx2.tenant.id, id), duplicate: true,
@@ -882,12 +931,20 @@ export function createSales(deps) {
             err(409, 'insufficient_stock', `موجودی ${item.productName} در انبار انتخاب‌شده فقط ${qtyText(available)} ${item.unitName} است و فروش ${qtyText(item.qtyMilli)} ممکن نیست؛ موجودی منفی ساخته نمی‌شود`);
           }
         }
-        const creditLimit = Number(customer.credit_limit_toman || 0);
-        const balanceAfter = Number(customer.balance_toman || 0) + Number(invoice.total_toman);
-        if (creditLimit > 0 && balanceAfter > creditLimit) {
-          err(409, 'credit_limit', `با این فاکتور مانده مشتری به ${faDigits(groupFa(balanceAfter))} تومان می‌رسد و از سقف اعتبار ${faDigits(groupFa(creditLimit))} تومان او بیشتر می‌شود؛ اول سقف اعتبار را در پرونده مشتری به‌روز کنید یا دریافت ثبت کنید`);
+        const paymentMethod = invoice.payment_method || 'credit';
+        const instantMethod = INSTANT_PAYMENT_MAP[paymentMethod] || null;
+        if (!instantMethod) {
+          if (Number(customer.is_system_default || 0) === 1) {
+            err(409, 'credit_limit', 'فروش نسیه یا چکی برای «مشتری عمومی (گذری)» مجاز نیست؛ روش پرداخت را «پرداخت و تسویه آنی در محل» انتخاب کنید یا مشتری مشخص برگزینید');
+          }
+          const creditLimit = Number(customer.credit_limit_toman || 0);
+          const balanceAfter = Number(customer.balance_toman || 0) + Number(invoice.total_toman);
+          if (creditLimit > 0 && balanceAfter > creditLimit) {
+            err(409, 'credit_limit', `با این فاکتور (${INVOICE_PAYMENT_LABELS[paymentMethod]}) مانده مشتری به ${faDigits(groupFa(balanceAfter))} تومان می‌رسد و از سقف اعتبار ${faDigits(groupFa(creditLimit))} تومان او بیشتر می‌شود؛ اول سقف اعتبار را در پرونده مشتری به‌روز کنید یا دریافت ثبت کنید`);
+          }
         }
         const seq = await nextDocumentNumber(ctx2, 'sales_invoice', invoice.invoice_date, now);
+        const displayNum = `${faDigits(seq.yearKey)}-${faDigits(seq.number)}`;
         const { profile } = await getSettings(ctx2.tenant, { includeLogo: true });
         const seller = sellerSnapshot(profile);
         const buyer = buyerSnapshot(customer);
@@ -898,17 +955,48 @@ export function createSales(deps) {
             WHERE tenant_id=? AND id=? AND status='draft'`, params: [seq.number, seq.yearKey, costSnapshot, JSON.stringify(seller), JSON.stringify(buyer),
             paymentTerms, profile.bankAccount, profile.sheba, now, now, ctx2.tenant.id, id] },
           ...await stockStatements(ctx2, { warehouseId: invoice.warehouse_id, items, sign: -1, movementType: 'sale_out',
-            sourceType: 'sales_invoice', sourceId: id, reason: `فروش رسمی ${faDigits(seq.yearKey)}-${faDigits(seq.number)}`, now })];
+            sourceType: 'sales_invoice', sourceId: id, reason: `فروش رسمی ${displayNum}`, now })];
         const ledger = customerLedgerStatement(ctx2, invoice.customer_id, 'sale', Number(invoice.total_toman), 'sales_invoice', id,
-          invoice.invoice_date, `فاکتور فروش رسمی ${faDigits(seq.yearKey)}-${faDigits(seq.number)}`, now);
+          invoice.invoice_date, `فاکتور فروش رسمی ${displayNum}`, now);
         if (ledger) stmts.push(ledger);
+        let instantReceiptId = null;
+        let createdChequeId = null;
+        if (instantMethod && Number(invoice.total_toman) > 0) {
+          instantReceiptId = uuid();
+          stmts.push(
+            { sql: `INSERT INTO customer_receipts(tenant_id,id,customer_id,kind,status,amount_toman,method,receipt_date,reference,notes,version,created_by,created_at,updated_at)
+              VALUES (?,?,?,'receipt','posted',?,?,?,?,?,1,?,?,?)`, params: [ctx2.tenant.id, instantReceiptId, invoice.customer_id, Number(invoice.total_toman), instantMethod, invoice.invoice_date, displayNum, `تسویه آنی در محل - فاکتور ${displayNum}`, ctx2.session.user_id, now, now] },
+            { sql: `INSERT INTO receipt_allocations(tenant_id,id,receipt_id,invoice_id,amount_toman,status,created_at) VALUES (?,?,?,?,?,'active',?)`,
+              params: [ctx2.tenant.id, uuid(), instantReceiptId, id, Number(invoice.total_toman), now] }
+          );
+          const rcptLedger = customerLedgerStatement(ctx2, invoice.customer_id, 'receipt', -Number(invoice.total_toman), 'customer_receipt', instantReceiptId,
+            invoice.invoice_date, `تسویه آنی در محل فاکتور ${displayNum}`, now);
+          if (rcptLedger) stmts.push(rcptLedger);
+          stmts.push(await audit(meta2, ctx2, 'sales.receipt_create', 'customer_receipt', instantReceiptId, null,
+            { customerId: invoice.customer_id, amountToman: Number(invoice.total_toman), method: instantMethod, receiptDate: invoice.invoice_date, invoiceId: id, instant: true }));
+        } else if (paymentMethod === 'cheque' && chequeOpts && String(chequeOpts.chequeNumber || '').trim() && Number(invoice.total_toman) > 0) {
+          createdChequeId = uuid();
+          const chequeNo = cleanText(chequeOpts.chequeNumber, 1, 40, 'شماره چک');
+          const chequeBank = optionalText(chequeOpts.chequeBankName, 120, 'نام بانک');
+          const chequeDue = parseDate(chequeOpts.chequeDueDate || invoice.due_date || invoice.invoice_date, 'تاریخ سررسید چک');
+          stmts.push(
+            { sql: `INSERT INTO cheques(tenant_id,id,customer_id,cheque_number,bank_name,due_date,amount_toman,status,notes,version,created_by,created_at,updated_at)
+              VALUES (?,?,?,?,?,?,?,'pending',?,1,?,?,?)`, params: [ctx2.tenant.id, createdChequeId, invoice.customer_id, chequeNo, chequeBank, chequeDue, Number(invoice.total_toman), `بابت فاکتور فروش ${displayNum}`, ctx2.session.user_id, now, now] },
+            await audit(meta2, ctx2, 'sales.cheque_create', 'cheque', createdChequeId, null,
+              { customerId: invoice.customer_id, chequeNumber: chequeNo, dueDate: chequeDue, amountToman: Number(invoice.total_toman), invoiceId: id })
+          );
+        }
         stmts.push(await audit(meta2, ctx2, 'sales.invoice_finalize', 'sales_invoice', id,
-          { status: 'draft', totalToman: Number(invoice.total_toman) },
+          { status: 'draft', totalToman: Number(invoice.total_toman), paymentMethod },
           { status: 'finalized', documentNumber: seq.number, documentYear: seq.yearKey, customerId: invoice.customer_id,
-            warehouseId: invoice.warehouse_id, totalToman: Number(invoice.total_toman), itemCount: items.length }));
+            warehouseId: invoice.warehouse_id, totalToman: Number(invoice.total_toman), paymentMethod, instantReceiptId, createdChequeId, itemCount: items.length }));
         await db.batch(stmts);
-        return json({ ok: true, item: mapInvoice(await getInvoice(ctx2.tenant.id, id)), items,
-          message: 'فاکتور فروش رسمی نهایی شد و موجودی انبار کم شد و طلب از مشتری از همان سند ثبت شد' });
+        const finalMsg = instantMethod
+          ? 'فاکتور فروش رسمی نهایی شد و پرداخت و تسویه آنی در محل ثبت گردید (مانده فاکتور صفر است)'
+          : createdChequeId
+            ? 'فاکتور فروش رسمی نهایی شد، موجودی انبار کم شد و چک بابت این فاکتور در دفتر چک‌ها ثبت گردید'
+            : 'فاکتور فروش رسمی نهایی شد و موجودی انبار کم شد و طلب از مشتری از همان سند ثبت شد';
+        return json({ ok: true, item: mapInvoice(await getInvoice(ctx2.tenant.id, id)), items, instantReceiptId, createdChequeId, message: finalMsg });
       }
       const invoiceMatch = path.match(/^\/api\/sales\/invoices\/([^/]+)$/);
       const invoiceActionMatch = path.match(/^\/api\/sales\/invoices\/([^/]+)\/(finalize|cancel)$/);
@@ -927,25 +1015,27 @@ export function createSales(deps) {
       }
       if (req.method === 'PUT' && invoiceMatch) {
         const body = await readJson(req);
-        requireObject(body, ['customerId','warehouseId','invoiceDate','dueDate','items','documentDiscountToman','taxBps','taxPercent','shippingToman','otherChargesToman','paymentTerms','notes']);
+        requireObject(body, ['customerId','warehouseId','invoiceDate','dueDate','items','documentDiscountToman','taxBps','taxPercent','shippingToman','otherChargesToman','paymentMethod','paymentTerms','notes']);
         const id = decodeURIComponent(invoiceMatch[1]);
         const before = await getInvoice(ctx.tenant.id, id);
         if (before.status !== 'draft') err(409, 'invalid_state', 'فاکتور نهایی‌شده یا لغوشده مستقیم ویرایش نمی‌شود و اصلاح آن با برگشت یا سند اصلاحی است');
         const v = await validateInvoiceInput(ctx, body);
         await db.batch([
-          { sql: `UPDATE sales_invoices SET customer_id=?,warehouse_id=?,invoice_date=?,due_date=?,subtotal_toman=?,line_discount_toman=?,document_discount_toman=?,tax_bps=?,tax_toman=?,shipping_toman=?,other_charges_toman=?,total_toman=?,payment_terms=?,notes=?,updated_at=?,version=version+1
-            WHERE tenant_id=? AND id=? AND status='draft'`, params: [...invoiceHeaderParams(v), v.paymentTerms, now, ctx.tenant.id, id] },
+          { sql: `UPDATE sales_invoices SET customer_id=?,warehouse_id=?,invoice_date=?,due_date=?,subtotal_toman=?,line_discount_toman=?,document_discount_toman=?,tax_bps=?,tax_toman=?,shipping_toman=?,other_charges_toman=?,total_toman=?,payment_method=?,payment_terms=?,notes=?,updated_at=?,version=version+1
+            WHERE tenant_id=? AND id=? AND status='draft'`, params: [...invoiceHeaderParams(v).slice(0, 12), v.paymentMethod, v.paymentTerms, v.notes, now, ctx.tenant.id, id] },
           { sql: 'DELETE FROM sales_invoice_items WHERE tenant_id=? AND invoice_id=?', params: [ctx.tenant.id, id] },
           ...invoiceItemStatements(ctx.tenant.id, id, v.lines, now),
           await audit(meta, ctx, 'sales.invoice_draft_update', 'sales_invoice', id,
-            { totalToman: Number(before.total_toman), customerId: before.customer_id },
-            { totalToman: v.totals.totalToman, customerId: v.customer.id, itemCount: v.lines.length })]);
+            { totalToman: Number(before.total_toman), customerId: before.customer_id, paymentMethod: before.payment_method },
+            { totalToman: v.totals.totalToman, customerId: v.customer.id, paymentMethod: v.paymentMethod, itemCount: v.lines.length })]);
         return json({ ok: true, item: mapInvoice(await getInvoice(ctx.tenant.id, id)), items: await invoiceItems(ctx.tenant.id, id),
           message: 'پیش‌نویس فاکتور فروش ویرایش شد' });
       }
       if (req.method === 'POST' && invoiceActionMatch && invoiceActionMatch[2] === 'finalize') {
-        const body = await readJson(req); requireObject(body, []);
-        return finalizeInvoice(ctx, meta, decodeURIComponent(invoiceActionMatch[1]));
+        const body = await readJson(req);
+        requireObject(body, ['chequeNumber','chequeBankName','chequeDueDate']);
+        const chequeOpts = body.chequeNumber ? { chequeNumber: body.chequeNumber, chequeBankName: body.chequeBankName, chequeDueDate: body.chequeDueDate } : null;
+        return finalizeInvoice(ctx, meta, decodeURIComponent(invoiceActionMatch[1]), chequeOpts);
       }
       if (req.method === 'POST' && invoiceActionMatch && invoiceActionMatch[2] === 'cancel') {
         const body = await readJson(req); requireObject(body, ['reason']);
