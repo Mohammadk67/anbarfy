@@ -832,6 +832,21 @@ export function createSales(deps) {
           }
         }
         const v = await validateInvoiceInput(ctx, body);
+        if (body.finalize) {
+          for (const item of v.lines) {
+            const balance = await db.first('SELECT qty_milli FROM stock_balances WHERE tenant_id=? AND product_id=? AND warehouse_id=?',
+              [ctx.tenant.id, item.productId, v.warehouse.id]);
+            const available = Number(balance?.qty_milli || 0);
+            if (available < item.qtyMilli) {
+              err(409, 'insufficient_stock', `موجودی ${item.productName} در انبار انتخاب‌شده فقط ${qtyText(available)} ${item.unitName} است و فروش ${qtyText(item.qtyMilli)} ممکن نیست؛ موجودی منفی ساخته نمی‌شود`);
+            }
+          }
+          const creditLimit = Number(v.customer.credit_limit_toman || 0);
+          const balanceAfter = Number(v.customer.balance_toman || 0) + Number(v.totals.totalToman);
+          if (creditLimit > 0 && balanceAfter > creditLimit) {
+            err(409, 'credit_limit', `با این فاکتور مانده مشتری به ${faDigits(groupFa(balanceAfter))} تومان می‌رسد و از سقف اعتبار ${faDigits(groupFa(creditLimit))} تومان او بیشتر می‌شود؛ اول سقف اعتبار را در پرونده مشتری به‌روز کنید یا دریافت ثبت کنید`);
+          }
+        }
         const id = uuid();
         const stmts = [{ sql: `INSERT INTO sales_invoices(tenant_id,id,customer_id,warehouse_id,status,invoice_date,due_date,subtotal_toman,line_discount_toman,document_discount_toman,tax_bps,tax_toman,shipping_toman,other_charges_toman,total_toman,payment_terms,notes,client_request_id,version,created_by,created_at,updated_at)
           VALUES (?,?,?,?,'draft',?,?,?,?,?,?,?,?,?,?,?,?,?,1,?,?,?)`,
