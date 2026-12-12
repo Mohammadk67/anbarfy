@@ -1,3 +1,4 @@
+import { SecurityCore } from './src/securityCore.js';
 // ============================================================
 // _worker.js — Backend API برای دیارگستر
 // Cloudflare Workers + D1
@@ -109,6 +110,24 @@ async function sendTelegramBackup(env, toAll) {
 async function handleRestore(request, env) {
   const user = await getAuthUser(request, env);
   if (!user) return err('احراز هویت نشده', 401);
+
+  const sec = new SecurityCore(env.DB, {
+    tenantId: user.tenant_id || 'default-tenant',
+    userId: user.id,
+    role: user.role
+  });
+
+  if (path === '/api/audit-logs' && method === 'GET') {
+    try {
+      const logs = await sec.executeQuery(
+        'audit:read',
+        'SELECT * FROM audit_logs WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 100'
+      );
+      return json({ ok: true, results: logs.results || [] });
+    } catch (e) {
+      return err(e.message, 403);
+    }
+  }
   if (user.role !== 'owner' && user.role !== 'admin') {
     return err('فقط مالک یا مدیر می‌تواند بازیابی کند', 403);
   }
@@ -304,7 +323,7 @@ async function getAuthUser(request, env) {
   if (!payload || !payload.sub) return null;
 
   const user = await env.DB.prepare(
-    `SELECT id, email, full_name, role, is_active, access_expires_at FROM profiles WHERE id = ? AND deleted_at IS NULL`
+    `SELECT id, email, full_name, role, tenant_id, is_active, access_expires_at FROM profiles WHERE id = ? AND deleted_at IS NULL`
   ).bind(payload.sub).first();
 
   if (!user) return null;
@@ -357,6 +376,24 @@ async function handleLogin(request, env) {
 async function handleMe(request, env) {
   const user = await getAuthUser(request, env);
   if (!user) return err('احراز هویت نشده', 401);
+
+  const sec = new SecurityCore(env.DB, {
+    tenantId: user.tenant_id || 'default-tenant',
+    userId: user.id,
+    role: user.role
+  });
+
+  if (path === '/api/audit-logs' && method === 'GET') {
+    try {
+      const logs = await sec.executeQuery(
+        'audit:read',
+        'SELECT * FROM audit_logs WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 100'
+      );
+      return json({ ok: true, results: logs.results || [] });
+    } catch (e) {
+      return err(e.message, 403);
+    }
+  }
   return json({ user });
 }
 
@@ -570,6 +607,24 @@ async function handleApi(request, env) {
   const user = await getAuthUser(request, env);
   if (!user) return err('احراز هویت نشده', 401);
 
+  const sec = new SecurityCore(env.DB, {
+    tenantId: user.tenant_id || 'default-tenant',
+    userId: user.id,
+    role: user.role
+  });
+
+  if (path === '/api/audit-logs' && method === 'GET') {
+    try {
+      const logs = await sec.executeQuery(
+        'audit:read',
+        'SELECT * FROM audit_logs WHERE tenant_id = ? ORDER BY created_at DESC LIMIT 100'
+      );
+      return json({ ok: true, results: logs.results || [] });
+    } catch (e) {
+      return err(e.message, 403);
+    }
+  }
+
   if (path === '/api/sync' && method === 'GET') return handleSync(request, env);
   if (path === '/api/restore' && method === 'POST') return handleRestore(request, env);
   if (path === '/api/backup/telegram' && method === 'POST') {
@@ -583,10 +638,32 @@ async function handleApi(request, env) {
     const table = tableMatch[1];
     const action = tableMatch[2];
 
-    if (method === 'GET' || action === 'select') return handleSelect(request, env, table);
-    if (method === 'POST' && (action === 'upsert' || action === 'insert')) return handleUpsert(request, env, table);
-    if (method === 'POST' && action === 'update') return handleUpdate(request, env, table);
-    if (method === 'POST' && action === 'delete') return handleDelete(request, env, table);
+    try {
+      if (method === 'GET' || action === 'select') {
+        sec.authorize('inventory:read');
+        return handleSelect(request, env, table);
+      }
+      if (method === 'POST' && (action === 'upsert' || action === 'insert')) {
+        sec.authorize('inventory:write');
+        const res = await handleUpsert(request, env, table);
+        if (res.status < 400) await sec.logAudit('UPSERT', table, null, { path });
+        return res;
+      }
+      if (method === 'POST' && action === 'update') {
+        sec.authorize('inventory:write');
+        const res = await handleUpdate(request, env, table);
+        if (res.status < 400) await sec.logAudit('UPDATE', table, null, { path });
+        return res;
+      }
+      if (method === 'POST' && action === 'delete') {
+        sec.authorize('inventory:write');
+        const res = await handleDelete(request, env, table);
+        if (res.status < 400) await sec.logAudit('DELETE', table, null, { path });
+        return res;
+      }
+    } catch (e) {
+      return err(e.message, 403);
+    }
   }
 
   return err('مسیر پیدا نشد: ' + path, 404);

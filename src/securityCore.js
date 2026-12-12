@@ -2,6 +2,7 @@ const ROLE_PERMISSIONS = {
   OWNER: ['*'],
   ADMIN: ['inventory:read', 'inventory:write', 'audit:read', 'users:manage'],
   WAREHOUSE_KEEPER: ['inventory:read', 'inventory:write'],
+  USER: ['inventory:read', 'inventory:write'],
   VIEWER: ['inventory:read']
 };
 
@@ -13,7 +14,7 @@ export class SecurityCore {
     this.db = db;
     this.tenantId = context.tenantId;
     this.userId = context.userId;
-    this.role = context.role;
+    this.role = String(context.role).toUpperCase();
   }
 
   authorize(permission) {
@@ -23,7 +24,7 @@ export class SecurityCore {
     }
   }
 
-  async logAudit(action, entity, entityId, payload = {}) {
+  async logAudit(action, entity, entityId = null, payload = {}) {
     const id = crypto.randomUUID();
     await this.db.prepare(
       `INSERT INTO audit_logs (id, tenant_id, user_id, action, entity, entity_id, payload)
@@ -34,7 +35,7 @@ export class SecurityCore {
       this.userId,
       action,
       entity,
-      entityId,
+      entityId ? String(entityId) : null,
       JSON.stringify(payload)
     ).run();
   }
