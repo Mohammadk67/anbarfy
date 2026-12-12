@@ -8,7 +8,7 @@ import { appJs } from '../src/ui.js';
 import { faDigits, groupFa, formatMoneyFa, stripMoneyText, jalaliText, jalaliShort, jalaliYearKey, amountInWordsToman, isValidSheba } from '../src/format.js';
 
 const fontAssets = { get: async key => Buffer.from(key.includes('arabic') ? vazirmatnArabicWoff2Base64 : vazirmatnLatinWoff2Base64, 'base64') };
-const migration = ['0001_stage1.sql', '0002_stage2_onboarding.sql', '0003_stage3_inventory.sql', '0004_stage3_corrections.sql', '0005_stage4_purchases.sql', '0006_stage4_ai.sql', '0007_stage4_scoped_locks.sql', '0008_stage5_sales.sql', '0009_stage5_cheque_request_id.sql']
+const migration = ['0001_stage1.sql', '0002_stage2_onboarding.sql', '0003_stage3_inventory.sql', '0004_stage3_corrections.sql', '0005_stage4_purchases.sql', '0006_stage4_ai.sql', '0007_stage4_scoped_locks.sql', '0008_stage5_sales.sql', '0009_stage5_cheque_request_id.sql', '0011_phase1_customer_messengers.sql']
   .map(f => fs.readFileSync(new URL('../migrations/' + f, import.meta.url), 'utf8')).join('\n');
 const setupHash = '2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824';
 
@@ -402,7 +402,7 @@ test('stage 5 sales customers receipts cheques reminders settings formal invoice
   }
 
   // Mobile structure and section colors: sales nav and section, formal invoice A4 styles, grouped money in the client.
-  r = await call(app, '/assets/app.css?v=20261211-stage5-nav2');
+  r = await call(app, '/assets/app.css?v=20261212-phase1-df3');
   assert.match(r.data, /@media\(max-width:760px\)/);
   assert.match(r.data, /\.section-sales\{--accent:#c026d3/);
   assert.match(r.data, /\.section-home\{--accent:#1d4ed8/);
@@ -412,7 +412,7 @@ test('stage 5 sales customers receipts cheques reminders settings formal invoice
   assert.match(r.data, /\.section-warehouses\{--accent:#0369a1/);
   assert.match(r.data, /\.invoice/);
   assert.match(r.data, /@media print/);
-  r = await call(app, '/assets/app.js?v=20261211-stage5-nav2');
+  r = await call(app, '/assets/app.js?v=20261212-phase1-df3');
   assert.match(r.data, /item\('sales','receiptText','فروش'\)/);
   assert.match(r.data, /فروش و مشتری/);
   assert.match(r.data, /sale-tabs/);
@@ -420,9 +420,9 @@ test('stage 5 sales customers receipts cheques reminders settings formal invoice
   assert.match(r.data, /۳۰۰٬۰۰۰/);
   assert.doesNotMatch(r.data, /toLocaleString\('en-US'\)/);
   r = await call(app, '/app');
-  assert.match(r.data, /محیط آزمایشی مرحله ۵/);
+  assert.doesNotMatch(r.data, /محیط آزمایشی مرحله ۵/);
   r = await call(app, '/admin');
-  assert.match(r.data, /محیط آزمایشی مرحله ۵/);
+  assert.doesNotMatch(r.data, /محیط آزمایشی مرحله ۵/);
 });
 
 test('served client JavaScript parses as a classic script', () => {

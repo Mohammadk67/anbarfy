@@ -249,18 +249,18 @@ test('stage 4 suppliers purchases payments returns ledger isolation admin and mo
     assert.ok(actions.includes(action), action);
   }
 
-  r = await call(app, '/assets/app.css?v=20261211-stage5-nav2');
+  r = await call(app, '/assets/app.css?v=20261212-phase1-df3');
   assert.match(r.data, /@media\(max-width:760px\)/);
   assert.match(r.data, /\.app-nav,\.admin-tabs\{position:fixed/);
   assert.match(r.data, /safe-area-inset-bottom/);
   assert.match(r.data, /\.sticky-actions/);
-  r = await call(app, '/assets/app.js?v=20261211-stage5-nav2');
+  r = await call(app, '/assets/app.js?v=20261212-phase1-df3');
   assert.match(r.data, /item\('purchases','truck','خرید'\)/);
   assert.match(r.data, /purchase-tabs/);
   assert.match(r.data, /این سند داخلی انبار است و صورت‌حساب رسمی مالیاتی نیست/);
   assert.match(r.data, /خرید و تأمین‌کننده همین کسب‌وکار/);
   r = await call(app, '/admin');
-  assert.match(r.data, /محیط آزمایشی مرحله ۵/);
+  assert.doesNotMatch(r.data, /محیط آزمایشی مرحله ۵/);
 });
 
 test('served client JavaScript parses as a classic script', () => {

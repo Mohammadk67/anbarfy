@@ -167,8 +167,16 @@ export function createSales(deps) {
     (SELECT COUNT(*) FROM sales_invoices i WHERE i.tenant_id=c.tenant_id AND i.customer_id=c.id AND i.status='finalized') finalized_sales,
     (SELECT COALESCE(SUM(i.total_toman),0) FROM sales_invoices i WHERE i.tenant_id=c.tenant_id AND i.customer_id=c.id AND i.status='finalized') finalized_total
     FROM customers c`;
+  function normalizeMessengerId(value, label) {
+    if (value === undefined || value === null || String(value).trim() === '') return null;
+    const cleaned = cleanText(String(value).trim().replace(/^@+/, ''), 2, 64, label);
+    if (!/^[a-zA-Z0-9_.-]+$/.test(cleaned)) err(400, 'validation', `${label} فقط می‌تواند شامل حروف انگلیسی، عدد و خط زیر باشد`);
+    return cleaned;
+  }
   const mapCustomer = r => ({ id: r.id, name: r.name, phone: r.phone, city: r.city, address: r.address,
     economicCode: r.economic_code, nationalId: r.national_id,
+    telegramId: r.telegram_id || null, rubikaId: r.rubika_id || null,
+    isSystemDefault: Boolean(r.is_system_default),
     creditLimitToman: Number(r.credit_limit_toman || 0), notes: r.notes, status: r.status,
     balanceToman: Number(r.balance_toman || 0), finalizedSales: Number(r.finalized_sales || 0),
     finalizedTotalToman: Number(r.finalized_total || 0), version: r.version,
@@ -186,6 +194,8 @@ export function createSales(deps) {
       economicCode: optionalText(normalizeDigits(body.economicCode ?? ''), 30, 'کد اقتصادی'),
       nationalId: optionalText(normalizeDigits(body.nationalId ?? ''), 30, 'شناسه ملی'),
       creditLimitToman: parseMoney(body.creditLimitToman, 'سقف اعتبار مشتری'),
+      telegramId: normalizeMessengerId(body.telegramId, 'آیدی تلگرام'),
+      rubikaId: normalizeMessengerId(body.rubikaId, 'آیدی روبیکا'),
       notes: optionalText(body.notes, 1000, 'توضیح')
     };
   }
@@ -602,7 +612,7 @@ export function createSales(deps) {
 
       if (req.method === 'GET' && path === '/api/sales/bootstrap') {
         const [customers, products, warehouses, summary] = await Promise.all([
-          db.all(`${customerSql} WHERE c.tenant_id=? ORDER BY c.status,c.normalized_name`, [ctx.tenant.id]),
+          db.all(`${customerSql} WHERE c.tenant_id=? ORDER BY c.is_system_default DESC,c.status,c.normalized_name`, [ctx.tenant.id]),
           db.all(`SELECT p.id,p.name,p.code,p.barcode,p.sale_price_toman,p.purchase_price_toman,p.status,u.name unit_name,
             COALESCE((SELECT SUM(b.qty_milli) FROM stock_balances b WHERE b.tenant_id=p.tenant_id AND b.product_id=p.id),0) total_qty_milli
             FROM products p JOIN units u ON u.tenant_id=p.tenant_id AND u.id=p.unit_id
@@ -720,7 +730,7 @@ export function createSales(deps) {
       }
       if (req.method === 'POST' && path === '/api/sales/customers') {
         const body = await readJson(req);
-        requireObject(body, ['name','phone','city','address','economicCode','nationalId','creditLimitToman','notes','openingBalanceToman','clientRequestId']);
+        requireObject(body, ['name','phone','city','address','economicCode','nationalId','telegramId','rubikaId','creditLimitToman','notes','openingBalanceToman','clientRequestId']);
         const requestId = clientRequestId(body);
         if (requestId) {
           const existing = await db.first(`${customerSql} WHERE c.tenant_id=? AND c.client_request_id=?`, [ctx.tenant.id, requestId]);
@@ -733,14 +743,26 @@ export function createSales(deps) {
           ? 'مشتری‌ای با همین نام بایگانی شده است و از فهرست بایگانی آن را دوباره فعال کنید'
           : 'مشتری‌ای با همین نام از قبل وجود دارد');
         const id = uuid();
-        const stmts = [{ sql: `INSERT INTO customers(tenant_id,id,name,normalized_name,phone,city,address,economic_code,national_id,credit_limit_toman,notes,status,client_request_id,version,created_at,updated_at)
-          VALUES (?,?,?,?,?,?,?,?,?,?,?,'active',?,1,?,?)`, params: [ctx.tenant.id, id, input.name, normalizeName(input.name), input.phone, input.city,
-          input.address, input.economicCode, input.nationalId, input.creditLimitToman, input.notes, requestId, now, now] }];
+        const stmts = [{ sql: `INSERT INTO customers(tenant_id,id,name,normalized_name,phone,city,address,economic_code,national_id,telegram_id,rubika_id,credit_limit_toman,notes,status,client_request_id,version,created_at,updated_at)
+          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,'active',?,1,?,?)`, params: [ctx.tenant.id, id, input.name, normalizeName(input.name), input.phone, input.city,
+          input.address, input.economicCode, input.nationalId, input.telegramId, input.rubikaId, input.creditLimitToman, input.notes, requestId, now, now] }];
         const openingStmt = customerLedgerStatement(ctx, id, 'opening', opening, 'customer', id, today(), 'مانده اول دوره مشتری', now);
         if (openingStmt) stmts.push(openingStmt);
         stmts.push(await audit(meta, ctx, 'sales.customer_create', 'customer', id, null, { ...input, openingBalanceToman: opening, status: 'active' }));
         await db.batch(stmts);
         return json({ ok: true, item: mapCustomer(await getCustomer(ctx.tenant.id, id)), message: 'مشتری ثبت شد' }, 201);
+      }
+      if (req.method === 'POST' && path === '/api/sales/customers/ensure-default') {
+        const existing = await db.first(`${customerSql} WHERE c.tenant_id=? AND c.is_system_default=1`, [ctx.tenant.id]);
+        if (existing) return json({ ok: true, item: mapCustomer(existing), created: false });
+        const id = uuid();
+        const defName = 'مشتری عمومی (گذری)';
+        await db.batch([
+          { sql: `INSERT INTO customers(tenant_id,id,name,normalized_name,credit_limit_toman,is_system_default,status,version,created_at,updated_at)
+            VALUES (?,?,?,?,0,1,'active',1,?,?)`, params: [ctx.tenant.id, id, defName, normalizeName(defName), now, now] },
+          await audit(meta, ctx, 'sales.customer_create', 'customer', id, null, { name: defName, isSystemDefault: true, status: 'active' })
+        ]);
+        return json({ ok: true, item: mapCustomer(await getCustomer(ctx.tenant.id, id)), created: true, message: 'پروفایل مشتری عمومی آماده شد' }, 201);
       }
       const customerMatch = path.match(/^\/api\/sales\/customers\/([^/]+)$/);
       const customerStatusMatch = path.match(/^\/api\/sales\/customers\/([^/]+)\/status$/);
@@ -763,15 +785,15 @@ export function createSales(deps) {
       }
       if (req.method === 'PUT' && customerMatch) {
         const body = await readJson(req);
-        requireObject(body, ['name','phone','city','address','economicCode','nationalId','creditLimitToman','notes']);
+        requireObject(body, ['name','phone','city','address','economicCode','nationalId','telegramId','rubikaId','creditLimitToman','notes']);
         const id = decodeURIComponent(customerMatch[1]);
         const before = await getCustomer(ctx.tenant.id, id);
         const input = customerInput(body);
         const duplicate = await db.first('SELECT id FROM customers WHERE tenant_id=? AND normalized_name=? AND id<>?', [ctx.tenant.id, normalizeName(input.name), id]);
         if (duplicate) err(409, 'duplicate', 'مشتری دیگری با همین نام وجود دارد');
-        await db.batch([{ sql: `UPDATE customers SET name=?,normalized_name=?,phone=?,city=?,address=?,economic_code=?,national_id=?,credit_limit_toman=?,notes=?,updated_at=?,version=version+1
+        await db.batch([{ sql: `UPDATE customers SET name=?,normalized_name=?,phone=?,city=?,address=?,economic_code=?,national_id=?,telegram_id=?,rubika_id=?,credit_limit_toman=?,notes=?,updated_at=?,version=version+1
           WHERE tenant_id=? AND id=?`, params: [input.name, normalizeName(input.name), input.phone, input.city, input.address, input.economicCode,
-          input.nationalId, input.creditLimitToman, input.notes, now, ctx.tenant.id, id] },
+          input.nationalId, input.telegramId, input.rubikaId, input.creditLimitToman, input.notes, now, ctx.tenant.id, id] },
           await audit(meta, ctx, 'sales.customer_update', 'customer', id, mapCustomer(before), input)]);
         return json({ ok: true, item: mapCustomer(await getCustomer(ctx.tenant.id, id)), message: 'مشتری ویرایش شد' });
       }
@@ -780,6 +802,7 @@ export function createSales(deps) {
         if (!['active', 'archived'].includes(body.status)) err(400, 'validation', 'وضعیت مشتری معتبر نیست');
         const id = decodeURIComponent(customerStatusMatch[1]);
         const before = await getCustomer(ctx.tenant.id, id);
+        if (before.is_system_default && body.status === 'archived') err(409, 'invalid_state', 'مشتری عمومی پیش‌فرض سیستم است و قابل بایگانی نیست');
         await db.batch([{ sql: 'UPDATE customers SET status=?,updated_at=?,version=version+1 WHERE tenant_id=? AND id=?', params: [body.status, now, ctx.tenant.id, id] },
           await audit(meta, ctx, 'sales.customer_status', 'customer', id, { status: before.status, balanceToman: Number(before.balance_toman) }, { status: body.status })]);
         return json({ ok: true, item: mapCustomer(await getCustomer(ctx.tenant.id, id)),

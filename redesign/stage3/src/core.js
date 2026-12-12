@@ -95,7 +95,7 @@ function cleanText(value, min, max, label) {
 }
 function requireObject(body, allowed) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) throw new HttpError(400, 'validation', 'داده ارسالی معتبر نیست');
-  for (const k of Object.keys(body)) if (!allowed.includes(k)) throw new HttpError(400, 'validation', 'فیلد ناشناخته ارسال شده است');
+  for (const k of Object.keys(body)) if (!allowed.includes(k)) throw new HttpError(400, 'validation', `فیلد ناشناخته ارسال شده است: ${k}`);
 }
 function accessState(tenant, now) {
   if (!tenant) return 'expired';
