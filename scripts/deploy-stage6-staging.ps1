@@ -72,7 +72,7 @@ $log.Add("`n=== 3. D1 MIGRATION 0010 ===")
 $log.Add($mRes.Output)
 
 # 4. Deploy Worker to staging domain (serves BOTH /app and /admin)
-$dRes = Run-Step "npx wrangler deploy" 62 88 "Deploying staging worker..." "$PWD\redesign\stage3"
+$dRes = Run-Step "npx wrangler deploy -c `"$PWD\redesign\stage3\wrangler.toml`"" 62 88 "Deploying staging worker..." "$PWD\redesign\stage3"
 $log.Add("`n=== 4. CLOUDFLARE STAGING DEPLOY ===")
 $log.Add($dRes.Output)
 
@@ -87,7 +87,11 @@ $tamper  = Run-Step "npx wrangler d1 execute anbar-redesign-stage1-staging-db --
 $log.Add("`n=== 5. LIVE VERIFICATION (STAGING /app & /admin) ===")
 $log.Add("GET /      : $cRoot")
 $log.Add("GET /app   : $cApp")
+$jsLive = try { (Invoke-WebRequest -Uri "$base/assets/app.js" -UseBasicParsing -TimeoutSec 15).Content } catch { "" }
+$hasTehran = $jsLive.Contains("Asia/Tehran")
+$hasRefresh = $jsLive.Contains("refresh-audit")
 $log.Add("GET /admin : $cAdmin")
+$log.Add("STAGING LIVE CODE CHECK -> Asia/Tehran: $hasTehran | refresh-audit: $hasRefresh")
 $log.Add("`n=== 6. D1 TAMPER TEST (MUST FAIL WITH SECURITY VIOLATION) ===")
 $tamperUpd = Run-Step "npx wrangler d1 execute anbar-redesign-stage1-staging-db --remote --command `"UPDATE audit_events SET action = 'TAMPERED' WHERE seq = 1;`"" 95 99 "Testing D1 UPDATE lock..." "$PWD\redesign\stage3"
 $log.Add("--- DELETE TEST ---")
