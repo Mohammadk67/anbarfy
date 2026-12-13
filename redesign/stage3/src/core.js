@@ -363,7 +363,8 @@ export function createApp(options) {
   const purchases = createPurchases({ db, HttpError, requireCustomer, withLock, auditStatement,
     readJson, requireObject, cleanText, normalizeDigits, uuid, nowFn, json });
   const sales = createSales({ db, HttpError, requireCustomer, withLock, auditStatement,
-    readJson, readJsonLarge: req => readJson(req, 524288), requireObject, cleanText, normalizeDigits, uuid, nowFn, json });
+    readJson, readJsonLarge: req => readJson(req, 524288), requireObject, cleanText, normalizeDigits, uuid, nowFn, json,
+    cipher, fetchFn: options.fetchFn || ((...a) => globalThis.fetch(...a)) });
   const ai = createAi({ db, HttpError, requireCustomer, withLock, auditStatement, audit,
     readJson, requireObject, uuid, nowFn, json, accessState, sha256, stable, ai: options.ai || null });
 

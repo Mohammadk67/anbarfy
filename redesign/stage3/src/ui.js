@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261214-phase2-df14';
+export const ASSET_VERSION = '20261214-phase3-df15';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -170,7 +170,7 @@ details.panel{border:1px solid #dfe5ea;border-radius:14px;padding:14px;margin:14
 .product-card img{width:100%;height:170px;object-fit:cover;border-radius:12px;background:#eef2f5}
 .product-photo-placeholder{height:120px;display:flex;align-items:center;justify-content:center;background:#f0f5f3;border-radius:12px;color:#087f6f}.product-photo-placeholder .icon{width:42px;height:42px}
 .stock-list{display:grid;gap:6px;margin:10px 0}.stock-list div{display:flex;justify-content:space-between;gap:10px;background:#f7f9fa;border-radius:9px;padding:6px 10px}
-.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}.scan-quick-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.scan-quick-input{flex:1 1 170px;min-width:140px;margin:0}.scan-card{border:1px solid #cbd5e1;border-radius:14px;padding:8px;margin:8px 0;background:#0f172a;color:#fff;display:grid;gap:8px}.scan-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:0 4px}.scan-feedback{font-size:.84rem;text-align:center}
+.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}.scan-quick-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.scan-quick-input{flex:1 1 170px;min-width:140px;margin:0}.scan-card{border:1px solid #cbd5e1;border-radius:14px;padding:8px;margin:8px 0;background:#0f172a;color:#fff;display:grid;gap:8px}.scan-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:0 4px}.scan-feedback{font-size:.84rem;text-align:center}.bot-wiz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:10px}.bot-card{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff;display:grid;gap:8px}.bot-card h4{margin:0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.96rem}.bot-steps{margin:0;padding-right:18px;font-size:.81rem;color:#475569;line-height:1.75}.bot-err{margin:0;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#b42318;font-size:.82rem}.send-composer{margin-top:10px;padding:10px;border:1px solid #bfdbfe;border-radius:12px;background:#f8fafc;display:grid;gap:8px}
 .mini-form{display:grid;gap:9px;margin-top:10px;text-align:right}.mini-form label{display:grid;gap:4px;font-weight:650}.mini-form input,.mini-form select{width:100%;border:1px solid #bfcbd5;border-radius:10px;padding:9px;font:inherit}
 .stock-box{border:2px solid #087f6f;background:#eaf7f3;border-radius:16px;padding:16px;margin:4px 0}.stock-box h3{text-align:center;margin:0 0 10px}.stock-total{font-size:1.25rem;text-align:center;font-weight:900;color:#075e54}
 .quick-category{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;margin-top:8px}.quick-category label{display:grid;gap:5px;font-weight:650}
@@ -1420,6 +1420,7 @@ if(page==='app'){
   $$('[data-remove-return-line]').forEach(b=>b.addEventListener('click',()=>{returnLines=readReturnLines();returnLines.splice(Number(b.dataset.removeReturnLine),1);$('#return-lines').innerHTML=returnLineRows();bindReturnLineButtons()}));
  }
  let sal=null,salTab='invoices',salInvoices=[],salProformas=[],salCustomers=[],salReceipts=[],salCheques=[],salReturns=[],salReminders=[],salDeliveries=[],salSettings=null;
+ let salBots={telegram:null,rubika:null};
  let editingCustomer=null,customerDetail=null,editingSale=null,saleLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];
  let editingProforma=null;
  let editingSaleReturn=null,saleReturnDetail=null,saleReturnLines=[{originalItemId:'',quantity:'1'}];
@@ -1668,7 +1669,7 @@ if(page==='app'){
   +'<label>توضیح<textarea name="notes" maxlength="1000" rows="2">'+esc(e.notes||'')+'</textarea></label></details>'
   +'<div id="sale-total-bar" class="sale-total-bar"><div class="sale-total-grand"><span>مبلغ نهایی قابل پرداخت</span><b>'+moneyFa(t.grand)+'</b></div></div>'
   +'<div class="actions sticky-actions"><button class="button secondary" type="submit" data-finalize="0">ثبت پیش‌نویس</button><button class="button" type="submit" data-finalize="1">'+icon('check')+'ثبت و نهایی‌سازی</button>'+(editingSale?'<button class="button secondary" type="button" id="cancel-edit-sale">لغو ویرایش</button>':'')+'</div></form></details>';
-  const list=salInvoices.length?'<div class="compact-grid">'+salInvoices.map(x=>'<article class="compact-card"><h3>'+esc(x.displayNumber)+' <span class="pill '+(x.status==='finalized'?'ok':x.status==='cancelled'?'bad':'warn')+'">'+docStatusFa(x.status)+'</span> '+pmBadge(x)+'</h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>'+esc(x.warehouseName)+'</span><span>'+esc(x.jalaliDate)+'</span><span>'+esc(x.paymentMethodLabel||'')+'</span></div><p><b>'+moneyFa(x.totalToman)+'</b></p>'+(x.status==='finalized'?(x.openToman===0?'<p><span class="pill ok">تسویه‌شده</span></p>':'<p>مانده باز فاکتور: <b>'+moneyFa(x.openToman)+'</b></p>'):'')+'<div class="item-actions"><button class="button secondary small" data-sale-detail="'+esc(x.id)+'">جزئیات</button><button class="button secondary small" data-formal-sale="'+esc(x.id)+'">مشاهده و PDF</button>'+(x.status==='draft'?'<button class="button secondary small" data-edit-sale="'+esc(x.id)+'">ویرایش</button><button class="button small" data-finalize-sale="'+esc(x.id)+'">نهایی‌سازی</button>':'')+(x.status==='finalized'?'<button class="button secondary small" data-return-sale="'+esc(x.id)+'">برگشت فروش</button>'+(x.openToman>0?'<button class="button secondary small" data-receipt-customer="'+esc(x.customerId)+'">ثبت دریافت</button>':''):'')+(x.status!=='cancelled'?'<button class="button danger small" data-cancel-sale="'+esc(x.id)+'">لغو با دلیل</button>':'')+'</div><div id="sale-detail-'+esc(x.id)+'"></div></article>').join('')+'</div>':'<p class="message">فاکتور فروشی با این جست‌وجو پیدا نشد</p>';
+  const list=salInvoices.length?'<div class="compact-grid">'+salInvoices.map(x=>'<article class="compact-card"><h3>'+esc(x.displayNumber)+' <span class="pill '+(x.status==='finalized'?'ok':x.status==='cancelled'?'bad':'warn')+'">'+docStatusFa(x.status)+'</span> '+pmBadge(x)+'</h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>'+esc(x.warehouseName)+'</span><span>'+esc(x.jalaliDate)+'</span><span>'+esc(x.paymentMethodLabel||'')+'</span></div><p><b>'+moneyFa(x.totalToman)+'</b></p>'+(x.status==='finalized'?(x.openToman===0?'<p><span class="pill ok">تسویه‌شده</span></p>':'<p>مانده باز فاکتور: <b>'+moneyFa(x.openToman)+'</b></p>'):'')+'<div class="item-actions"><button class="button secondary small" data-sale-detail="'+esc(x.id)+'">جزئیات</button><button class="button secondary small" data-formal-sale="'+esc(x.id)+'">مشاهده و PDF</button>'+(x.status==='finalized'?'<button class="button secondary small" data-quick-send-sale="'+esc(x.id)+'">ارسال پیام‌رسان</button>':'')+(x.status==='draft'?'<button class="button secondary small" data-edit-sale="'+esc(x.id)+'">ویرایش</button><button class="button small" data-finalize-sale="'+esc(x.id)+'">نهایی‌سازی</button>':'')+(x.status==='finalized'?'<button class="button secondary small" data-return-sale="'+esc(x.id)+'">برگشت فروش</button>'+(x.openToman>0?'<button class="button secondary small" data-receipt-customer="'+esc(x.customerId)+'">ثبت دریافت</button>':''):'')+(x.status!=='cancelled'?'<button class="button danger small" data-cancel-sale="'+esc(x.id)+'">لغو با دلیل</button>':'')+'</div><div id="sale-detail-'+esc(x.id)+'"></div></article>').join('')+'</div>':'<p class="message">فاکتور فروشی با این جست‌وجو پیدا نشد</p>';
   return form+list;
  }
  function proformasHtml(){
@@ -1846,32 +1847,90 @@ if(page==='app'){
   +(st.hasStamp?'<p class="muted" style="text-align:center">مهر شرکت ثبت شده است ('+faDigits(st.stampByteSize)+' بایت) و در کادر مهر و امضای فروشنده روی فاکتور و PDF دیده می‌شود</p><p style="text-align:center"><img src="/api/sales/settings/stamp?t='+Date.now()+'" alt="مهر شرکت" class="stamp-preview"></p>':'<p class="muted" style="text-align:center">هنوز مهر شرکت ثبت نشده است؛ برای درج خودکار در فاکتور رسمی و PDF، تصویر مهر را بارگذاری کنید</p>')
   +'<label>انتخاب تصویر مهر شرکت (PNG یا JPG)<input name="stamp" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">برای بهترین کیفیت، تصویر با زمینه شفاف (PNG) یا سفید واضح انتخاب کنید (حداکثر ۲۰۰ کیلوبایت)</p>'
   +'<label><input type="checkbox" name="removeStamp" value="1"> حذف مهر فعلی</label></details>'
-  +'<details class="panel" open><summary>ارسال فاکتور و گزارش روزانه (تلگرام و روبیکا)</summary><div class="form-grid">'
+  +'<details class="panel" open><summary>ارسال فاکتور و گزارش روزانه (تلگرام و روبیکا)</summary>'
+  +'<div class="meta" style="margin-bottom:8px">'
+  +'<span>ربات تلگرام: <span class="pill '+(salBots.telegram&&salBots.telegram.lastTestOk?'ok':salBots.telegram&&salBots.telegram.configured?'warn':'bad')+'">'+(salBots.telegram&&salBots.telegram.lastTestOk?'متصل ('+esc(salBots.telegram.botUsername||'تأییدشده')+')':salBots.telegram&&salBots.telegram.configured?'نیاز به تست':'متصل نشده')+'</span></span>'
+  +'<span>ربات روبیکا: <span class="pill '+(salBots.rubika&&salBots.rubika.lastTestOk?'ok':salBots.rubika&&salBots.rubika.configured?'warn':'bad')+'">'+(salBots.rubika&&salBots.rubika.lastTestOk?'متصل ('+esc(salBots.rubika.botUsername||'تأییدشده')+')':salBots.rubika&&salBots.rubika.configured?'نیاز به تست':'متصل نشده')+'</span></span></div>'
+  +'<div class="actions" style="margin:6px 0 10px"><button type="button" class="button secondary small" id="open-bot-wizard">'+icon('settings')+'باز کردن ویزارد اتصال و تست ربات تلگرام و روبیکا</button></div>'
+  +'<div class="form-grid">'
   +'<label>کانال تلگرام<input name="telegramChannel" maxlength="120" dir="ltr" value="'+esc(st.telegramChannel||'')+'" placeholder="مثلاً @shop_channel"></label>'
   +'<label>کانال روبیکا<input name="rubikaChannel" maxlength="120" dir="ltr" value="'+esc(st.rubikaChannel||'')+'"></label>'
   +'<label>ساعت گزارش روزانه<input name="dailyReportTime" type="time" value="'+esc(st.dailyReportTime||'08:00')+'"></label>'
   +'<label>گزارش روزانه فعال باشد<input type="checkbox" name="dailyReportEnabled" value="1" '+(st.dailyReportEnabled?'checked':'')+'></label></div></details></div>'
   +'<div class="wiz-nav" data-wiz-nav></div><div class="actions" data-wiz-submit><button class="button">'+icon('check')+'ثبت تنظیمات</button></div></form></section>';
  }
+ function botStatusPill(b){
+  if(!b||!b.configured)return '<span class="pill">متصل نشده</span>';
+  if(b.lastTestOk||b.status==='verified')return '<span class="pill ok">متصل و تأییدشده</span>';
+  if(b.status==='error')return '<span class="pill bad">خطای اتصال</span>';
+  return '<span class="pill warn">ذخیره‌شده</span>';
+ }
+ function deliveryStatusPill(s){
+  if(s==='sent')return '<span class="pill ok">ارسال‌شده</span>';
+  if(s==='failed')return '<span class="pill bad">ناموفق</span>';
+  if(s==='not_configured')return '<span class="pill bad">ربات تنظیم نشده</span>';
+  return '<span class="pill warn">در صف</span>';
+ }
+ function buildInvoiceDeliveryText(f,inv){
+  const lines=['🧾 فاکتور فروش '+(f.displayNumber||''),'فروشگاه: '+(f.seller.brandName||f.seller.businessName||'')];
+  if(f.seller.phone)lines.push('تلفن فروشگاه: '+faDigits(f.seller.phone));
+  lines.push('مشتری: '+(f.buyer.name||'')+' | تاریخ: '+(f.jalaliIssueDate||''));
+  lines.push('----------------');
+  (f.items||[]).forEach((it,idx)=>{
+   lines.push(faDigits(idx+1)+'. '+it.productName+' — '+qtyFa(it.qtyMilli)+' '+(it.unitName||'')+' × '+moneyFa(it.unitPriceToman)+' = '+moneyFa(it.lineTotalToman));
+  });
+  lines.push('----------------');
+  lines.push('مبلغ نهایی: '+moneyFa(f.totalToman));
+  if(f.paymentMethodLabel)lines.push('نحوه پرداخت: '+f.paymentMethodLabel);
+  if(inv&&inv.openToman===0)lines.push('وضعیت پرداخت: تسویه‌شده ✅');
+  else if(inv&&inv.openToman>0)lines.push('مانده باز فاکتور: '+moneyFa(inv.openToman));
+  if(f.seller.bankAccount)lines.push('حساب / کارت: '+faDigits(f.seller.bankAccount));
+  if(f.seller.sheba)lines.push('شبا: '+f.seller.sheba);
+  return lines.join(String.fromCharCode(10));
+ }
+ function botWizardCard(ch){
+  const isTg=ch==='telegram';
+  const b=(salBots&&salBots[ch])||{configured:false};
+  const fallbackCh=isTg?(salSettings&&salSettings.telegramChannel||''):(salSettings&&salSettings.rubikaChannel||'');
+  const title=isTg?'ربات تلگرام':'ربات روبیکا';
+  const steps=isTg
+   ? '<ol class="bot-steps"><li>در تلگرام به <b>@BotFather</b> پیام دهید و با دستور <code>/newbot</code> یک ربات بسازید.</li><li>توکن دریافتی را در کادر پایین وارد کنید (به‌صورت رمزنگاری‌شده ذخیره می‌شود).</li><li>برای ارسال به کانال، ربات را ادمین کانال کنید؛ برای ارسال به مشتری، مشتری باید یک بار ربات را Start کند.</li></ol>'
+   : '<ol class="bot-steps"><li>در روبیکا از بخش ربات‌ساز، ربات کسب‌وکار خود را بسازید و توکن API آن را کپی کنید.</li><li>توکن و شناسه کانال یا چت پیش‌فرض را وارد کنید و روی «ذخیره و تست اتصال زنده» بزنید.</li><li>ربات را در کانال مقصد مدیر کنید تا ارسال فاکتور بدون خطا انجام شود.</li></ol>';
+  return '<article class="bot-card"><h4><span>'+title+(b.botUsername?' <small dir="ltr">('+esc(b.botUsername)+')</small>':'')+'</span>'+botStatusPill(b)+'</h4>'
+   +steps
+   +(b.configured?'<div class="meta"><span>توکن ثبت‌شده: <b dir="ltr">'+esc(b.tokenHint||'••••')+'</b></span>'+(b.botDisplayName?'<span>نام ربات: '+esc(b.botDisplayName)+'</span>':'')+(b.lastTestedAt?'<span>آخرین تست: '+esc(faDate(b.lastTestedAt))+'</span>':'')+'</div>':'')
+   +(b.lastError?'<p class="bot-err">'+esc(b.lastError)+'</p>':'')
+   +'<form class="form" data-bot-form="'+ch+'" style="gap:8px">'
+   +'<label>توکن ربات '+title+(b.configured?' (برای نگه داشتن توکن فعلی خالی بگذارید)':'')+'<input name="botToken" type="password" dir="ltr" autocomplete="off" maxlength="300" placeholder="'+(isTg?'123456:ABC-DEF...':'توکن ربات روبیکا')+'"></label>'
+   +'<label>مقصد پیش‌فرض (کانال یا شناسه چت)<input name="defaultTarget" dir="ltr" maxlength="120" value="'+esc(b.defaultTarget||fallbackCh)+'" placeholder="'+(isTg?'@my_channel یا 123456789':'شناسه کانال یا چت روبیکا')+'"></label>'
+   +(!isTg?'<label>آدرس API روبیکا (پیش‌فرض رسمی)<input name="rubikaApiBase" dir="ltr" maxlength="200" value="'+esc(b.rubikaApiBase||'https://botapi.rubika.ir/v3')+'" placeholder="https://botapi.rubika.ir/v3"></label>':'')
+   +'<div class="actions" style="margin:2px 0"><button class="button small" type="submit">'+icon('check')+'ذخیره و تست اتصال زنده</button>'
+   +(b.configured?'<button class="button secondary small" type="button" data-bot-test="'+ch+'">ارسال پیام تست</button><button class="button danger small" type="button" data-bot-delete="'+ch+'">قطع اتصال</button>':'')
+   +'</div></form></article>';
+ }
  function deliveriesHtml(){
-  const form='<details class="panel" open><summary>'+icon('plus')+' آماده‌سازی ارسال فاکتور یا گزارش روزانه</summary><form id="delivery-form" class="form"><div class="form-grid">'
-  +'<label>نوع ارسال<select name="kind"><option value="invoice">ارسال فاکتور</option><option value="daily_report">گزارش روزانه موجودی</option></select></label>'
-  +'<label>کانال<select name="channel"><option value="telegram">تلگرام</option><option value="rubika">روبیکا</option></select></label>'
-  +'<label>مقصد (کانال یا شناسه)<input name="target" required maxlength="120" value="'+esc(salSettings&&salSettings.telegramChannel?salSettings.telegramChannel:'')+'"></label></div>'
-  +'<label>متن ارسال<textarea name="payloadText" required maxlength="4000" rows="3" placeholder="متن فاکتور یا گزارش روزانه"></textarea></label>'
-  +'<p class="muted" style="text-align:center">این درخواست فقط در صف آماده می‌ماند و ارسال زنده در مرحله هفت فعال می‌شود</p>'
-  +'<div class="actions sticky-actions"><button class="button">'+icon('check')+'ثبت در صف ارسال</button></div></form></details>';
-  const list=salDeliveries.length?'<div class="compact-grid">'+salDeliveries.map(x=>'<article class="compact-card"><h3>'+esc(x.kind==='invoice'?'ارسال فاکتور':'گزارش روزانه')+' - '+(x.channel==='telegram'?'تلگرام':'روبیکا')+' <span class="pill warn">در صف</span></h3><div class="meta"><span>'+esc(x.target)+'</span><span>'+esc(faDate(x.createdAt))+'</span></div><p>'+esc(x.payloadText)+'</p></article>').join('')+'</div>':'<p class="message">درخواستی در صف ارسال نیست</p>';
-  return form+list;
+  const anyReady=Boolean((salBots.telegram&&salBots.telegram.lastTestOk)||(salBots.rubika&&salBots.rubika.lastTestOk));
+  const wizard='<details class="panel" id="bot-wizard-panel" '+(!anyReady?'open':'')+'><summary>'+icon('settings')+' ویزارد اتصال ربات تلگرام و روبیکا '+(anyReady?'<span class="pill ok">آماده ارسال زنده</span>':'<span class="pill warn">نیاز به اتصال</span>')+'</summary>'
+   +'<p class="muted" style="text-align:center;margin:6px 0">توکن ربات هر کسب‌وکار به‌صورت جداگانه و رمزنگاری‌شده روی سرور نگهداری می‌شود و هرگز نمایش داده نمی‌شود.</p>'
+   +'<div class="bot-wiz-grid">'+botWizardCard('telegram')+botWizardCard('rubika')+'</div></details>';
+  const defTg=(salBots.telegram&&salBots.telegram.defaultTarget)||(salSettings&&salSettings.telegramChannel)||'';
+  const form='<details class="panel" open><summary>'+icon('plus')+' ارسال زنده یا ثبت در صف (تلگرام و روبیکا)</summary><form id="delivery-form" class="form"><div class="form-grid">'
+   +'<label>نوع ارسال<select name="kind"><option value="invoice">ارسال فاکتور</option><option value="daily_report">گزارش روزانه موجودی</option></select></label>'
+   +'<label>کانال<select name="channel"><option value="telegram">تلگرام'+(salBots.telegram&&salBots.telegram.configured?' (متصل)':' (متصل نشده)')+'</option><option value="rubika">روبیکا'+(salBots.rubika&&salBots.rubika.configured?' (متصل)':' (متصل نشده)')+'</option></select></label>'
+   +'<label>مقصد (کانال یا شناسه چت)<input name="target" dir="ltr" required maxlength="120" value="'+esc(defTg)+'" placeholder="@channel یا شناسه چت"></label></div>'
+   +'<label>متن ارسال<textarea name="payloadText" required maxlength="4000" rows="3" placeholder="متن فاکتور یا گزارش روزانه"></textarea></label>'
+   +'<div class="actions sticky-actions"><button class="button secondary" type="submit" data-send-now="0">ثبت در صف ارسال</button><button class="button" type="submit" data-send-now="1">'+icon('check')+'ارسال زنده همین الان</button></div></form></details>';
+  const list=salDeliveries.length?'<div class="compact-grid">'+salDeliveries.map(x=>'<article class="compact-card"><h3>'+esc(x.kind==='invoice'?'ارسال فاکتور':'گزارش روزانه')+' - '+(x.channel==='telegram'?'تلگرام':'روبیکا')+' '+deliveryStatusPill(x.status)+'</h3><div class="meta"><span dir="ltr">'+esc(x.target)+'</span><span>'+esc(faDate(x.createdAt))+'</span></div><p style="white-space:pre-line">'+esc(x.payloadText)+'</p>'+(x.error?'<p class="bot-err">'+esc(x.error)+'</p>':'')+(x.status!=='sent'?'<div class="item-actions"><button type="button" class="button small" data-send-delivery="'+esc(x.id)+'">'+(x.status==='failed'?'تلاش مجدد ارسال زنده':'ارسال زنده همین الان')+'</button></div>':'')+'</article>').join('')+'</div>':'<p class="message">درخواستی در صف ارسال نیست</p>';
+  return wizard+form+list;
  }
  async function loadSales(){
   const invoiceParams=new URLSearchParams();if(salFilter.q)invoiceParams.set('q',salFilter.q);if(salFilter.status)invoiceParams.set('status',salFilter.status);if(salFilter.customerId)invoiceParams.set('customerId',salFilter.customerId);
   const customerParams=new URLSearchParams();if(salFilter.q)customerParams.set('q',salFilter.q);if(salFilter.status)customerParams.set('status',salFilter.status);
-  const [boot,invoices,proformas,customers,receipts,cheques,returns,reminders,deliveries,settings]=await Promise.all([
+  const [boot,invoices,proformas,customers,receipts,cheques,returns,reminders,deliveries,settings,messengers]=await Promise.all([
    api('/api/sales/bootstrap'),api('/api/sales/invoices?'+invoiceParams.toString()),api('/api/sales/proformas'),
    api('/api/sales/customers?'+customerParams.toString()),api('/api/sales/receipts'),api('/api/sales/cheques'),
-   api('/api/sales/returns'),api('/api/sales/reminders'),api('/api/sales/deliveries'),api('/api/sales/settings')]);
-  sal=boot;salInvoices=invoices.items;salProformas=proformas.items;salCustomers=customers.items;salReceipts=receipts.items;salCheques=cheques.items;salReturns=returns.items;salReminders=reminders.items;salDeliveries=deliveries.items;salSettings=settings.settings;
+   api('/api/sales/returns'),api('/api/sales/reminders'),api('/api/sales/deliveries'),api('/api/sales/settings'),api('/api/sales/messengers')]);
+  sal=boot;salInvoices=invoices.items;salProformas=proformas.items;salCustomers=customers.items;salReceipts=receipts.items;salCheques=cheques.items;salReturns=returns.items;salReminders=reminders.items;salDeliveries=deliveries.items;salSettings=settings.settings;salBots=(messengers&&messengers.bots)||{telegram:null,rubika:null};
   if(salTab==='customers'&&customerDetail){
    try{customerDetail=await api('/api/sales/customers/'+customerDetail.item.id)}catch{customerDetail=null}
   }
@@ -1997,17 +2056,7 @@ if(page==='app'){
    if(box.innerHTML){box.innerHTML='';return}
    try{const d=await api('/api/sales/invoices/'+b.dataset.saleDetail);box.innerHTML='<div class="detail-box">'+d.items.map(x=>'<div class="stock-list"><div><span>'+esc(x.productName)+' - '+qtyFa(x.qtyMilli)+' '+esc(x.unitName)+' × '+moneyFa(x.unitPriceToman)+'</span><b>'+moneyFa(x.lineTotalToman)+'</b></div></div>').join('')+'<div class="meta"><span>جمع '+moneyFa(d.item.subtotalToman)+'</span><span>تخفیف ردیف '+moneyFa(d.item.lineDiscountToman)+'</span><span>تخفیف کلی '+moneyFa(d.item.documentDiscountToman)+'</span><span>مالیات '+moneyFa(d.item.taxToman)+'</span><span>حمل '+moneyFa(d.item.shippingToman)+'</span><span>سایر '+moneyFa(d.item.otherChargesToman)+'</span><span>نهایی '+moneyFa(d.item.totalToman)+'</span></div><div class="actions"><button class="button secondary small" data-queue-invoice="'+esc(d.item.id)+'">ارسال فاکتور به صف تلگرام یا روبیکا</button></div></div>';
     const qb=box.querySelector('[data-queue-invoice]');
-    if(qb)qb.addEventListener('click',async()=>{
-     try{
-      const f=await api('/api/sales/invoices/'+d.item.id+'/formal');
-      const target=prompt('مقصد ارسال (نام کانال تلگرام یا روبیکا) را بنویسید', salSettings&&salSettings.telegramChannel?salSettings.telegramChannel:'');
-      if(!target)return;
-      const channel=confirm('برای تلگرام تأیید و برای روبیکا لغو را بزنید')?'telegram':'rubika';
-      const text='فاکتور فروش '+f.formal.displayNumber+' - '+f.formal.seller.brandName+' - '+f.formal.buyer.name+' - مبلغ نهایی '+moneyFa(f.formal.totalToman)+' - تاریخ '+f.formal.jalaliIssueDate;
-      const r=await api('/api/sales/deliveries',{method:'POST',body:JSON.stringify({kind:'invoice',channel,target,referenceType:'sales_invoice',referenceId:d.item.id,payloadText:text})});
-      msg(r.message,true);
-     }catch(err){msg(err.message)}
-    });
+    if(qb)qb.addEventListener('click',()=>openInvoiceSendComposer(d.item.id,box));
    }catch(e){msg(e.message)}
   }));
   $$('[data-formal-sale]').forEach(b=>b.addEventListener('click',()=>openFormal('invoices',b.dataset.formalSale)));
@@ -2126,11 +2175,98 @@ if(page==='app'){
     salSettings=d.settings;await renderSales(d.message);
    }catch(err){msg(err.message)}
   });
+  async function openInvoiceSendComposer(invoiceId,targetBox){
+   if(!targetBox)return;
+   const existing=targetBox.querySelector('.send-composer');
+   if(existing){existing.remove();return}
+   try{
+    const fRes=await api('/api/sales/invoices/'+invoiceId+'/formal');
+    const inv=salInvoices.find(x=>x.id===invoiceId)||null;
+    const cust=inv?salCustomers.find(c=>c.id===inv.customerId):null;
+    const tgTarget=(cust&&cust.telegramId?'@'+cust.telegramId:'')||(salBots.telegram&&salBots.telegram.defaultTarget)||(salSettings&&salSettings.telegramChannel)||'';
+    const rbTarget=(cust&&cust.rubikaId?cust.rubikaId:'')||(salBots.rubika&&salBots.rubika.defaultTarget)||(salSettings&&salSettings.rubikaChannel)||'';
+    const defaultCh=(salBots.telegram&&salBots.telegram.configured)?'telegram':((salBots.rubika&&salBots.rubika.configured)?'rubika':(tgTarget?'telegram':(rbTarget?'rubika':'telegram')));
+    const initTarget=defaultCh==='telegram'?tgTarget:rbTarget;
+    const text=buildInvoiceDeliveryText(fRes.formal,inv);
+    const wrap=document.createElement('div');
+    wrap.className='send-composer';
+    wrap.innerHTML='<h4 style="margin:0">ارسال فاکتور '+esc(fRes.formal.displayNumber)+' به پیام‌رسان</h4>'
+     +'<form class="form" data-inline-send-form style="gap:8px"><div class="form-grid">'
+     +'<label>پیام‌رسان<select name="channel"><option value="telegram"'+(defaultCh==='telegram'?' selected':'')+'>تلگرام'+(salBots.telegram&&salBots.telegram.configured?' (متصل)':' (ربات تنظیم نشده)')+'</option><option value="rubika"'+(defaultCh==='rubika'?' selected':'')+'>روبیکا'+(salBots.rubika&&salBots.rubika.configured?' (متصل)':' (ربات تنظیم نشده)')+'</option></select></label>'
+     +'<label>مقصد (آیدی مشتری یا کانال)<input name="target" dir="ltr" required maxlength="120" value="'+esc(initTarget)+'" placeholder="@username یا شناسه چت"></label></div>'
+     +'<label>متن پیام فاکتور<textarea name="payloadText" required maxlength="4000" rows="5">'+esc(text)+'</textarea></label>'
+     +'<div class="actions" style="margin:0"><button type="submit" class="button small" data-send-now="1">'+icon('check')+'ارسال زنده همین الان</button><button type="submit" class="button secondary small" data-send-now="0">ثبت در صف</button><button type="button" class="button secondary small" data-close-composer>بستن</button></div></form>';
+    targetBox.appendChild(wrap);
+    const chSel=wrap.querySelector('[name=channel]');
+    const tInp=wrap.querySelector('[name=target]');
+    chSel.addEventListener('change',()=>{tInp.value=chSel.value==='telegram'?tgTarget:rbTarget});
+    wrap.querySelector('[data-close-composer]').addEventListener('click',()=>wrap.remove());
+    wrap.querySelector('[data-inline-send-form]').addEventListener('submit',async ev=>{
+     ev.preventDefault();
+     const sendNow=ev.submitter&&ev.submitter.dataset.sendNow==='1';
+     const fd=formData(ev.currentTarget);
+     const payload={kind:'invoice',channel:fd.channel,target:fd.target,referenceType:'sales_invoice',referenceId:invoiceId,payloadText:fd.payloadText};
+     if(sendNow)payload.sendNow=true;
+     try{
+      const r=await api('/api/sales/deliveries',{method:'POST',body:JSON.stringify(payload)});
+      msg(r.message,Boolean(r.sent||!sendNow));
+      if(r.sent||!sendNow)wrap.remove();
+     }catch(err){msg(err.message)}
+    });
+   }catch(err){msg(err.message)}
+  }
+  $$('[data-quick-send-sale]').forEach(b=>b.addEventListener('click',()=>openInvoiceSendComposer(b.dataset.quickSendSale,document.getElementById('sale-detail-'+b.dataset.quickSendSale))));
+  const openBotWiz=$('#open-bot-wizard');
+  if(openBotWiz)openBotWiz.addEventListener('click',async()=>{salTab='deliveries';await renderSales();const el=$('#bot-wizard-panel');if(el){el.open=true;el.scrollIntoView({behavior:'smooth'})}});
+  $$('[data-bot-form]').forEach(f=>f.addEventListener('submit',async e=>{
+   e.preventDefault();
+   const ch=f.dataset.botForm;
+   const d=formData(f);
+   const body={defaultTarget:d.defaultTarget||'',testConnection:true};
+   if(d.botToken&&d.botToken.trim())body.botToken=d.botToken.trim();
+   if(ch==='rubika')body.rubikaApiBase=d.rubikaApiBase||'';
+   try{
+    const r=await api('/api/sales/messengers/'+ch,{method:'PUT',body:JSON.stringify(body)});
+    await renderSales(r.message);
+   }catch(err){msg(err.message)}
+  }));
+  $$('[data-bot-test]').forEach(b=>b.addEventListener('click',async()=>{
+   const ch=b.dataset.botTest;
+   const form=document.querySelector('[data-bot-form="'+ch+'"]');
+   const target=form?form.querySelector('[name=defaultTarget]').value.trim():'';
+   try{
+    const r=await api('/api/sales/messengers/'+ch+'/test',{method:'POST',body:JSON.stringify({sendTestMessage:true,target})});
+    await renderSales(r.message);
+   }catch(err){msg(err.message)}
+  }));
+  $$('[data-bot-delete]').forEach(b=>b.addEventListener('click',async()=>{
+   const ch=b.dataset.botDelete;
+   if(!confirm('اتصال ربات '+(ch==='telegram'?'تلگرام':'روبیکا')+' حذف شود؟'))return;
+   try{
+    const r=await api('/api/sales/messengers/'+ch+'/disconnect',{method:'POST',body:'{}'});
+    await renderSales(r.message);
+   }catch(err){msg(err.message)}
+  }));
   const deliveryForm=$('#delivery-form');
-  if(deliveryForm)deliveryForm.addEventListener('submit',async e=>{
-   e.preventDefault();const data=formData(deliveryForm);
-   try{const d=await api('/api/sales/deliveries',{method:'POST',body:JSON.stringify(data)});await renderSales(d.message)}catch(err){msg(err.message)}
-  });
+  if(deliveryForm){
+   const dCh=deliveryForm.querySelector('[name=channel]');
+   const dTgt=deliveryForm.querySelector('[name=target]');
+   if(dCh&&dTgt)dCh.addEventListener('change',()=>{
+    const defT=dCh.value==='telegram'?((salBots.telegram&&salBots.telegram.defaultTarget)||(salSettings&&salSettings.telegramChannel)||''):((salBots.rubika&&salBots.rubika.defaultTarget)||(salSettings&&salSettings.rubikaChannel)||'');
+    if(defT)dTgt.value=defT;
+   });
+   deliveryForm.addEventListener('submit',async e=>{
+    e.preventDefault();const data=formData(deliveryForm);
+    const sendNow=e.submitter&&e.submitter.dataset.sendNow==='1';
+    if(sendNow)data.sendNow=true;
+    try{const d=await api('/api/sales/deliveries',{method:'POST',body:JSON.stringify(data)});await renderSales(d.message)}catch(err){msg(err.message)}
+   });
+  }
+  $$('[data-send-delivery]').forEach(b=>b.addEventListener('click',async()=>{
+   b.disabled=true;
+   try{const d=await api('/api/sales/deliveries/'+b.dataset.sendDelivery+'/send',{method:'POST',body:'{}'});await renderSales(d.message)}
+   catch(err){msg(err.message);b.disabled=false}
+  }));
  }
  function bindSaleLineButtons(){
   $$('[data-remove-sale-line]').forEach(b=>b.addEventListener('click',()=>{saleLines=readSaleLines();saleLines.splice(Number(b.dataset.removeSaleLine),1);$('#sale-lines').innerHTML=saleLineRows(saleLines);bindSaleLineButtons();updateSaleTotals()}));
