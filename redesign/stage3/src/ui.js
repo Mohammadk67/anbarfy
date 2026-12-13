@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261212-phase1-df13';
+export const ASSET_VERSION = '20261214-phase2-df14';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -170,7 +170,7 @@ details.panel{border:1px solid #dfe5ea;border-radius:14px;padding:14px;margin:14
 .product-card img{width:100%;height:170px;object-fit:cover;border-radius:12px;background:#eef2f5}
 .product-photo-placeholder{height:120px;display:flex;align-items:center;justify-content:center;background:#f0f5f3;border-radius:12px;color:#087f6f}.product-photo-placeholder .icon{width:42px;height:42px}
 .stock-list{display:grid;gap:6px;margin:10px 0}.stock-list div{display:flex;justify-content:space-between;gap:10px;background:#f7f9fa;border-radius:9px;padding:6px 10px}
-.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}
+.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}.scan-quick-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.scan-quick-input{flex:1 1 170px;min-width:140px;margin:0}.scan-card{border:1px solid #cbd5e1;border-radius:14px;padding:8px;margin:8px 0;background:#0f172a;color:#fff;display:grid;gap:8px}.scan-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:0 4px}.scan-feedback{font-size:.84rem;text-align:center}
 .mini-form{display:grid;gap:9px;margin-top:10px;text-align:right}.mini-form label{display:grid;gap:4px;font-weight:650}.mini-form input,.mini-form select{width:100%;border:1px solid #bfcbd5;border-radius:10px;padding:9px;font:inherit}
 .stock-box{border:2px solid #087f6f;background:#eaf7f3;border-radius:16px;padding:16px;margin:4px 0}.stock-box h3{text-align:center;margin:0 0 10px}.stock-total{font-size:1.25rem;text-align:center;font-weight:900;color:#075e54}
 .quick-category{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;margin-top:8px}.quick-category label{display:grid;gap:5px;font-weight:650}
@@ -780,24 +780,89 @@ if(page==='app'){
   if(!items||!items.length)return '<p class="muted" style="text-align:center">هنوز حرکت موجودی ثبت نشده است</p>';
   return '<div>'+items.map(m=>'<article class="item"><h3>'+esc(m.productName)+'</h3><div class="meta"><span>'+esc(movementFa(m.type))+'</span><span>'+esc(m.warehouseName)+'</span><span>'+(m.qtyDeltaMilli>0?'+':'-')+qtyFa(Math.abs(m.qtyDeltaMilli))+' '+esc(m.unitName)+'</span><span>موجودی پس از ثبت: '+qtyFa(m.balanceAfterMilli)+'</span><span>'+esc(faDate(m.createdAt))+'</span></div><p style="text-align:center">'+esc(m.reason)+'</p></article>').join('')+'</div>';
  }
- async function scanBarcode(inputId){
-  const box=$('#scan-box');const input=document.getElementById(inputId);
-  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-   if(box)box.innerHTML='<p class="message error">اسکن دوربین در این مرورگر در دسترس نیست و بارکد را دستی وارد کنید</p>';return;
-  }
-  let stream=null;
+ let activeScanStop=null;
+ function stopActiveScan(){if(activeScanStop){const fn=activeScanStop;activeScanStop=null;fn()}}
+ function beepScanOk(){
+  try{if(navigator.vibrate)navigator.vibrate(55)}catch{}
   try{
-   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-   box.innerHTML='<video class="scan-video" autoplay playsinline muted></video><p class="muted" style="text-align:center">بارکد را جلوی دوربین بگیرید</p>';
-   const video=box.querySelector('video');video.srcObject=stream;await video.play();
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   const c=new AC();const o=c.createOscillator();const g=c.createGain();
+   o.type='sine';o.frequency.value=1046;g.gain.value=0.07;o.connect(g);g.connect(c.destination);
+   o.start();setTimeout(()=>{try{o.stop();c.close()}catch{}},95);
+  }catch{}
+ }
+ function normalizeScanCode(v){
+  return String(v||'').replace(/[۰-۹]/g,c=>String(c.charCodeAt(0)-1728)).replace(/[٠-٩]/g,c=>String(c.charCodeAt(0)-1632)).trim().toLowerCase();
+ }
+ function findProductByScan(products,rawCode){
+  const norm=normalizeScanCode(rawCode);
+  if(!norm)return {product:null,inactive:null};
+  const list=Array.isArray(products)?products:[];
+  const byBarcode=list.find(p=>p.status==='active'&&normalizeScanCode(p.barcode)===norm);
+  if(byBarcode)return {product:byBarcode,inactive:null};
+  const byCode=list.find(p=>p.status==='active'&&normalizeScanCode(p.code)===norm);
+  if(byCode)return {product:byCode,inactive:null};
+  const inactive=list.find(p=>p.status!=='active'&&(normalizeScanCode(p.barcode)===norm||normalizeScanCode(p.code)===norm))||null;
+  return {product:null,inactive};
+ }
+ async function openBarcodeScanner(opts){
+  const box=$(opts.boxSelector);if(!box)return;
+  stopActiveScan();
+  if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
+   box.innerHTML='<p class="message error">اسکن دوربین در این مرورگر در دسترس نیست و بارکد را دستی وارد کنید یا با بارکدخوان بزنید</p>';
+   return;
+  }
+  let stream=null;let stopped=false;let lastCode="";let lastAt=0;
+  const cleanup=()=>{
+   if(stopped)return;stopped=true;
+   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+   if(activeScanStop===cleanup)activeScanStop=null;
+  };
+  activeScanStop=cleanup;
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+   if(stopped){cleanup();return}
+   box.innerHTML='<div class="scan-card"><video class="scan-video" autoplay playsinline muted></video><div class="scan-bar"><span>'+(opts.continuous?'اسکن پیوسته فعال است؛ بارکدها را یکی‌یکی جلوی دوربین بگیرید':'بارکد را جلوی دوربین بگیرید')+'</span><button type="button" class="button danger small" data-stop-scan>بستن دوربین</button></div><div class="scan-feedback" data-scan-feedback></div></div>';
+   const video=box.querySelector('video');
+   const fb=box.querySelector('[data-scan-feedback]');
+   const stopBtn=box.querySelector('[data-stop-scan]');
+   if(stopBtn)stopBtn.addEventListener('click',()=>{cleanup();box.innerHTML=''});
+   video.srcObject=stream;await video.play();
    const detector=new BarcodeDetector();
-   for(let i=0;i<120;i++){
-    const codes=await detector.detect(video);
-    if(codes.length&&codes[0].rawValue){input.value=codes[0].rawValue;box.innerHTML='<p class="message ok">بارکد خوانده شد</p>';break}
-    await new Promise(r=>setTimeout(r,250));
+   const maxLoops=opts.continuous?3600:140;
+   for(let i=0;i<maxLoops&&!stopped;i++){
+    if(!document.body.contains(video))break;
+    try{
+     const codes=await detector.detect(video);
+     if(codes.length&&codes[0].rawValue){
+      const raw=String(codes[0].rawValue).trim();
+      const nowTs=Date.now();
+      if(!opts.continuous||raw!==lastCode||(nowTs-lastAt)>1600){
+       lastCode=raw;lastAt=nowTs;
+       const res=opts.onCode?opts.onCode(raw):{ok:true,text:"بارکد خوانده شد"};
+       if(res&&res.ok)beepScanOk();
+       if(opts.continuous){
+        if(fb)fb.innerHTML='<p class="message '+(res&&res.ok?'ok':'error')+'" style="margin:0">'+esc(res&&res.text?res.text:raw)+'</p>';
+       }else{
+        cleanup();
+        box.innerHTML='<p class="message '+(res&&res.ok?'ok':'error')+'">'+esc(res&&res.text?res.text:'بارکد خوانده شد')+'</p>';
+        return;
+       }
+      }
+     }
+    }catch{}
+    await new Promise(r=>setTimeout(r,220));
    }
-  }catch(e){if(box)box.innerHTML='<p class="message error">دوربین باز نشد و بارکد را دستی وارد کنید</p>'}
-  finally{if(stream)stream.getTracks().forEach(t=>t.stop())}
+  }catch(e){if(box)box.innerHTML='<p class="message error">دوربین باز نشد و بارکد را دستی وارد کنید (دسترسی دوربین مرورگر را بررسی کنید)</p>'}
+  finally{cleanup()}
+ }
+ async function scanBarcode(inputId){
+  const input=document.getElementById(inputId);
+  await openBarcodeScanner({boxSelector:'#scan-box',continuous:false,onCode:raw=>{
+   if(input){input.value=raw;input.dispatchEvent(new Event('input',{bubbles:true}))}
+   return {ok:true,text:'بارکد «'+raw+'» خوانده شد'};
+  }});
  }
  function productFormHtml(){
   const p=editingProduct||{};
@@ -1063,6 +1128,11 @@ if(page==='app'){
   +'<form id="invoice-form" class="form" style="margin-top:12px"><div class="form-grid">'
   +'<label>تأمین‌کننده<select name="supplierId" required>'+purSupplierOptions(e.supplierId,true)+'</select></label>'
   +'<label>تاریخ فاکتور<input name="invoiceDate" type="date" required value="'+esc(e.invoiceDate||todayInput())+'"></label></div>'
+  +'<div class="scan-quick-bar">'
+  +'<input type="text" id="pur-barcode-input" class="scan-quick-input" placeholder="بارکد یا کد کالا را اسکن یا وارد کنید..." autocomplete="off">'
+  +'<button type="button" class="button secondary small" id="pur-barcode-add">افزودن</button>'
+  +'<button type="button" class="button small" id="pur-barcode-camera">'+icon('barcode')+'اسکن با دوربین</button></div>'
+  +'<div id="pur-scan-box"></div>'
   +'<div id="invoice-lines">'+invoiceLineRows()+'</div>'
   +'<div class="actions" style="margin:6px 0"><button type="button" class="button secondary small" id="add-invoice-line">'+icon('plus')+'افزودن قلم دیگر</button></div>'
   +'<details class="panel" '+(hasExtras?'open':'')+'><summary>تنظیمات تکمیلی، انبار، تخفیف و مالیات'+(selectedWarehouseName?' ('+esc(selectedWarehouseName)+')':'')+'</summary><div class="form-grid" style="margin-top:10px">'
@@ -1203,6 +1273,37 @@ if(page==='app'){
   if(filter)filter.addEventListener('submit',e=>{e.preventDefault();purFilter.q=$('#pur-q').value.trim();purFilter.status=$('#pur-status').value;const sup=$('#pur-supplier');purFilter.supplierId=sup?sup.value:'';const bal=$('#pur-balance');purFilter.balance=bal?bal.value:'';renderPurchases()});
   const invoiceForm=$('#invoice-form');
   if(invoiceForm){
+   const addScannedPurchaseProduct=raw=>{
+    const {product,inactive}=findProductByScan(pur.products,raw);
+    if(inactive)return {ok:false,text:'کالای «'+inactive.name+'» غیرفعال است و نمی‌تواند به فاکتور اضافه شود'};
+    if(!product)return {ok:false,text:'کالایی با بارکد یا کد «'+raw+'» پیدا نشد'};
+    invoiceLines=readInvoiceLines();
+    const existing=invoiceLines.find(l=>l.productId===product.id);
+    let nextQty=1;
+    if(existing){
+     nextQty=Math.round((Math.max(0,numInput(existing.quantity))+1)*1000)/1000;
+     existing.quantity=String(nextQty);
+    }else{
+     const emptyRow=invoiceLines.find(l=>!l.productId);
+     const priceStr=product.purchasePriceToman!==null&&product.purchasePriceToman!==undefined?String(product.purchasePriceToman):'';
+     if(emptyRow){emptyRow.productId=product.id;emptyRow.quantity='1';emptyRow.unitPriceToman=priceStr;emptyRow.lineDiscountToman='0'}
+     else{invoiceLines.push({productId:product.id,quantity:'1',unitPriceToman:priceStr,lineDiscountToman:'0'})}
+    }
+    $('#invoice-lines').innerHTML=invoiceLineRows();bindInvoiceLineButtons();updatePurchaseTotals();
+    return {ok:true,text:existing?'«'+product.name+'» در فاکتور بود؛ تعداد به '+faDigits(nextQty)+' افزایش یافت':'«'+product.name+'» به فاکتور خرید اضافه شد'};
+   };
+   const runPurManualScan=()=>{
+    const inp=$('#pur-barcode-input');if(!inp)return;
+    const raw=inp.value.trim();if(!raw)return;
+    const res=addScannedPurchaseProduct(raw);
+    if(res.ok){beepScanOk();inp.value=""}
+    const box=$('#pur-scan-box');
+    if(box&&!box.querySelector('video'))box.innerHTML='<p class="message '+(res.ok?'ok':'error')+'">'+esc(res.text)+'</p>';
+    else msg(res.text);
+   };
+   const purScanAdd=$('#pur-barcode-add');if(purScanAdd)purScanAdd.addEventListener('click',runPurManualScan);
+   const purScanInp=$('#pur-barcode-input');if(purScanInp)purScanInp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runPurManualScan()}});
+   const purScanCam=$('#pur-barcode-camera');if(purScanCam)purScanCam.addEventListener('click',()=>openBarcodeScanner({boxSelector:'#pur-scan-box',continuous:true,onCode:addScannedPurchaseProduct}));
    $('#add-invoice-line').addEventListener('click',()=>{invoiceLines=readInvoiceLines();invoiceLines.push({productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'});$('#invoice-lines').innerHTML=invoiceLineRows();bindInvoiceLineButtons();updatePurchaseTotals()});
    bindInvoiceLineButtons();updatePurchaseTotals();
    invoiceForm.addEventListener('input',updatePurchaseTotals);
@@ -1223,14 +1324,14 @@ if(page==='app'){
      let d;
      if(editingInvoice){delete data.finalize;d=await api('/api/purchases/invoices/'+editingInvoice.id,{method:'PUT',body:JSON.stringify(data)});if(finalize)d=await api('/api/purchases/invoices/'+editingInvoice.id+'/finalize',{method:'POST',body:'{}'})}
      else{if(!invoiceRequestId)invoiceRequestId=newRequestId();data.clientRequestId=invoiceRequestId;d=await api('/api/purchases/invoices',{method:'POST',body:JSON.stringify(data)});invoiceRequestId=''}
-     editingInvoice=null;purFormOpen=false;invoiceLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];await renderPurchases(d.message);
+     stopActiveScan();editingInvoice=null;purFormOpen=false;invoiceLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];await renderPurchases(d.message);
     }catch(err){
      if(err&&!/fetch|network|شبکه/i.test(String(err.message||'')))invoiceRequestId='';
      msg(err.message);
      btns.forEach(b=>{b.disabled=false});
     }
    });
-   const cancel=$('#cancel-edit-invoice');if(cancel)cancel.addEventListener('click',()=>{editingInvoice=null;purFormOpen=false;invoiceLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];renderPurchases()});
+   const cancel=$('#cancel-edit-invoice');if(cancel)cancel.addEventListener('click',()=>{stopActiveScan();editingInvoice=null;purFormOpen=false;invoiceLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];renderPurchases()});
   }
   $$('[data-invoice-detail]').forEach(b=>b.addEventListener('click',async()=>{
    const box=document.getElementById('invoice-detail-'+b.dataset.invoiceDetail);
@@ -1549,6 +1650,11 @@ if(page==='app'){
   +'<label>شماره چک<input name="chequeNumber" maxlength="40" placeholder="در صورت ثبت هم‌زمان وارد کنید"></label>'
   +'<label>نام بانک<input name="chequeBankName" maxlength="120" placeholder="مثلاً ملت، ملی..."></label>'
   +'<label>تاریخ سررسید چک<input name="chequeDueDate" type="date"></label></div></div>'
+  +'<div class="scan-quick-bar">'
+  +'<input type="text" id="sale-barcode-input" class="scan-quick-input" placeholder="بارکد یا کد کالا را اسکن یا وارد کنید..." autocomplete="off">'
+  +'<button type="button" class="button secondary small" id="sale-barcode-add">افزودن</button>'
+  +'<button type="button" class="button small" id="sale-barcode-camera">'+icon('barcode')+'اسکن با دوربین</button></div>'
+  +'<div id="sale-scan-box"></div>'
   +'<div id="sale-lines">'+saleLineRows(saleLines)+'</div>'
   +'<div class="actions"><button type="button" class="button secondary small" id="add-sale-line">'+icon('plus')+'افزودن قلم دیگر</button></div>'
   +'<details class="panel" '+(hasExtras?'open':'')+'><summary>تنظیمات تکمیلی، انبار، تخفیف و مالیات'+(selectedWarehouseName?' ('+esc(selectedWarehouseName)+')':'')+'</summary><div class="form-grid">'
@@ -1804,6 +1910,37 @@ if(page==='app'){
   if(filter)filter.addEventListener('submit',e=>{e.preventDefault();salFilter.q=$('#sal-q').value.trim();salFilter.status=$('#sal-status').value;const c=$('#sal-customer');salFilter.customerId=c?c.value:'';renderSales()});
   const saleForm=$('#sale-form');
   if(saleForm){
+   const addScannedSaleProduct=raw=>{
+    const {product,inactive}=findProductByScan(sal.products,raw);
+    if(inactive)return {ok:false,text:'کالای «'+inactive.name+'» غیرفعال است و نمی‌توان آن را فروخت'};
+    if(!product)return {ok:false,text:'کالایی با بارکد یا کد «'+raw+'» پیدا نشد'};
+    saleLines=readSaleLines();
+    const existing=saleLines.find(l=>l.productId===product.id);
+    let nextQty=1;
+    if(existing){
+     nextQty=Math.round((Math.max(0,numInput(existing.quantity))+1)*1000)/1000;
+     existing.quantity=String(nextQty);
+    }else{
+     const emptyRow=saleLines.find(l=>!l.productId);
+     const priceStr=product.salePriceToman!==null&&product.salePriceToman!==undefined?String(product.salePriceToman):'';
+     if(emptyRow){emptyRow.productId=product.id;emptyRow.quantity='1';emptyRow.unitPriceToman=priceStr;emptyRow.lineDiscountToman='0'}
+     else{saleLines.push({productId:product.id,quantity:'1',unitPriceToman:priceStr,lineDiscountToman:'0'})}
+    }
+    $('#sale-lines').innerHTML=saleLineRows(saleLines);bindSaleLineButtons();updateSaleTotals();
+    return {ok:true,text:existing?'«'+product.name+'» در فاکتور بود؛ تعداد به '+faDigits(nextQty)+' افزایش یافت':'«'+product.name+'» به فاکتور فروش اضافه شد'};
+   };
+   const runSaleManualScan=()=>{
+    const inp=$('#sale-barcode-input');if(!inp)return;
+    const raw=inp.value.trim();if(!raw)return;
+    const res=addScannedSaleProduct(raw);
+    if(res.ok){beepScanOk();inp.value=""}
+    const box=$('#sale-scan-box');
+    if(box&&!box.querySelector('video'))box.innerHTML='<p class="message '+(res.ok?'ok':'error')+'">'+esc(res.text)+'</p>';
+    else msg(res.text);
+   };
+   const saleScanAdd=$('#sale-barcode-add');if(saleScanAdd)saleScanAdd.addEventListener('click',runSaleManualScan);
+   const saleScanInp=$('#sale-barcode-input');if(saleScanInp)saleScanInp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();runSaleManualScan()}});
+   const saleScanCam=$('#sale-barcode-camera');if(saleScanCam)saleScanCam.addEventListener('click',()=>openBarcodeScanner({boxSelector:'#sale-scan-box',continuous:true,onCode:addScannedSaleProduct}));
    $('#add-sale-line').addEventListener('click',()=>{saleLines=readSaleLines();saleLines.push({productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'});$('#sale-lines').innerHTML=saleLineRows(saleLines);bindSaleLineButtons();updateSaleTotals()});
    bindSaleLineButtons();updateSaleTotals();
    saleForm.addEventListener('input',updateSaleTotals);
@@ -1846,14 +1983,14 @@ if(page==='app'){
       Object.assign(data,chequePayload);
       d=await api('/api/sales/invoices',{method:'POST',body:JSON.stringify(data)});saleRequestId='';
      }
-     editingSale=null;saleFormOpen=false;saleLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];await renderSales(d.message);
+     stopActiveScan();editingSale=null;saleFormOpen=false;saleLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];await renderSales(d.message);
     }catch(err){
      if(err&&!/fetch|network|شبکه/i.test(String(err.message||'')))saleRequestId='';
      msg(err.message);
      btns.forEach(b=>{b.disabled=false});
     }
    });
-   const cancel=$('#cancel-edit-sale');if(cancel)cancel.addEventListener('click',()=>{editingSale=null;saleFormOpen=false;saleLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];renderSales()});
+   const cancel=$('#cancel-edit-sale');if(cancel)cancel.addEventListener('click',()=>{stopActiveScan();editingSale=null;saleFormOpen=false;saleLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];renderSales()});
   }
   $$('[data-sale-detail]').forEach(b=>b.addEventListener('click',async()=>{
    const box=document.getElementById('sale-detail-'+b.dataset.saleDetail);
