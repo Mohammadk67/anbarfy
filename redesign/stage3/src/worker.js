@@ -9,16 +9,25 @@ function d1Adapter(db) {
   };
 }
 
+function buildApp(env) {
+  return createApp({
+    db: d1Adapter(env.DB),
+    environment: env.ENVIRONMENT || 'staging',
+    adminSetupCodeHash: env.ADMIN_SETUP_CODE_HASH || '',
+    dataEncryptionKey: env.DATA_ENCRYPTION_KEY || '',
+    fontAssets: env.FONT_ASSETS ? { get: key => env.FONT_ASSETS.get(key, 'arrayBuffer') } : null,
+    ai: env.AI || null
+  });
+}
+
 export default {
   async fetch(request, env) {
-    const app = createApp({
-      db: d1Adapter(env.DB),
-      environment: env.ENVIRONMENT || 'staging',
-      adminSetupCodeHash: env.ADMIN_SETUP_CODE_HASH || '',
-      dataEncryptionKey: env.DATA_ENCRYPTION_KEY || '',
-      fontAssets: env.FONT_ASSETS ? { get: key => env.FONT_ASSETS.get(key, 'arrayBuffer') } : null,
-      ai: env.AI || null
-    });
-    return app.fetch(request);
+    return buildApp(env).fetch(request);
+  },
+  async scheduled(controller, env, ctx) {
+    const app = buildApp(env);
+    const task = app.scheduled(controller);
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
+    else await task;
   }
 };

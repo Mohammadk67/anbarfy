@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261214-phase3-df15';
+export const ASSET_VERSION = '20261214-phase4-df16';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -170,7 +170,7 @@ details.panel{border:1px solid #dfe5ea;border-radius:14px;padding:14px;margin:14
 .product-card img{width:100%;height:170px;object-fit:cover;border-radius:12px;background:#eef2f5}
 .product-photo-placeholder{height:120px;display:flex;align-items:center;justify-content:center;background:#f0f5f3;border-radius:12px;color:#087f6f}.product-photo-placeholder .icon{width:42px;height:42px}
 .stock-list{display:grid;gap:6px;margin:10px 0}.stock-list div{display:flex;justify-content:space-between;gap:10px;background:#f7f9fa;border-radius:9px;padding:6px 10px}
-.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}.scan-quick-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.scan-quick-input{flex:1 1 170px;min-width:140px;margin:0}.scan-card{border:1px solid #cbd5e1;border-radius:14px;padding:8px;margin:8px 0;background:#0f172a;color:#fff;display:grid;gap:8px}.scan-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:0 4px}.scan-feedback{font-size:.84rem;text-align:center}.bot-wiz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:10px}.bot-card{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff;display:grid;gap:8px}.bot-card h4{margin:0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.96rem}.bot-steps{margin:0;padding-right:18px;font-size:.81rem;color:#475569;line-height:1.75}.bot-err{margin:0;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#b42318;font-size:.82rem}.send-composer{margin-top:10px;padding:10px;border:1px solid #bfdbfe;border-radius:12px;background:#f8fafc;display:grid;gap:8px}
+.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}.scan-quick-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.scan-quick-input{flex:1 1 170px;min-width:140px;margin:0}.scan-card{border:1px solid #cbd5e1;border-radius:14px;padding:8px;margin:8px 0;background:#0f172a;color:#fff;display:grid;gap:8px}.scan-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:0 4px}.scan-feedback{font-size:.84rem;text-align:center}.bot-wiz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:10px}.bot-card{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff;display:grid;gap:8px}.bot-card h4{margin:0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.96rem}.bot-steps{margin:0;padding-right:18px;font-size:.81rem;color:#475569;line-height:1.75}.bot-err{margin:0;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#b42318;font-size:.82rem}.send-composer{margin-top:10px;padding:10px;border:1px solid #bfdbfe;border-radius:12px;background:#f8fafc;display:grid;gap:8px}.daily-panel{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#f8fafc;display:grid;gap:10px;margin-bottom:12px}.daily-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.daily-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;display:grid;gap:2px}.daily-kpi span{font-size:.76rem;color:#64748b}.daily-kpi b{font-size:.92rem;color:#0f172a}.daily-preview{margin:0;padding:10px 12px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:inherit;font-size:.82rem;line-height:1.75;white-space:pre-wrap;direction:rtl;text-align:right;overflow-x:auto}
 .mini-form{display:grid;gap:9px;margin-top:10px;text-align:right}.mini-form label{display:grid;gap:4px;font-weight:650}.mini-form input,.mini-form select{width:100%;border:1px solid #bfcbd5;border-radius:10px;padding:9px;font:inherit}
 .stock-box{border:2px solid #087f6f;background:#eaf7f3;border-radius:16px;padding:16px;margin:4px 0}.stock-box h3{text-align:center;margin:0 0 10px}.stock-total{font-size:1.25rem;text-align:center;font-weight:900;color:#075e54}
 .quick-category{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;margin-top:8px}.quick-category label{display:grid;gap:5px;font-weight:650}
@@ -1420,7 +1420,7 @@ if(page==='app'){
   $$('[data-remove-return-line]').forEach(b=>b.addEventListener('click',()=>{returnLines=readReturnLines();returnLines.splice(Number(b.dataset.removeReturnLine),1);$('#return-lines').innerHTML=returnLineRows();bindReturnLineButtons()}));
  }
  let sal=null,salTab='invoices',salInvoices=[],salProformas=[],salCustomers=[],salReceipts=[],salCheques=[],salReturns=[],salReminders=[],salDeliveries=[],salSettings=null;
- let salBots={telegram:null,rubika:null};
+ let salBots={telegram:null,rubika:null};let salDailyReport=null;
  let editingCustomer=null,customerDetail=null,editingSale=null,saleLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];
  let editingProforma=null;
  let editingSaleReturn=null,saleReturnDetail=null,saleReturnLines=[{originalItemId:'',quantity:'1'}];
@@ -1786,10 +1786,46 @@ if(page==='app'){
   const list=salReturns.length?'<div class="compact-grid">'+salReturns.map(x=>'<article class="compact-card"><h3>'+esc(x.displayNumber)+' <span class="pill '+(x.status==='finalized'?'ok':x.status==='cancelled'?'bad':'warn')+'">'+docStatusFa(x.status)+'</span></h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>اصلی '+esc(x.originalDisplayNumber)+'</span><span>'+esc(x.jalaliDate)+'</span></div><p><b>'+moneyFa(x.totalToman)+'</b></p><p>'+esc(x.reason)+'</p><div class="item-actions"><button class="button secondary small" data-sale-return-detail="'+esc(x.id)+'">جزئیات</button>'+(x.status==='draft'?'<button class="button secondary small" data-edit-sale-return="'+esc(x.id)+'">ویرایش</button><button class="button small" data-finalize-sale-return="'+esc(x.id)+'">نهایی‌سازی</button><button class="button danger small" data-cancel-sale-return="'+esc(x.id)+'">لغو پیش‌نویس</button>':'')+'</div><div id="sale-return-detail-'+esc(x.id)+'"></div></article>').join('')+'</div>':'<p class="message">برگشت فروشی ثبت نشده است</p>';
   return form+list;
  }
+ function dailyReportCardHtml(){
+  const rep=salDailyReport;
+  if(!rep||!rep.summary)return '';
+  const s=rep.summary;
+  const anyBot=Boolean((salBots.telegram&&salBots.telegram.configured)||(salBots.rubika&&salBots.rubika.configured));
+  const sentToday=Array.isArray(s.sentTodayChannels)&&s.sentTodayChannels.length;
+  return '<section class="daily-panel">'
+   +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
+   +'<h3 style="margin:0">'+icon('chartColumn')+' گزارش روزانه خودکار و هشدارها ('+esc(s.jalaliDate||'')+')</h3>'
+   +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
+   +'<span class="pill '+(s.dailyReportEnabled?'ok':'warn')+'">'+(s.dailyReportEnabled?'ارسال خودکار فعال — ساعت '+faDigits(s.dailyReportTime||'08:00')+' تهران':'ارسال خودکار غیرفعال')+'</span>'
+   +(sentToday?'<span class="pill ok">امروز ارسال شد</span>':'')
+   +'</div></div>'
+   +'<div class="daily-kpis">'
+   +'<div class="daily-kpi"><span>فروش امروز ('+faDigits(s.salesCount)+' فاکتور)</span><b>'+moneyFa(s.salesTotalToman)+'</b></div>'
+   +'<div class="daily-kpi"><span>دریافتی امروز ('+faDigits(s.receiptsCount)+')</span><b>'+moneyFa(s.receiptsTotalToman)+'</b></div>'
+   +'<div class="daily-kpi"><span>چک‌های در سررسید</span><b>'+faDigits(s.chequesAlertCount)+' فقره</b></div>'
+   +'<div class="daily-kpi"><span>فاکتور معوق / نزدیک سررسید</span><b>'+faDigits((s.overdueInvoicesCount||0)+(s.dueSoonInvoicesCount||0))+' فقره</b></div>'
+   +'<div class="daily-kpi"><span>کالای کم‌موجود انبار</span><b>'+faDigits(s.lowStockCount)+' قلم</b></div>'
+   +'</div>'
+   +'<div class="actions" style="margin:0">'
+   +'<button type="button" class="button small" data-send-daily-report="all"'+(anyBot?'':' disabled')+'>'+icon('check')+'ارسال زنده گزارش امروز</button>'
+   +'<button type="button" class="button secondary small" data-toggle-daily-preview>پیش‌نمایش متن گزارش</button>'
+   +'<button type="button" class="button secondary small" data-open-daily-settings>تنظیم ساعت گزارش روزانه</button>'
+   +'</div>'
+   +(!anyBot?'<p class="muted" style="margin:0;font-size:.81rem">برای ارسال خودکار یا دستی، ابتدا از تب «ارسال‌ها» ربات تلگرام یا روبیکا را متصل کنید.</p>':'')
+   +'<pre class="daily-preview" data-daily-preview-box hidden>'+esc(rep.text||'')+'</pre>'
+   +'</section>';
+ }
  function remindersHtml(){
-  if(!salReminders.length)return '<p class="message">فاکتور سررسیدگذشته یا نزدیک سررسید ندارید</p>';
-  return '<div class="compact-grid">'+salReminders.map(x=>'<article class="compact-card"><h3>'+esc(x.customerName)+' <span class="pill '+(x.kind==='overdue'?'bad':'warn')+'">'+(x.kind==='overdue'?'سررسیدگذشته':'نزدیک سررسید')+'</span></h3><p><b>'+moneyFa(x.openToman)+'</b></p><div class="meta"><span>فاکتور '+esc(x.displayNumber)+'</span><span>سررسید '+esc(x.jalaliDueDate)+'</span>'+(x.daysOverdue>0?'<span>'+faDigits(x.daysOverdue)+' روز گذشته</span>':'')+'<span>وضعیت پیگیری: '+esc({pending:'در انتظار',contacted:'تماس گرفته شد',promised:'قول پرداخت',paid:'پرداخت شد',dismissed:'نادیده گرفته شد'}[x.status])+'</span></div>'
-  +'<form class="mini-form" data-reminder="'+esc(x.id)+'"><label>وضعیت پیگیری<select name="status"><option value="pending"'+(x.status==='pending'?' selected':'')+'>در انتظار</option><option value="contacted"'+(x.status==='contacted'?' selected':'')+'>تماس گرفته شد</option><option value="promised"'+(x.status==='promised'?' selected':'')+'>قول پرداخت</option><option value="paid"'+(x.status==='paid'?' selected':'')+'>پرداخت شد</option><option value="dismissed"'+(x.status==='dismissed'?' selected':'')+'>نادیده گرفته شد</option></select></label><label>تاریخ پیگیری بعدی<input name="followUpDate" type="date" value="'+esc(x.followUpDate||'')+'"></label><label>یادداشت پیگیری<input name="note" maxlength="500" value="'+esc(x.note||'')+'"></label><button class="button small">ثبت پیگیری</button></form></article>').join('')+'</div>';
+  const rep=salDailyReport||{};
+  const cheques=Array.isArray(rep.cheques)?rep.cheques:[];
+  const chequesHtml=cheques.length
+   ? '<section class="panel" style="margin-bottom:12px"><h3 style="margin-top:0">'+icon('calendarClock')+' هشدار سررسید چک‌ها (امروز تا ۳ روز آینده و معوق)</h3><div class="compact-grid">'+cheques.map(c=>'<article class="compact-card"><h3>'+esc(c.customerName)+' <span class="pill '+(c.kind==='overdue'?'bad':'warn')+'">'+(c.kind==='overdue'?'سررسیدگذشته':c.kind==='due_today'?'سررسید امروز':'نزدیک سررسید')+'</span></h3><p><b>'+moneyFa(c.amountToman)+'</b></p><div class="meta"><span>چک '+esc(faDigits(c.chequeNumber||''))+'</span>'+(c.bankName?'<span>بانک '+esc(c.bankName)+'</span>':'')+'<span>سررسید '+esc(c.jalaliDueDate)+'</span></div></article>').join('')+'</div></section>'
+   : '';
+  const invHtml=salReminders.length
+   ? '<div class="compact-grid">'+salReminders.map(x=>'<article class="compact-card"><h3>'+esc(x.customerName)+' <span class="pill '+(x.kind==='overdue'?'bad':'warn')+'">'+(x.kind==='overdue'?'سررسیدگذشته':'نزدیک سررسید')+'</span></h3><p><b>'+moneyFa(x.openToman)+'</b></p><div class="meta"><span>فاکتور '+esc(x.displayNumber)+'</span><span>سررسید '+esc(x.jalaliDueDate)+'</span>'+(x.daysOverdue>0?'<span>'+faDigits(x.daysOverdue)+' روز گذشته</span>':'')+'<span>وضعیت پیگیری: '+esc({pending:'در انتظار',contacted:'تماس گرفته شد',promised:'قول پرداخت',paid:'پرداخت شد',dismissed:'نادیده گرفته شد'}[x.status])+'</span></div>'
+     +'<form class="mini-form" data-reminder="'+esc(x.id)+'"><label>وضعیت پیگیری<select name="status"><option value="pending"'+(x.status==='pending'?' selected':'')+'>در انتظار</option><option value="contacted"'+(x.status==='contacted'?' selected':'')+'>تماس گرفته شد</option><option value="promised"'+(x.status==='promised'?' selected':'')+'>قول پرداخت</option><option value="paid"'+(x.status==='paid'?' selected':'')+'>پرداخت شد</option><option value="dismissed"'+(x.status==='dismissed'?' selected':'')+'>نادیده گرفته شد</option></select></label><label>تاریخ پیگیری بعدی<input name="followUpDate" type="date" value="'+esc(x.followUpDate||'')+'"></label><label>یادداشت پیگیری<input name="note" maxlength="500" value="'+esc(x.note||'')+'"></label><button class="button small">ثبت پیگیری</button></form></article>').join('')+'</div>'
+   : '<p class="message">فاکتور سررسیدگذشته یا نزدیک سررسید ندارید</p>';
+  return dailyReportCardHtml()+chequesHtml+invHtml;
  }
  async function decodeImageFile(file,errMsg){
   if(typeof createImageBitmap==='function'){
@@ -1921,16 +1957,16 @@ if(page==='app'){
    +'<label>متن ارسال<textarea name="payloadText" required maxlength="4000" rows="3" placeholder="متن فاکتور یا گزارش روزانه"></textarea></label>'
    +'<div class="actions sticky-actions"><button class="button secondary" type="submit" data-send-now="0">ثبت در صف ارسال</button><button class="button" type="submit" data-send-now="1">'+icon('check')+'ارسال زنده همین الان</button></div></form></details>';
   const list=salDeliveries.length?'<div class="compact-grid">'+salDeliveries.map(x=>'<article class="compact-card"><h3>'+esc(x.kind==='invoice'?'ارسال فاکتور':'گزارش روزانه')+' - '+(x.channel==='telegram'?'تلگرام':'روبیکا')+' '+deliveryStatusPill(x.status)+'</h3><div class="meta"><span dir="ltr">'+esc(x.target)+'</span><span>'+esc(faDate(x.createdAt))+'</span></div><p style="white-space:pre-line">'+esc(x.payloadText)+'</p>'+(x.error?'<p class="bot-err">'+esc(x.error)+'</p>':'')+(x.status!=='sent'?'<div class="item-actions"><button type="button" class="button small" data-send-delivery="'+esc(x.id)+'">'+(x.status==='failed'?'تلاش مجدد ارسال زنده':'ارسال زنده همین الان')+'</button></div>':'')+'</article>').join('')+'</div>':'<p class="message">درخواستی در صف ارسال نیست</p>';
-  return wizard+form+list;
+  return wizard+dailyReportCardHtml()+form+list;
  }
  async function loadSales(){
   const invoiceParams=new URLSearchParams();if(salFilter.q)invoiceParams.set('q',salFilter.q);if(salFilter.status)invoiceParams.set('status',salFilter.status);if(salFilter.customerId)invoiceParams.set('customerId',salFilter.customerId);
   const customerParams=new URLSearchParams();if(salFilter.q)customerParams.set('q',salFilter.q);if(salFilter.status)customerParams.set('status',salFilter.status);
-  const [boot,invoices,proformas,customers,receipts,cheques,returns,reminders,deliveries,settings,messengers]=await Promise.all([
+  const [boot,invoices,proformas,customers,receipts,cheques,returns,reminders,deliveries,settings,messengers,dailyRep]=await Promise.all([
    api('/api/sales/bootstrap'),api('/api/sales/invoices?'+invoiceParams.toString()),api('/api/sales/proformas'),
    api('/api/sales/customers?'+customerParams.toString()),api('/api/sales/receipts'),api('/api/sales/cheques'),
-   api('/api/sales/returns'),api('/api/sales/reminders'),api('/api/sales/deliveries'),api('/api/sales/settings'),api('/api/sales/messengers')]);
-  sal=boot;salInvoices=invoices.items;salProformas=proformas.items;salCustomers=customers.items;salReceipts=receipts.items;salCheques=cheques.items;salReturns=returns.items;salReminders=reminders.items;salDeliveries=deliveries.items;salSettings=settings.settings;salBots=(messengers&&messengers.bots)||{telegram:null,rubika:null};
+   api('/api/sales/returns'),api('/api/sales/reminders'),api('/api/sales/deliveries'),api('/api/sales/settings'),api('/api/sales/messengers'),api('/api/sales/reports/daily')]);
+  sal=boot;salInvoices=invoices.items;salProformas=proformas.items;salCustomers=customers.items;salReceipts=receipts.items;salCheques=cheques.items;salReturns=returns.items;salReminders=reminders.items;salDeliveries=deliveries.items;salSettings=settings.settings;salBots=(messengers&&messengers.bots)||{telegram:null,rubika:null};salDailyReport=dailyRep||null;
   if(salTab==='customers'&&customerDetail){
    try{customerDetail=await api('/api/sales/customers/'+customerDetail.item.id)}catch{customerDetail=null}
   }
@@ -2262,6 +2298,22 @@ if(page==='app'){
     try{const d=await api('/api/sales/deliveries',{method:'POST',body:JSON.stringify(data)});await renderSales(d.message)}catch(err){msg(err.message)}
    });
   }
+  $$('[data-toggle-daily-preview]').forEach(b=>b.addEventListener('click',()=>{
+   const p=b.closest('.daily-panel')?.querySelector('[data-daily-preview-box]');
+   if(p)p.hidden=!p.hidden;
+  }));
+  $$('[data-open-daily-settings]').forEach(b=>b.addEventListener('click',async()=>{
+   salTab='settings';await renderSales();
+   const el=document.querySelector('[name=dailyReportTime]');
+   if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
+  }));
+  $$('[data-send-daily-report]').forEach(b=>b.addEventListener('click',async()=>{
+   b.disabled=true;
+   try{
+    const r=await api('/api/sales/reports/daily/send',{method:'POST',body:JSON.stringify({channel:b.dataset.sendDailyReport||'all',sendNow:true})});
+    await renderSales(r.message);
+   }catch(err){msg(err.message);b.disabled=false}
+  }));
   $$('[data-send-delivery]').forEach(b=>b.addEventListener('click',async()=>{
    b.disabled=true;
    try{const d=await api('/api/sales/deliveries/'+b.dataset.sendDelivery+'/send',{method:'POST',body:'{}'});await renderSales(d.message)}

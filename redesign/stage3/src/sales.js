@@ -119,6 +119,253 @@ export function createSales(deps) {
   function settingsJson(row) {
     try { return JSON.parse(row.settings_json || '{}'); } catch { return {}; }
   }
+
+  function tehranNowParts(ms = nowFn()) {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Tehran',
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(new Date(ms));
+    const pick = t => (parts.find(p => p.type === t) || {}).value || '00';
+    const year = pick('year');
+    const month = pick('month');
+    const day = pick('day');
+    const rawHour = Number(pick('hour'));
+    const hour = rawHour === 24 ? 0 : rawHour;
+    const minute = Number(pick('minute'));
+    return {
+      dateIso: `${year}-${month}-${day}`,
+      hour,
+      minute,
+      hhmm: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
+      minutesOfDay: hour * 60 + minute
+    };
+  }
+
+  function addDaysIso(isoDate, days) {
+    const ms = Date.parse(isoDate + 'T00:00:00Z');
+    return new Date(ms + days * 86400000).toISOString().slice(0, 10);
+  }
+
+  function parseHhmmMinutes(hhmm) {
+    const m = String(hhmm || '08:00').trim().match(/^([01]\d|2[0-3]):([0-5]\d)$/);
+    if (!m) return 8 * 60;
+    return Number(m[1]) * 60 + Number(m[2]);
+  }
+
+  const fmtTomanFa = v => `${faDigits(groupFa(Math.max(0, Math.round(Number(v) || 0))))} تومان`;
+
+  async function buildDailyReport(tenant, dateIso = tehranNowParts().dateIso) {
+    const { profile } = await getSettings(tenant);
+    const soonDate = addDaysIso(dateIso, 3);
+    const [salesRow, receiptsRow, lowStockRows, chequeRows, openInvRows, sentTodayRows] = await Promise.all([
+      db.first(`SELECT COUNT(*) cnt,
+        COALESCE(SUM(total_toman), 0) total_toman,
+        COALESCE(SUM(CASE WHEN payment_method IN ('instant_cash','instant_card','instant_transfer') THEN total_toman ELSE 0 END), 0) instant_toman,
+        COALESCE(SUM(CASE WHEN payment_method NOT IN ('instant_cash','instant_card','instant_transfer') OR payment_method IS NULL THEN total_toman ELSE 0 END), 0) credit_toman
+        FROM sales_invoices WHERE tenant_id=? AND status='finalized' AND invoice_date=?`, [tenant.id, dateIso]),
+      db.first(`SELECT COUNT(*) cnt, COALESCE(SUM(amount_toman), 0) total_toman
+        FROM customer_receipts WHERE tenant_id=? AND status='posted' AND kind!='reversal' AND receipt_date=?`, [tenant.id, dateIso]),
+      db.all(`SELECT p.id, p.name, p.low_stock_threshold_milli, u.name unit_name,
+        COALESCE(SUM(sb.qty_milli), 0) qty_milli
+        FROM products p
+        JOIN units u ON u.tenant_id=p.tenant_id AND u.id=p.unit_id
+        LEFT JOIN stock_balances sb ON sb.tenant_id=p.tenant_id AND sb.product_id=p.id
+        WHERE p.tenant_id=? AND p.status='active' AND p.low_stock_threshold_milli > 0
+        GROUP BY p.id, p.name, p.low_stock_threshold_milli, u.name
+        HAVING COALESCE(SUM(sb.qty_milli), 0) <= p.low_stock_threshold_milli
+        ORDER BY qty_milli ASC, p.name ASC`, [tenant.id]),
+      db.all(`SELECT c.id, c.customer_id, cu.name customer_name, c.cheque_number cheque_number, c.bank_name bank_name, c.due_date, c.amount_toman
+        FROM cheques c
+        JOIN customers cu ON cu.tenant_id=c.tenant_id AND cu.id=c.customer_id
+        WHERE c.tenant_id=? AND c.status='pending' AND c.due_date <= ?
+        ORDER BY c.due_date ASC`, [tenant.id, soonDate]),
+      db.all(`SELECT i.id, i.document_year, i.document_number, i.due_date, i.total_toman, cu.name customer_name,
+        COALESCE((SELECT SUM(a.amount_toman) FROM receipt_allocations a WHERE a.tenant_id=i.tenant_id AND a.invoice_id=i.id), 0) allocated_toman
+        FROM sales_invoices i
+        JOIN customers cu ON cu.tenant_id=i.tenant_id AND cu.id=i.customer_id
+        WHERE i.tenant_id=? AND i.status='finalized'
+        ORDER BY i.due_date ASC`, [tenant.id]),
+      db.all(`SELECT channel, status, created_at FROM delivery_queue
+        WHERE tenant_id=? AND kind='daily_report' AND reference_type='daily_report' AND reference_id=?
+        ORDER BY created_at DESC`, [tenant.id, dateIso])
+    ]);
+
+    const openInvoices = openInvRows
+      .map(r => {
+        const openToman = Math.max(0, Number(r.total_toman || 0) - Number(r.allocated_toman || 0));
+        const displayNumber = r.document_number ? `${faDigits(r.document_year || '')}-${faDigits(r.document_number)}` : r.id.slice(0, 8);
+        return {
+          id: r.id,
+          displayNumber,
+          customerName: r.customer_name,
+          dueDate: r.due_date || null,
+          jalaliDueDate: r.due_date ? jalaliShort(r.due_date) : null,
+          openToman
+        };
+      })
+      .filter(x => x.openToman > 0);
+
+    const totalOpenReceivablesToman = openInvoices.reduce((s, x) => s + x.openToman, 0);
+    const overdueInvoices = openInvoices.filter(x => x.dueDate && x.dueDate < dateIso);
+    const dueSoonInvoices = openInvoices.filter(x => x.dueDate && x.dueDate >= dateIso && x.dueDate <= soonDate);
+
+    const cheques = chequeRows.map(c => ({
+      id: c.id,
+      customerId: c.customer_id,
+      customerName: c.customer_name,
+      chequeNumber: c.cheque_number || '',
+      bankName: c.bank_name || '',
+      dueDate: c.due_date,
+      jalaliDueDate: jalaliShort(c.due_date),
+      amountToman: Number(c.amount_toman || 0),
+      kind: c.due_date < dateIso ? 'overdue' : (c.due_date === dateIso ? 'due_today' : 'due_soon')
+    }));
+
+    const lowStock = lowStockRows.map(p => ({
+      id: p.id,
+      name: p.name,
+      unitName: p.unit_name,
+      qtyMilli: Number(p.qty_milli || 0),
+      thresholdMilli: Number(p.low_stock_threshold_milli || 0)
+    }));
+
+    const summary = {
+      dateIso,
+      jalaliDate: jalaliText(dateIso),
+      brandName: profile.brandName || profile.displayName || tenant.business_name,
+      dailyReportEnabled: profile.dailyReportEnabled,
+      dailyReportTime: profile.dailyReportTime || '08:00',
+      salesCount: Number(salesRow?.cnt || 0),
+      salesTotalToman: Number(salesRow?.total_toman || 0),
+      instantSalesToman: Number(salesRow?.instant_toman || 0),
+      creditSalesToman: Number(salesRow?.credit_toman || 0),
+      receiptsCount: Number(receiptsRow?.cnt || 0),
+      receiptsTotalToman: Number(receiptsRow?.total_toman || 0),
+      openInvoicesCount: openInvoices.length,
+      totalOpenReceivablesToman,
+      overdueInvoicesCount: overdueInvoices.length,
+      dueSoonInvoicesCount: dueSoonInvoices.length,
+      chequesAlertCount: cheques.length,
+      lowStockCount: lowStock.length,
+      sentTodayChannels: [...new Set(sentTodayRows.filter(x => x.status === 'sent').map(x => x.channel))]
+    };
+
+    const lines = [
+      `📊 گزارش روزانه ${summary.brandName}`,
+      `📅 ${summary.jalaliDate}`,
+      '────────────────',
+      `💰 فروش امروز: ${faDigits(summary.salesCount)} فاکتور | ${fmtTomanFa(summary.salesTotalToman)}`,
+      `• تسویه آنی: ${fmtTomanFa(summary.instantSalesToman)} | اعتباری/چکی: ${fmtTomanFa(summary.creditSalesToman)}`,
+      `📥 دریافتی امروز: ${faDigits(summary.receiptsCount)} مورد | ${fmtTomanFa(summary.receiptsTotalToman)}`,
+      `🧾 مطالبات باز کل: ${fmtTomanFa(summary.totalOpenReceivablesToman)} (${faDigits(summary.openInvoicesCount)} فاکتور)`
+    ];
+
+    if (cheques.length) {
+      lines.push('', `🏦 هشدار سررسید چک‌ها (${faDigits(cheques.length)} فقره):`);
+      cheques.slice(0, 6).forEach(c => {
+        const tag = c.kind === 'overdue' ? 'سررسیدگذشته' : (c.kind === 'due_today' ? 'سررسید امروز' : 'نزدیک سررسید');
+        lines.push(`• [${tag}] ${c.customerName} — چک ${faDigits(c.chequeNumber)}${c.bankName ? ' (' + c.bankName + ')' : ''} | ${fmtTomanFa(c.amountToman)} | ${c.jalaliDueDate}`);
+      });
+      if (cheques.length > 6) lines.push(`… و ${faDigits(cheques.length - 6)} چک دیگر`);
+    } else {
+      lines.push('', '🏦 چک در سررسید (تا ۳ روز آینده): ندارد ✅');
+    }
+
+    const alertInvoices = [...overdueInvoices, ...dueSoonInvoices];
+    if (alertInvoices.length) {
+      lines.push('', `⏰ فاکتورهای سررسیدگذشته و نزدیک سررسید (${faDigits(alertInvoices.length)} فقره):`);
+      alertInvoices.slice(0, 6).forEach(inv => {
+        const tag = inv.dueDate < dateIso ? 'معوق' : 'نزدیک سررسید';
+        lines.push(`• [${tag}] ${inv.customerName} — فاکتور ${inv.displayNumber} | مانده ${fmtTomanFa(inv.openToman)} | سررسید ${inv.jalaliDueDate}`);
+      });
+      if (alertInvoices.length > 6) lines.push(`… و ${faDigits(alertInvoices.length - 6)} فاکتور دیگر`);
+    } else {
+      lines.push('', '⏰ فاکتور سررسیدگذشته یا نزدیک سررسید: ندارد ✅');
+    }
+
+    if (lowStock.length) {
+      lines.push('', `📦 هشدار کم‌موجودی انبار (${faDigits(lowStock.length)} کالا):`);
+      lowStock.slice(0, 8).forEach(p => {
+        lines.push(`• ${p.name}: ${qtyText(p.qtyMilli)} ${p.unitName} (حد هشدار: ${qtyText(p.thresholdMilli)})`);
+      });
+      if (lowStock.length > 8) lines.push(`… و ${faDigits(lowStock.length - 8)} کالای کم‌موجود دیگر`);
+    } else {
+      lines.push('', '📦 موجودی انبار: همه کالاها بالای حد هشدار ✅');
+    }
+
+    let text = lines.join('\n');
+    if (text.length > 3900) text = text.slice(0, 3890) + '\n…';
+
+    return {
+      summary,
+      text,
+      cheques,
+      lowStock,
+      overdueInvoices,
+      dueSoonInvoices
+    };
+  }
+
+  async function runScheduledDailyReports(event = {}) {
+    const now = nowFn();
+    const tehran = tehranNowParts(now);
+    const tenants = await db.all(
+      `SELECT * FROM tenants WHERE status='active' AND access_until > ?`,
+      [now]
+    );
+    const results = [];
+    for (const tenant of tenants) {
+      const { profile } = await getSettings(tenant);
+      if (!profile.dailyReportEnabled) continue;
+      const targetMinutes = parseHhmmMinutes(profile.dailyReportTime || '08:00');
+      if (tehran.minutesOfDay < targetMinutes) continue;
+
+      const botRows = await db.all('SELECT * FROM tenant_messenger_bots WHERE tenant_id=?', [tenant.id]);
+      if (!botRows.length) continue;
+
+      let report = null;
+      for (const botRow of botRows) {
+        const channel = botRow.channel;
+        const target = botRow.default_target || (channel === 'telegram' ? profile.telegramChannel : profile.rubikaChannel);
+        if (!target) continue;
+
+        const alreadySent = await db.first(
+          `SELECT id FROM delivery_queue WHERE tenant_id=? AND kind='daily_report' AND channel=? AND reference_type='daily_report' AND reference_id=? AND status='sent' LIMIT 1`,
+          [tenant.id, channel, tehran.dateIso]
+        );
+        if (alreadySent) {
+          results.push({ tenantId: tenant.id, channel, status: 'skipped_already_sent' });
+          continue;
+        }
+
+        if (!report) report = await buildDailyReport(tenant, tehran.dateIso);
+        const id = uuid();
+        const token = await cipher.decrypt(botRow.bot_token_enc);
+        const sendRes = await sendBotMessage({
+          channel,
+          token,
+          target,
+          text: report.text,
+          rubikaApiBase: botRow.rubika_api_base || DEFAULT_RUBIKA_API_BASE,
+          fetchFn
+        });
+        const status = sendRes.ok ? 'sent' : 'failed';
+        const errText = sendRes.ok ? null : (sendRes.error || 'ارسال خودکار گزارش روزانه ناموفق بود');
+
+        const stmts = [{
+          sql: `INSERT INTO delivery_queue(tenant_id,id,kind,channel,target,reference_type,reference_id,payload_text,status,error,version,created_by,created_at,updated_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,1,'system:cron',?,?)`,
+          params: [tenant.id, id, 'daily_report', channel, target, 'daily_report', tehran.dateIso, report.text, status, errText, now, now]
+        }];
+        
+        await db.batch(stmts);
+        results.push({ tenantId: tenant.id, channel, status, id, error: errText });
+      }
+    }
+    return { ok: true, dateIso: tehran.dateIso, tehranTime: tehran.hhmm, processed: results.length, results };
+  }
+
   async function getSettings(tenant, { includeLogo = false } = {}) {
     const row = await readSettingsRow(tenant.id);
     const s = settingsJson(row);
@@ -1759,10 +2006,82 @@ export function createSales(deps) {
         });
       }
 
+      // ---- Phase 4: Daily report preview & manual live dispatch ----
+      if (req.method === 'GET' && path === '/api/sales/reports/daily') {
+        const dateParam = optionalText(url.searchParams.get('date'), 20, 'تاریخ گزارش');
+        const dateIso = dateParam ? parseDate(dateParam, 'تاریخ گزارش', true) : tehranNowParts().dateIso;
+        const [report, bots] = await Promise.all([
+          buildDailyReport(ctx.tenant, dateIso),
+          getTenantBots(ctx.tenant.id)
+        ]);
+        return json({ ok: true, ...report, bots: bots.public, liveSending: bots.liveSending });
+      }
+      if (req.method === 'POST' && path === '/api/sales/reports/daily/send') {
+        const body = await readJson(req);
+        requireObject(body, ['channel', 'target', 'date', 'sendNow']);
+        const reqCh = body.channel || 'all';
+        if (!['telegram', 'rubika', 'all'].includes(reqCh)) err(400, 'validation', 'کانال ارسال معتبر نیست');
+        const dateIso = body.date ? parseDate(body.date, 'تاریخ گزارش', true) : tehranNowParts().dateIso;
+        const sendNow = body.sendNow !== false;
+        const [report, bots, settingsObj] = await Promise.all([
+          buildDailyReport(ctx.tenant, dateIso),
+          getTenantBots(ctx.tenant.id),
+          getSettings(ctx.tenant)
+        ]);
+        const profile = settingsObj.profile;
+
+        let channels = reqCh === 'all'
+          ? ['telegram', 'rubika'].filter(ch => bots.raw[ch])
+          : [reqCh];
+        if (!channels.length) {
+          err(400, 'not_configured', 'هیچ ربات تلگرام یا روبیکایی متصل نیست؛ ابتدا از بخش ارسال‌ها ویزارد ربات را تنظیم کنید');
+        }
+
+        const outcomes = [];
+        for (const ch of channels) {
+          const chFa = ch === 'telegram' ? 'تلگرام' : 'روبیکا';
+          const botRow = bots.raw[ch];
+          const fallbackTarget = ch === 'telegram' ? profile.telegramChannel : profile.rubikaChannel;
+          const target = (reqCh !== 'all' && body.target ? optionalText(body.target, 120, 'مقصد ارسال') : null)
+            || botRow?.default_target || fallbackTarget;
+          if (!target) {
+            if (reqCh !== 'all') err(400, 'validation', `مقصد پیش‌فرض ${chFa} مشخص نشده است`);
+            outcomes.push({ channel: ch, status: 'failed', sent: false, error: `مقصد پیش‌فرض ${chFa} تنظیم نشده است` });
+            continue;
+          }
+          const id = uuid();
+          await db.batch([
+            {
+              sql: `INSERT INTO delivery_queue(tenant_id,id,kind,channel,target,reference_type,reference_id,payload_text,status,version,created_by,created_at,updated_at)
+                VALUES (?,?,?,?,?,?,?,?,'queued',1,?,?,?)`,
+              params: [ctx.tenant.id, id, 'daily_report', ch, target, 'daily_report', dateIso, report.text, ctx.session.user_id, now, now]
+            },
+            await audit(meta, ctx, 'sales.delivery_queue', 'delivery_queue', id, null,
+              { kind: 'daily_report', channel: ch, target, dateIso, sendNow })
+          ]);
+          if (sendNow) {
+            const row = await db.first('SELECT * FROM delivery_queue WHERE tenant_id=? AND id=?', [ctx.tenant.id, id]);
+            const resSend = await dispatchDeliveryRow(row);
+            outcomes.push({ channel: ch, id, target, ...resSend });
+          } else {
+            outcomes.push({ channel: ch, id, target, status: 'queued', sent: false, error: null });
+          }
+        }
+
+        const sentCount = outcomes.filter(x => x.sent).length;
+        const firstErr = outcomes.find(x => x.error)?.error || null;
+        const message = !sendNow
+          ? 'گزارش روزانه در صف ارسال ثبت شد'
+          : (sentCount > 0
+              ? `گزارش روزانه با موفقیت به ${faDigits(sentCount)} کانال ارسال شد`
+              : (firstErr || 'ارسال زنده گزارش روزانه ناموفق بود'));
+        return json({ ok: true, dateIso, outcomes, sentCount, message }, 201);
+      }
+
       err(404, 'not_found', 'مسیر فروش و مشتری پیدا نشد');
     };
     return req.method === 'GET' ? execute() : withLock(`tenant:${ctx.tenant.id}`, execute);
   }
 
-  return { handle, tenantSummary };
+  return { handle, tenantSummary, runScheduledDailyReports };
 }
