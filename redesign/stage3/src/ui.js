@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261214-pdf-wa-df17';
+export const ASSET_VERSION = '20261215-jalali-logo-df18';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -170,7 +170,7 @@ details.panel{border:1px solid #dfe5ea;border-radius:14px;padding:14px;margin:14
 .product-card img{width:100%;height:170px;object-fit:cover;border-radius:12px;background:#eef2f5}
 .product-photo-placeholder{height:120px;display:flex;align-items:center;justify-content:center;background:#f0f5f3;border-radius:12px;color:#087f6f}.product-photo-placeholder .icon{width:42px;height:42px}
 .stock-list{display:grid;gap:6px;margin:10px 0}.stock-list div{display:flex;justify-content:space-between;gap:10px;background:#f7f9fa;border-radius:9px;padding:6px 10px}
-.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}.scan-quick-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.scan-quick-input{flex:1 1 170px;min-width:140px;margin:0}.scan-card{border:1px solid #cbd5e1;border-radius:14px;padding:8px;margin:8px 0;background:#0f172a;color:#fff;display:grid;gap:8px}.scan-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:0 4px}.scan-feedback{font-size:.84rem;text-align:center}.bot-card{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff;display:grid;gap:8px}.bot-card h4{margin:0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.96rem}.bot-steps{margin:0;padding-right:18px;font-size:.81rem;color:#475569;line-height:1.75}.bot-err{margin:0;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#b42318;font-size:.82rem}.btn-wa{background:#15803d!important;color:#fff!important;border-color:#15803d!important}.btn-wa:hover{background:#166534!important}.daily-panel{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#f8fafc;display:grid;gap:10px;margin-bottom:12px}.daily-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.daily-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;display:grid;gap:2px}.daily-kpi span{font-size:.76rem;color:#64748b}.daily-kpi b{font-size:.92rem;color:#0f172a}.daily-preview{margin:0;padding:10px 12px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:inherit;font-size:.82rem;line-height:1.75;white-space:pre-wrap;direction:rtl;text-align:right;overflow-x:auto}
+.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}.scan-quick-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.scan-quick-input{flex:1 1 170px;min-width:140px;margin:0}.scan-card{border:1px solid #cbd5e1;border-radius:14px;padding:8px;margin:8px 0;background:#0f172a;color:#fff;display:grid;gap:8px}.scan-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:0 4px}.scan-feedback{font-size:.84rem;text-align:center}.bot-card{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff;display:grid;gap:8px}.bot-card h4{margin:0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.96rem}.bot-steps{margin:0;padding-right:18px;font-size:.81rem;color:#475569;line-height:1.75}.bot-err{margin:0;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#b42318;font-size:.82rem}.jdate-input{cursor:pointer;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.4px}.jd-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.38);z-index:9998}img,svg,canvas,video{max-width:100%}img{height:auto}.card,.panel,.form,.wiz-step,.form-grid>*,.compact-card,.detail-box{min-width:0}.logo-preview{max-width:min(160px,100%);max-height:96px;width:auto;height:auto;object-fit:contain;display:inline-block;border-radius:10px;border:1px solid #e2e8f0;background:#fff;padding:6px}.stamp-preview{max-width:min(140px,100%);max-height:95px;width:auto;height:auto;object-fit:contain;mix-blend-mode:multiply;display:inline-block}.invoice-logo-box{max-width:100%;overflow:hidden}.invoice-logo{max-width:min(110px,100%)!important;max-height:72px!important;width:auto!important;height:auto!important;object-fit:contain;display:block;margin:0 auto}@media(max-width:640px){.logo-preview{max-width:min(132px,100%);max-height:80px}.stamp-preview{max-width:min(120px,100%);max-height:80px}.invoice-logo{max-width:min(96px,100%)!important;max-height:64px!important}}.jd-pop{position:fixed;z-index:9999;width:296px;max-width:calc(100vw - 24px);background:#fff;border:1px solid #cbd5e1;border-radius:14px;box-shadow:0 18px 40px rgba(15,23,42,.22);padding:12px;direction:rtl;font-family:inherit}.jd-pop.jd-mobile{left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:min(330px,calc(100vw - 24px))}.jd-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}.jd-head select{padding:5px 6px;border:1px solid #cbd5e1;border-radius:8px;font-size:.88rem;font-family:inherit;background:#f8fafc;color:#0f172a;min-width:0}.jd-nav{border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:8px;width:32px;height:32px;cursor:pointer;font-size:1.1rem;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0;flex-shrink:0}.jd-nav:hover{background:#e2e8f0}.jd-wdays,.jd-days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.jd-wdays{margin-bottom:6px;font-size:.78rem;font-weight:700;color:#64748b}.jd-wdays span:last-child{color:#dc2626}.jd-day{border:1px solid transparent;background:transparent;border-radius:8px;height:34px;font-family:inherit;font-size:.9rem;color:#0f172a;cursor:pointer;padding:0}.jd-day:hover{background:#eff6ff;border-color:#bfdbfe}.jd-day.jd-fri{color:#dc2626}.jd-day.jd-today{border-color:#2563eb;font-weight:700;color:#1d4ed8}.jd-day.jd-sel{background:#1d4ed8!important;color:#fff!important;border-color:#1d4ed8!important;font-weight:700}.jd-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;padding-top:8px;border-top:1px solid #e2e8f0}.jd-foot button{border:1px solid #cbd5e1;background:#f8fafc;color:#0f172a;border-radius:8px;padding:5px 10px;font-family:inherit;font-size:.82rem;cursor:pointer}.jd-foot button.jd-today-btn{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;font-weight:700}.jd-foot button:hover{filter:brightness(.96)}.btn-wa{background:#15803d!important;color:#fff!important;border-color:#15803d!important}.btn-wa:hover{background:#166534!important}.daily-panel{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#f8fafc;display:grid;gap:10px;margin-bottom:12px}.daily-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.daily-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;display:grid;gap:2px}.daily-kpi span{font-size:.76rem;color:#64748b}.daily-kpi b{font-size:.92rem;color:#0f172a}.daily-preview{margin:0;padding:10px 12px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:inherit;font-size:.82rem;line-height:1.75;white-space:pre-wrap;direction:rtl;text-align:right;overflow-x:auto}
 .mini-form{display:grid;gap:9px;margin-top:10px;text-align:right}.mini-form label{display:grid;gap:4px;font-weight:650}.mini-form input,.mini-form select{width:100%;border:1px solid #bfcbd5;border-radius:10px;padding:9px;font:inherit}
 .stock-box{border:2px solid #087f6f;background:#eaf7f3;border-radius:16px;padding:16px;margin:4px 0}.stock-box h3{text-align:center;margin:0 0 10px}.stock-total{font-size:1.25rem;text-align:center;font-weight:900;color:#075e54}
 .quick-category{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;margin-top:8px}.quick-category label{display:grid;gap:5px;font-weight:650}
@@ -453,9 +453,289 @@ function setupMobileNavGuard(){
 setupMobileNavGuard();
 async function api(path,options={}){const method=(options.method||'GET').toUpperCase();const maxTries=method==='GET'?3:4;for(let attempt=0;attempt<maxTries;attempt++){const headers={'content-type':'application/json',...(options.headers||{})};if(csrf&&method!=='GET')headers['x-csrf-token']=csrf;let r;try{r=await fetch(path,{...options,headers,credentials:'same-origin'})}catch(netErr){if(method==='GET'&&attempt<2){await new Promise(res=>setTimeout(res,400*(attempt+1)));continue}throw new Error('ارتباط با سرور برقرار نشد؛ اتصال اینترنت را بررسی کرده و دوباره تلاش کنید')}let data={};try{data=await r.json()}catch{}if(data.csrfToken)csrf=data.csrfToken;if(r.status===503&&attempt<maxTries-1){await new Promise(res=>setTimeout(res,350*(attempt+1)+Math.floor(Math.random()*200)));continue}if(!r.ok){const err=new Error(data.error?.message||'خطایی رخ داد');err.status=r.status;err.code=data.error?.code;throw err}return data}}
 function msg(text,ok=false){const el=$('#message')||$('#admin-message');if(el){el.textContent=text;el.className='message '+(ok?'ok':'error')}}
-function formData(form){return Object.fromEntries(new FormData(form).entries())}
+function jdDiv(a,b){return ~~(a/b)}
+function jdMod(a,b){return a-~~(a/b)*b}
+function jdG2d(gy,gm,gd){
+ let d=jdDiv((gy+jdDiv(gm-8,6)+100100)*1461,4)+jdDiv(153*jdMod(gm+9,12)+2,5)+gd-34840408;
+ return d-jdDiv(jdDiv(gy+100100+jdDiv(gm-8,6),100)*3,4)+752;
+}
+function jdD2g(jdn){
+ let j=4*jdn+139361631;
+ j=j+jdDiv(jdDiv(4*jdn+183187720,146097)*3,4)*4-3908;
+ const i=jdDiv(jdMod(j,1461),4)*5+308;
+ const gd=jdDiv(jdMod(i,153),5)+1;
+ const gm=jdMod(jdDiv(i,153),12)+1;
+ const gy=jdDiv(j,1461)-100100+jdDiv(8-gm,6);
+ return [gy,gm,gd];
+}
+function jdJalCal(jy){
+ const breaks=[-61,9,38,199,426,686,756,818,1111,1181,1210,1635,2060,2097,2192,2262,2324,2394,2456,3178];
+ const gy=jy+621;
+ let leapJ=-14,jp=breaks[0],jump=0;
+ for(let i=1;i<breaks.length;i++){
+  const jm=breaks[i];jump=jm-jp;
+  if(jy<jm)break;
+  leapJ=leapJ+jdDiv(jump,33)*8+jdDiv(jdMod(jump,33),4);
+  jp=jm;
+ }
+ let n=jy-jp;
+ leapJ=leapJ+jdDiv(n,33)*8+jdDiv(jdMod(n,33)+3,4);
+ if(jdMod(jump,33)===4&&jump-n===4)leapJ+=1;
+ const leapG=jdDiv(gy,4)-jdDiv((jdDiv(gy,100)+1)*3,4)-150;
+ const march=20+leapJ-leapG;
+ if(jump-n<6)n=n-jump+jdDiv(jump+4,33)*33;
+ let leap=jdMod(jdMod(n+1,33)-1,4);
+ if(leap===-1)leap=4;
+ return {leap,gy,march};
+}
+function jdJ2d(jy,jm,jd){
+ const r=jdJalCal(jy);
+ return jdG2d(r.gy,3,r.march)+(jm-1)*31-jdDiv(jm,7)*(jm-7)+jd-1;
+}
+function jdD2j(jdn){
+ const gy=jdD2g(jdn)[0];
+ let jy=gy-621;
+ const r=jdJalCal(jy);
+ const jdn1f=jdG2d(gy,3,r.march);
+ let k=jdn-jdn1f;
+ if(k>=0){
+  if(k<=185){return [jy,1+jdDiv(k,31),jdMod(k,31)+1]}
+  k-=186;
+ }else{
+  jy-=1;k+=179;
+  if(r.leap===1)k+=1;
+ }
+ return [jy,7+jdDiv(k,30),jdMod(k,30)+1];
+}
+function g2j(gy,gm,gd){return jdD2j(jdG2d(gy,gm,gd))}
+function j2g(jy,jm,jd){return jdD2g(jdJ2d(jy,jm,jd))}
+function isJalaliLeap(jy){return jdJalCal(jy).leap===0}
+function jalaliMonthLen(jy,jm){return jm<=6?31:jm<=11?30:(isJalaliLeap(jy)?30:29)}
+function enDigits(v){
+ let s=String(v||'');
+ const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';
+ for(let i=0;i<10;i++){s=s.split(fa[i]).join(String(i)).split(ar[i]).join(String(i))}
+ return s;
+}
+function isoToJalali(iso){
+ const raw=enDigits(iso).trim();
+ if(!raw)return '';
+ const m=raw.match(/^([0-9]{4})-([0-9]{2})-([0-9]{2})/);
+ if(!m)return raw;
+ const y=Number(m[1]),mo=Number(m[2]),d=Number(m[3]);
+ if(y<1700)return faDigits(String(y).padStart(4,'0')+'/'+String(mo).padStart(2,'0')+'/'+String(d).padStart(2,'0'));
+ const [jy,jm,jd]=g2j(y,mo,d);
+ return faDigits(String(jy).padStart(4,'0')+'/'+String(jm).padStart(2,'0')+'/'+String(jd).padStart(2,'0'));
+}
+function jalaliToIso(input){
+ const raw=enDigits(input).trim();
+ if(!raw)return '';
+ const parts=raw.replaceAll('-','/').replaceAll('.','/').split('/');
+ if(parts.length!==3)return null;
+ if(!/^[0-9]{4}$/.test(parts[0])||!/^[0-9]{1,2}$/.test(parts[1])||!/^[0-9]{1,2}$/.test(parts[2]))return null;
+ const y=Number(parts[0]),mo=Number(parts[1]),d=Number(parts[2]);
+ if(y>=1700&&y<=2500){
+  if(mo<1||mo>12||d<1||d>31)return null;
+  const dt=new Date(Date.UTC(y,mo-1,d));
+  if(dt.getUTCFullYear()!==y||dt.getUTCMonth()+1!==mo||dt.getUTCDate()!==d)return null;
+  return String(y).padStart(4,'0')+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+ }
+ if(y<1300||y>1550||mo<1||mo>12)return null;
+ if(d<1||d>jalaliMonthLen(y,mo))return null;
+ const [gy,gm,gd]=j2g(y,mo,d);
+ return String(gy).padStart(4,'0')+'-'+String(gm).padStart(2,'0')+'-'+String(gd).padStart(2,'0');
+}
+function tehranTodayIso(){
+ try{
+  const s=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  if(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(s))return s;
+ }catch{}
+ return new Date().toISOString().slice(0,10);
+}
+function formData(form){
+ const d=Object.fromEntries(new FormData(form).entries());
+ form.querySelectorAll('input[data-jdate]').forEach(el=>{
+  if(!el.name)return;
+  const raw=String(el.value||'').trim();
+  if(!raw){d[el.name]='';return}
+  const iso=jalaliToIso(raw);
+  d[el.name]=iso||raw;
+ });
+ return d;
+}
+(function initJalaliDatePicker(){
+ const MONTHS=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+ const WDAYS=['ش','ی','د','س','چ','پ','ج'];
+ let pop=null,backdrop=null,activeInput=null,viewY=1405,viewM=1;
+ function closePop(){
+  if(pop){pop.remove();pop=null}
+  if(backdrop){backdrop.remove();backdrop=null}
+  activeInput=null;
+ }
+ function parseCurrentJalali(el){
+  const iso=jalaliToIso(el&&el.value);
+  if(!iso)return null;
+  const [gy,gm,gd]=iso.split('-').map(Number);
+  return g2j(gy,gm,gd);
+ }
+ function todayJalaliParts(){
+  const [gy,gm,gd]=tehranTodayIso().split('-').map(Number);
+  return g2j(gy,gm,gd);
+ }
+ function setInputJalali(el,jy,jm,jd){
+  el.value=faDigits(String(jy).padStart(4,'0')+'/'+String(jm).padStart(2,'0')+'/'+String(jd).padStart(2,'0'));
+  el.setCustomValidity('');
+  el.dispatchEvent(new Event('input',{bubbles:true}));
+  el.dispatchEvent(new Event('change',{bubbles:true}));
+ }
+ function positionPop(){
+  if(!pop||!activeInput)return;
+  const isMob=window.innerWidth<=640;
+  pop.classList.toggle('jd-mobile',isMob);
+  if(isMob){
+   if(!backdrop){
+    backdrop=document.createElement('div');
+    backdrop.className='jd-backdrop';
+    backdrop.addEventListener('click',closePop);
+    document.body.appendChild(backdrop);
+   }
+   return;
+  }
+  if(backdrop){backdrop.remove();backdrop=null}
+  const r=activeInput.getBoundingClientRect();
+  const pw=pop.offsetWidth||296,ph=pop.offsetHeight||320;
+  let left=r.right-pw;
+  if(left<12)left=12;
+  if(left+pw>window.innerWidth-12)left=Math.max(12,window.innerWidth-pw-12);
+  let top=r.bottom+6;
+  if(top+ph>window.innerHeight-12&&r.top-ph-6>12)top=r.top-ph-6;
+  pop.style.left=left+'px';
+  pop.style.top=Math.max(12,top)+'px';
+ }
+ function renderPop(){
+  if(!pop||!activeInput)return;
+  const [ty,tm,td]=todayJalaliParts();
+  const sel=parseCurrentJalali(activeInput);
+  const [g1,m1,d1]=j2g(viewY,viewM,1);
+  const firstWd=(new Date(Date.UTC(g1,m1-1,d1)).getUTCDay()+1)%7;
+  const daysLen=jalaliMonthLen(viewY,viewM);
+  const minY=Math.min(1390,ty-10,viewY-2),maxY=Math.max(1420,ty+10,viewY+2);
+  let yOpts='';
+  for(let y=minY;y<=maxY;y++)yOpts+='<option value="'+y+'"'+(y===viewY?' selected':'')+'>'+faDigits(y)+'</option>';
+  const mOpts=MONTHS.map((nm,i)=>'<option value="'+(i+1)+'"'+(i+1===viewM?' selected':'')+'>'+nm+'</option>').join('');
+  let cells='';
+  for(let b=0;b<firstWd;b++)cells+='<span></span>';
+  for(let d=1;d<=daysLen;d++){
+   const isFri=(firstWd+d-1)%7===6;
+   const isToday=viewY===ty&&viewM===tm&&d===td;
+   const isSel=sel&&sel[0]===viewY&&sel[1]===viewM&&sel[2]===d;
+   cells+='<button type="button" class="jd-day'+(isFri?' jd-fri':'')+(isToday?' jd-today':'')+(isSel?' jd-sel':'')+'" data-jd-day="'+d+'">'+faDigits(d)+'</button>';
+  }
+  const canClear=!activeInput.required;
+  pop.innerHTML='<div class="jd-head">'
+   +'<button type="button" class="jd-nav" data-jd-prev aria-label="ماه قبل">›</button>'
+   +'<select data-jd-month aria-label="ماه">'+mOpts+'</select>'
+   +'<select data-jd-year aria-label="سال">'+yOpts+'</select>'
+   +'<button type="button" class="jd-nav" data-jd-next aria-label="ماه بعد">‹</button>'
+   +'</div>'
+   +'<div class="jd-wdays">'+WDAYS.map(w=>'<span>'+w+'</span>').join('')+'</div>'
+   +'<div class="jd-days">'+cells+'</div>'
+   +'<div class="jd-foot">'
+   +'<button type="button" class="jd-today-btn" data-jd-today>امروز</button>'
+   +(canClear?'<button type="button" data-jd-clear>پاک کردن</button>':'')
+   +'<button type="button" data-jd-close>بستن</button>'
+   +'</div>';
+  positionPop();
+ }
+ function openPop(el){
+  if(activeInput===el&&pop){positionPop();return}
+  activeInput=el;
+  const cur=parseCurrentJalali(el)||todayJalaliParts();
+  viewY=cur[0];viewM=cur[1];
+  if(!pop){
+   pop=document.createElement('div');
+   pop.className='jd-pop';
+   pop.setAttribute('role','dialog');
+   pop.setAttribute('aria-label','انتخاب تاریخ شمسی');
+   pop.addEventListener('click',ev=>{
+    const dayBtn=ev.target.closest('[data-jd-day]');
+    if(dayBtn&&activeInput){
+     setInputJalali(activeInput,viewY,viewM,Number(dayBtn.dataset.jdDay));
+     closePop();return;
+    }
+    if(ev.target.closest('[data-jd-prev]')){
+     viewM--;if(viewM<1){viewM=12;viewY--}renderPop();return;
+    }
+    if(ev.target.closest('[data-jd-next]')){
+     viewM++;if(viewM>12){viewM=1;viewY++}renderPop();return;
+    }
+    if(ev.target.closest('[data-jd-today]')&&activeInput){
+     const [ty,tm,td]=todayJalaliParts();
+     setInputJalali(activeInput,ty,tm,td);
+     closePop();return;
+    }
+    if(ev.target.closest('[data-jd-clear]')&&activeInput){
+     activeInput.value='';
+     activeInput.setCustomValidity('');
+     activeInput.dispatchEvent(new Event('input',{bubbles:true}));
+     activeInput.dispatchEvent(new Event('change',{bubbles:true}));
+     closePop();return;
+    }
+    if(ev.target.closest('[data-jd-close]')){closePop()}
+   });
+   pop.addEventListener('change',ev=>{
+    if(ev.target.matches('[data-jd-month]')){viewM=Number(ev.target.value);renderPop()}
+    if(ev.target.matches('[data-jd-year]')){viewY=Number(ev.target.value);renderPop()}
+   });
+   document.body.appendChild(pop);
+  }
+  renderPop();
+ }
+ function validateJDateInput(el){
+  const raw=String(el.value||'').trim();
+  if(!raw){el.setCustomValidity('');return true}
+  const iso=jalaliToIso(raw);
+  if(!iso){
+   el.setCustomValidity('تاریخ شمسی معتبر وارد کنید (مثلاً ۱۴۰۵/۰۹/۲۴)');
+   return false;
+  }
+  el.value=isoToJalali(iso);
+  el.setCustomValidity('');
+  return true;
+ }
+ document.addEventListener('focusin',e=>{
+  if(e.target&&e.target.matches&&e.target.matches('input[data-jdate]'))openPop(e.target);
+ });
+ document.addEventListener('click',e=>{
+  const inp=e.target&&e.target.closest&&e.target.closest('input[data-jdate]');
+  if(inp){openPop(inp);return}
+  if(pop&&!pop.contains(e.target))closePop();
+ });
+ document.addEventListener('focusout',e=>{
+  if(e.target&&e.target.matches&&e.target.matches('input[data-jdate]'))validateJDateInput(e.target);
+ });
+ document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&pop)closePop();
+ });
+ document.addEventListener('submit',e=>{
+  const form=e.target;
+  if(!form||!form.querySelectorAll)return;
+  const inputs=[...form.querySelectorAll('input[data-jdate]')];
+  for(const el of inputs){
+   if(!validateJDateInput(el)){
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    el.reportValidity();
+    openPop(el);
+    return;
+   }
+  }
+  closePop();
+ },true);
+ window.addEventListener('resize',positionPop);
+})();
 const page=document.body.dataset.page;
-document.addEventListener('input',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||t.getAttribute('inputmode')!=='numeric')return;if(['postalCode','phone'].includes(t.name))return;const digits=t.value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!digits){t.value='';return}t.value=faDigits(digits.replace(/\B(?=(\d{3})+(?!\d))/g,'٬'))});
+document.addEventListener('input',e=>{const t=e.target;if(!t||t.tagName!=='INPUT'||t.dataset.jdate||t.getAttribute('inputmode')!=='numeric')return;if(['postalCode','phone'].includes(t.name))return;const digits=t.value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g,'');if(!digits){t.value='';return}t.value=faDigits(digits.replace(/\B(?=(\d{3})+(?!\d))/g,'٬'))});
 if(page==='register'){$('#register-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');b.disabled=true;try{const d=await api('/api/register',{method:'POST',body:JSON.stringify(formData(e.target))});msg(d.message,true);e.target.reset()}catch(err){msg(err.message)}finally{b.disabled=false}})}
 if(page==='login'){$('#login-form').addEventListener('submit',async e=>{e.preventDefault();const b=e.target.querySelector('button');if(b)b.disabled=true;try{await api('/api/login',{method:'POST',body:JSON.stringify(formData(e.target))});location.href='/app'}catch(err){msg(err.message);if(b)b.disabled=false}})}
 if(page==='app'){
@@ -1127,7 +1407,7 @@ if(page==='app'){
   const form='<details class="panel" id="invoice-panel" '+(editingInvoice||purFormOpen||!purInvoices.length?'open':'')+'><summary>'+icon(editingInvoice?'pencil':'plus')+' '+(editingInvoice?'ویرایش پیش‌نویس فاکتور خرید':'ثبت فاکتور خرید جدید')+'</summary>'
   +'<form id="invoice-form" class="form" style="margin-top:12px"><div class="form-grid">'
   +'<label>تأمین‌کننده<select name="supplierId" required>'+purSupplierOptions(e.supplierId,true)+'</select></label>'
-  +'<label>تاریخ فاکتور<input name="invoiceDate" type="date" required value="'+esc(e.invoiceDate||todayInput())+'"></label></div>'
+  +'<label>تاریخ فاکتور<input name="invoiceDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" required value="'+esc(e.invoiceDate||todayInput())+'"></label></div>'
   +'<div class="scan-quick-bar">'
   +'<input type="text" id="pur-barcode-input" class="scan-quick-input" placeholder="بارکد یا کد کالا را اسکن یا وارد کنید..." autocomplete="off">'
   +'<button type="button" class="button secondary small" id="pur-barcode-add">افزودن</button>'
@@ -1138,7 +1418,7 @@ if(page==='app'){
   +'<details class="panel" '+(hasExtras?'open':'')+'><summary>تنظیمات تکمیلی، انبار، تخفیف و مالیات'+(selectedWarehouseName?' ('+esc(selectedWarehouseName)+')':'')+'</summary><div class="form-grid" style="margin-top:10px">'
   +'<label>انبار مقصد<select name="warehouseId" required>'+purWarehouseOptions(selectedWarehouseId)+'</select></label>'
   +'<label>شماره فاکتور تأمین‌کننده<input name="supplierInvoiceNumber" maxlength="80" value="'+esc(faDigits(e.supplierInvoiceNumber||''))+'"></label>'
-  +'<label>تاریخ سررسید<input name="dueDate" type="date" value="'+esc(e.dueDate||'')+'"></label>'
+  +'<label>تاریخ سررسید<input name="dueDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" value="'+esc(isoToJalali(e.dueDate||''))+'"></label>'
   +'<label>تخفیف کلی (تومان)<input name="documentDiscountToman" inputmode="numeric" value="'+esc(faDigits(e.documentDiscountToman||0))+'"></label>'
   +'<label>درصد مالیات<input name="taxPercent" inputmode="decimal" value="'+esc(faDigits(e.taxBps?e.taxBps/100:0))+'"></label>'
   +'<label>هزینه حمل (تومان)<input name="shippingToman" inputmode="numeric" value="'+esc(faDigits(e.shippingToman||0))+'"></label>'
@@ -1200,7 +1480,7 @@ if(page==='app'){
   +'<label>تأمین‌کننده<select name="supplierId" required>'+purSupplierOptions('',false)+'</select></label>'
   +'<label>مبلغ پرداخت به تومان<input name="amountToman" required inputmode="numeric"></label>'
   +'<label>روش پرداخت<select name="method"><option value="transfer">انتقال بانکی</option><option value="cash">نقدی</option><option value="card">کارت</option><option value="cheque">چک</option><option value="other">سایر</option></select></label>'
-  +'<label>تاریخ پرداخت<input name="paymentDate" type="date" required value="'+todayInput()+'"></label>'
+  +'<label>تاریخ پرداخت<input name="paymentDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" required value="'+isoToJalali(todayInput())+'"></label>'
   +'<label>شماره پیگیری<input name="reference" maxlength="120"></label></div>'
   +'<details class="panel"><summary>تخصیص به یک فاکتور مشخص</summary><div class="form-grid"><label>فاکتور باز<select name="allocationInvoiceId"><option value="">خودکار از قدیمی‌ترین فاکتور باز</option>'+open.map(x=>'<option value="'+esc(x.id)+'" data-supplier="'+esc(x.supplierId)+'">'+esc(x.supplierName)+' - '+esc(x.displayNumber)+' - باز '+moneyFa(x.openToman)+'</option>').join('')+'</select></label>'
   +'<label>مبلغ تخصیص به همان فاکتور<input name="allocationAmountToman" inputmode="numeric" placeholder="اگر خالی باشد کل پرداخت تا سقف مانده فاکتور"></label></div><p class="muted" style="text-align:center">پرداخت اضافه از بدهی، به صورت طلب شما از تأمین‌کننده در مانده می‌ماند</p></details>'
@@ -1222,7 +1502,7 @@ if(page==='app'){
   const form='<details class="panel" id="return-panel" '+(editingReturn||!purReturns.length?'open':'')+'><summary>'+icon(editingReturn?'pencil':'plus')+' '+(editingReturn?'ویرایش پیش‌نویس برگشت خرید':'ثبت برگشت خرید')+'</summary><form id="return-form" class="form"><div class="form-grid">'
   +'<label>فاکتور خرید اصلی<select name="originalInvoiceId" id="return-invoice" required><option value="">انتخاب فاکتور نهایی</option>'+finalized.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===selectedInvoice?' selected':'')+'>'+esc(x.supplierName)+' - '+esc(x.displayNumber)+' - '+moneyFa(x.totalToman)+'</option>').join('')+'</select></label>'
   +'<label>انبار خروج برگشت<select name="warehouseId" required>'+purWarehouseOptions(e.warehouseId||(returnInvoiceDetail?returnInvoiceDetail.item.warehouseId:''))+'</select></label>'
-  +'<label>تاریخ برگشت<input name="returnDate" type="date" required value="'+esc(e.returnDate||todayInput())+'"></label>'
+  +'<label>تاریخ برگشت<input name="returnDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" required value="'+esc(e.returnDate||todayInput())+'"></label>'
   +'<label>دلیل برگشت<input name="reason" required maxlength="500" value="'+esc(e.reason||'')+'" placeholder="مثلاً کالای آسیب‌دیده"></label></div>'
   +'<h3 style="text-align:center">اقلام برگشتی با قیمت فاکتور اصلی</h3><div id="return-lines">'+returnLineRows()+'</div><div class="actions"><button type="button" class="button secondary" id="add-return-line">'+icon('plus')+'افزودن قلم برگشت</button></div>'
   +'<details class="panel"><summary>اصلاح تخفیف، مالیات و حمل برگشت</summary><div class="form-grid">'
@@ -2043,13 +2323,13 @@ if(page==='app'){
   const form='<details class="panel" id="sale-panel" '+(editingSale||saleFormOpen||!salInvoices.length?'open':'')+'><summary>'+icon(editingSale?'pencil':'plus')+' '+(editingSale?'ویرایش پیش‌نویس فاکتور فروش':'ثبت فاکتور فروش')+'</summary>'
   +'<form id="sale-form" class="form"><div class="form-grid">'
   +'<label>مشتری<select name="customerId" required>'+salCustomerOptions(selectedCustomerId,true)+'</select></label>'
-  +'<label>تاریخ فاکتور<input name="invoiceDate" type="date" required value="'+esc(e.invoiceDate||todayInput())+'"></label>'
+  +'<label>تاریخ فاکتور<input name="invoiceDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" required value="'+esc(e.invoiceDate||todayInput())+'"></label>'
   +'<label>نحوه پرداخت<select name="paymentMethod" id="sale-payment-method" required>'+pmOptions+'</select></label></div>'
   +'<div id="sale-payment-status"></div>'
   +'<div id="sale-cheque-fields" class="pay-cheque-box'+(selectedPm==='cheque'?'':' hidden')+'"><h4>مشخصات چک (اختیاری — ثبت هم‌زمان هنگام نهایی‌سازی)</h4><div class="form-grid">'
   +'<label>شماره چک<input name="chequeNumber" maxlength="40" placeholder="در صورت ثبت هم‌زمان وارد کنید"></label>'
   +'<label>نام بانک<input name="chequeBankName" maxlength="120" placeholder="مثلاً ملت، ملی..."></label>'
-  +'<label>تاریخ سررسید چک<input name="chequeDueDate" type="date"></label></div></div>'
+  +'<label>تاریخ سررسید چک<input name="chequeDueDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴"></label></div></div>'
   +'<div class="scan-quick-bar">'
   +'<input type="text" id="sale-barcode-input" class="scan-quick-input" placeholder="بارکد یا کد کالا را اسکن یا وارد کنید..." autocomplete="off">'
   +'<button type="button" class="button secondary small" id="sale-barcode-add">افزودن</button>'
@@ -2059,7 +2339,7 @@ if(page==='app'){
   +'<div class="actions"><button type="button" class="button secondary small" id="add-sale-line">'+icon('plus')+'افزودن قلم دیگر</button></div>'
   +'<details class="panel" '+(hasExtras?'open':'')+'><summary>تنظیمات تکمیلی، انبار، تخفیف و مالیات'+(selectedWarehouseName?' ('+esc(selectedWarehouseName)+')':'')+'</summary><div class="form-grid">'
   +'<label>انبار فروش<select name="warehouseId" required>'+salWarehouseOptions(selectedWarehouseId)+'</select></label>'
-  +'<label>تاریخ سررسید<input name="dueDate" type="date" value="'+esc(e.dueDate||'')+'"></label>'
+  +'<label>تاریخ سررسید<input name="dueDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" value="'+esc(isoToJalali(e.dueDate||''))+'"></label>'
   +'<label>تخفیف کلی (تومان)<input name="documentDiscountToman" inputmode="numeric" value="'+esc(faDigits(e.documentDiscountToman||0))+'"></label>'
   +'<label>درصد مالیات<input name="taxPercent" inputmode="decimal" value="'+esc(faDigits(e.taxBps?e.taxBps/100:0))+'"></label>'
   +'<label>هزینه حمل (تومان)<input name="shippingToman" inputmode="numeric" value="'+esc(faDigits(e.shippingToman||0))+'"></label>'
@@ -2078,8 +2358,8 @@ if(page==='app'){
   +'<p class="muted" style="text-align:center">پیش‌فاکتور موجودی و مانده مشتری را تغییر نمی‌دهد و پس از تبدیل، فاکتور فروش جدا نهایی می‌شود</p><form id="proforma-form" class="form"><div class="form-grid">'
   +'<label>مشتری<select name="customerId" required>'+salCustomerOptions(e.customerId,true)+'</select></label>'
   +'<label>انبار<select name="warehouseId" required>'+salWarehouseOptions(e.warehouseId||defaultWarehouse)+'</select></label>'
-  +'<label>تاریخ پیش‌فاکتور<input name="proformaDate" type="date" required value="'+esc(e.proformaDate||todayInput())+'"></label>'
-  +'<label>اعتبار تا<input name="validUntilDate" type="date" value="'+esc(e.validUntilDate||'')+'"></label></div>'
+  +'<label>تاریخ پیش‌فاکتور<input name="proformaDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" required value="'+esc(e.proformaDate||todayInput())+'"></label>'
+  +'<label>اعتبار تا<input name="validUntilDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" value="'+esc(isoToJalali(e.validUntilDate||''))+'"></label></div>'
   +'<h3 style="text-align:center">اقلام پیش‌فاکتور</h3><div id="sale-lines">'+saleLineRows(saleLines)+'</div><div class="actions"><button type="button" class="button secondary" id="add-sale-line">'+icon('plus')+'افزودن قلم</button></div>'
   +'<details class="panel"><summary>تخفیف، مالیات و هزینه‌ها</summary><div class="form-grid">'
   +'<label>تخفیف کلی به تومان<input name="documentDiscountToman" inputmode="numeric" value="'+esc(faDigits(e.documentDiscountToman||0))+'"></label>'
@@ -2133,7 +2413,7 @@ if(page==='app'){
   +'<label>مشتری<select name="customerId" required>'+salCustomerOptions('',false)+'</select></label>'
   +'<label>مبلغ دریافت به تومان<input name="amountToman" required inputmode="numeric"></label>'
   +'<label>روش دریافت<select name="method"><option value="transfer">انتقال بانکی</option><option value="cash">نقدی</option><option value="card">کارت</option><option value="cheque">چک</option><option value="other">سایر</option></select></label>'
-  +'<label>تاریخ دریافت<input name="receiptDate" type="date" required value="'+todayInput()+'"></label>'
+  +'<label>تاریخ دریافت<input name="receiptDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" required value="'+isoToJalali(todayInput())+'"></label>'
   +'<label>شماره پیگیری<input name="reference" maxlength="120"></label></div></div>'
   +'<div class="wiz-step hidden" data-wiz-title="تخصیص و توضیح"><div class="form-grid">'
   +'<label>فاکتور باز<select name="allocationInvoiceId"><option value="">خودکار از قدیمی‌ترین فاکتور باز</option>'+open.map(x=>'<option value="'+esc(x.id)+'" data-customer="'+esc(x.customerId)+'">'+esc(x.customerName)+' - '+esc(x.displayNumber)+' - باز '+moneyFa(x.openToman)+'</option>').join('')+'</select></label>'
@@ -2148,7 +2428,7 @@ if(page==='app'){
   +'<label>مشتری<select name="customerId" required>'+salCustomerOptions('',true)+'</select></label>'
   +'<label>شماره چک<input name="chequeNumber" required maxlength="40"></label>'
   +'<label>نام بانک<input name="bankName" maxlength="120"></label>'
-  +'<label>تاریخ سررسید<input name="dueDate" type="date" required value="'+todayInput()+'"></label>'
+  +'<label>تاریخ سررسید<input name="dueDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" required value="'+isoToJalali(todayInput())+'"></label>'
   +'<label>مبلغ چک به تومان<input name="amountToman" required inputmode="numeric"></label></div>'
   +'<label>توضیح<textarea name="notes" maxlength="1000" rows="2"></textarea></label>'
   +'<p class="muted" style="text-align:center">چک در انتظار وصول از مانده مشتری کم نمی‌شود و فقط پس از وصول با سند دریافت جدا کم می‌شود</p>'
@@ -2169,7 +2449,7 @@ if(page==='app'){
   const form='<details class="panel" id="sale-return-panel" '+(editingSaleReturn||!salReturns.length?'open':'')+'><summary>'+icon(editingSaleReturn?'pencil':'plus')+' '+(editingSaleReturn?'ویرایش پیش‌نویس برگشت فروش':'ثبت برگشت فروش')+'</summary><form id="sale-return-form" class="form"><div class="form-grid">'
   +'<label>فاکتور فروش اصلی<select name="originalInvoiceId" id="sale-return-invoice" required><option value="">انتخاب فاکتور نهایی</option>'+finalized.map(x=>'<option value="'+esc(x.id)+'"'+(x.id===selectedInvoice?' selected':'')+'>'+esc(x.customerName)+' - '+esc(x.displayNumber)+' - '+moneyFa(x.totalToman)+'</option>').join('')+'</select></label>'
   +'<label>انبار برگشت کالا<select name="warehouseId" required>'+salWarehouseOptions(e.warehouseId||(saleReturnDetail?saleReturnDetail.item.warehouseId:''))+'</select></label>'
-  +'<label>تاریخ برگشت<input name="returnDate" type="date" required value="'+esc(e.returnDate||todayInput())+'"></label>'
+  +'<label>تاریخ برگشت<input name="returnDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" required value="'+esc(e.returnDate||todayInput())+'"></label>'
   +'<label>دلیل برگشت<input name="reason" required maxlength="500" value="'+esc(e.reason||'')+'" placeholder="مثلاً کالای آسیب‌دیده"></label></div>'
   +'<h3 style="text-align:center">اقلام برگشتی با قیمت فاکتور اصلی</h3><div id="sale-return-lines">'+saleReturnLineRows()+'</div><div class="actions"><button type="button" class="button secondary" id="add-sale-return-line">'+icon('plus')+'افزودن قلم برگشت</button></div>'
   +'<details class="panel"><summary>اصلاح تخفیف، مالیات و حمل برگشت</summary><div class="form-grid">'
@@ -2213,7 +2493,7 @@ if(page==='app'){
    : '';
   const invHtml=salReminders.length
    ? '<div class="compact-grid">'+salReminders.map(x=>'<article class="compact-card"><h3>'+esc(x.customerName)+' <span class="pill '+(x.kind==='overdue'?'bad':'warn')+'">'+(x.kind==='overdue'?'سررسیدگذشته':'نزدیک سررسید')+'</span></h3><p><b>'+moneyFa(x.openToman)+'</b></p><div class="meta"><span>فاکتور '+esc(x.displayNumber)+'</span><span>سررسید '+esc(x.jalaliDueDate)+'</span>'+(x.daysOverdue>0?'<span>'+faDigits(x.daysOverdue)+' روز گذشته</span>':'')+'<span>وضعیت پیگیری: '+esc({pending:'در انتظار',contacted:'تماس گرفته شد',promised:'قول پرداخت',paid:'پرداخت شد',dismissed:'نادیده گرفته شد'}[x.status])+'</span></div>'
-     +'<form class="mini-form" data-reminder="'+esc(x.id)+'"><label>وضعیت پیگیری<select name="status"><option value="pending"'+(x.status==='pending'?' selected':'')+'>در انتظار</option><option value="contacted"'+(x.status==='contacted'?' selected':'')+'>تماس گرفته شد</option><option value="promised"'+(x.status==='promised'?' selected':'')+'>قول پرداخت</option><option value="paid"'+(x.status==='paid'?' selected':'')+'>پرداخت شد</option><option value="dismissed"'+(x.status==='dismissed'?' selected':'')+'>نادیده گرفته شد</option></select></label><label>تاریخ پیگیری بعدی<input name="followUpDate" type="date" value="'+esc(x.followUpDate||'')+'"></label><label>یادداشت پیگیری<input name="note" maxlength="500" value="'+esc(x.note||'')+'"></label><button class="button small">ثبت پیگیری</button></form></article>').join('')+'</div>'
+     +'<form class="mini-form" data-reminder="'+esc(x.id)+'"><label>وضعیت پیگیری<select name="status"><option value="pending"'+(x.status==='pending'?' selected':'')+'>در انتظار</option><option value="contacted"'+(x.status==='contacted'?' selected':'')+'>تماس گرفته شد</option><option value="promised"'+(x.status==='promised'?' selected':'')+'>قول پرداخت</option><option value="paid"'+(x.status==='paid'?' selected':'')+'>پرداخت شد</option><option value="dismissed"'+(x.status==='dismissed'?' selected':'')+'>نادیده گرفته شد</option></select></label><label>تاریخ پیگیری بعدی<input name="followUpDate" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" value="'+esc(isoToJalali(x.followUpDate||''))+'"></label><label>یادداشت پیگیری<input name="note" maxlength="500" value="'+esc(x.note||'')+'"></label><button class="button small">ثبت پیگیری</button></form></article>').join('')+'</div>'
    : '<p class="message">فاکتور سررسیدگذشته یا نزدیک سررسید ندارید</p>';
   return dailyReportCardHtml()+chequesHtml+invHtml;
  }
@@ -2233,14 +2513,21 @@ if(page==='app'){
  async function logoBase64(file){
   const dec=await decodeImageFile(file,'تصویر لوگو خوانده نشد؛ فرمت PNG یا JPG انتخاب کنید');
   try{
-   const scale=Math.min(1,800/Math.max(dec.w,dec.h));
-   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(dec.w*scale));canvas.height=Math.max(1,Math.round(dec.h*scale));
-   const ctx=canvas.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(dec.src,0,0,canvas.width,canvas.height);
-   for(const quality of [0.85,0.7,0.55,0.4]){
-    const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',quality));
-    if(blob&&blob.size<=204800)return await blobToBase64(blob);
+   const maxSide=360;
+   const scale=Math.min(1,maxSide/Math.max(dec.w,dec.h));
+   const w=Math.max(1,Math.round(dec.w*scale)),h=Math.max(1,Math.round(dec.h*scale));
+   const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+   const ctx=canvas.getContext('2d');
+   ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+   const attempts=[['image/png',undefined],['image/webp',0.86],['image/webp',0.7],['image/jpeg',0.85],['image/jpeg',0.68],['image/jpeg',0.5]];
+   for(const [mime,quality] of attempts){
+    ctx.clearRect(0,0,w,h);
+    if(mime==='image/jpeg'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,w,h)}
+    ctx.drawImage(dec.src,0,0,w,h);
+    const blob=await new Promise(r=>canvas.toBlob(r,mime,quality));
+    if(blob&&blob.size<=180000)return {base64:await blobToBase64(blob),mime:blob.type||mime};
    }
-   throw new Error('حجم لوگو پس از کوچک‌سازی هم بیش از ۲۰۰ کیلوبایت است');
+   throw new Error('حجم لوگو پس از کوچک‌سازی خودکار هم بیش از حد مجاز است');
   }finally{dec.close()}
  }
  function settingsHtml(){
@@ -2266,7 +2553,7 @@ if(page==='app'){
   +'<label>شرایط پرداخت پیش‌فرض<textarea name="paymentTerms" maxlength="500" rows="2">'+esc(st.paymentTerms||'')+'</textarea></label></div>'
   +'<div class="wiz-step hidden" data-wiz-title="لوگو و پیام‌رسان‌ها">'
   +'<details class="panel" open><summary>'+icon('package')+' لوگوی کسب‌وکار برای سربرگ فاکتور</summary>'
-  +(st.hasLogo?'<p class="muted" style="text-align:center">لوگو ثبت شده است ('+faDigits(st.logoByteSize)+' بایت) و در سربرگ فاکتور رسمی دیده می‌شود</p><p style="text-align:center"><img src="/api/sales/settings/logo" alt="لوگوی کسب‌وکار" style="max-width:140px;max-height:100px"></p>':'<p class="muted" style="text-align:center">هنوز لوگو ثبت نشده است و سربرگ فاکتور بدون لوگو صادر می‌شود</p>')
+  +(st.hasLogo?'<p class="muted" style="text-align:center">لوگو ثبت شده است ('+faDigits(st.logoByteSize)+' بایت) و در سربرگ فاکتور رسمی دیده می‌شود</p><p style="text-align:center"><img src="/api/sales/settings/logo?t='+Date.now()+'" alt="لوگوی شرکت" class="logo-preview"></p>':'<p class="muted" style="text-align:center">هنوز لوگو ثبت نشده است و سربرگ فاکتور بدون لوگو صادر می‌شود</p>')
   +'<label>انتخاب لوگوی تازه<input name="logo" type="file" accept="image/jpeg,image/png,image/webp"></label><p class="muted">لوگو پیش از ارسال کوچک می‌شود و حداکثر حجم نهایی ۲۰۰ کیلوبایت است</p>'
   +'<label><input type="checkbox" name="removeLogo" value="1"> حذف لوگوی فعلی</label></details>'
   +'<details class="panel" open><summary>'+icon('shieldCheck')+' مهر شرکت برای پایین فاکتور رسمی</summary>'
@@ -2520,7 +2807,7 @@ if(page==='app'){
    const file=settingsForm.querySelector('input[name=logo]').files[0];
    const stampFile=settingsForm.querySelector('input[name=stamp]')?.files[0];
    try{
-    if(file){data.logoDataBase64=await logoBase64(file);data.logoMimeType='image/jpeg'}
+    if(file){const lg=await logoBase64(file);data.logoDataBase64=lg.base64;data.logoMimeType=lg.mime}
     if(settingsForm.querySelector('[name=removeLogo]').checked)data.removeLogo=true;
     if(stampFile){const st=await stampBase64(stampFile);data.stampDataBase64=st.base64;data.stampMimeType=st.mime}
     if(settingsForm.querySelector('[name=removeStamp]')?.checked)data.removeStamp=true;
@@ -2682,12 +2969,12 @@ if(page==='admin'){
   }
   box.innerHTML='<label>اقدام دقیق<input id="filter-audit-action" placeholder="مثلاً admin.tenant_suspend" value="'+esc(filters.auditAction)+'"></label>'
   +'<label>نتیجه<select id="filter-audit-result"><option value="">همه نتیجه‌ها</option><option value="success">موفق</option><option value="failure">ناموفق</option><option value="denied">رد دسترسی</option></select></label>'
-  +'<label>از تاریخ<input id="filter-audit-from" type="date" value="'+esc(filters.auditFrom)+'"></label>'
-  +'<label>تا تاریخ<input id="filter-audit-to" type="date" value="'+esc(filters.auditTo)+'"></label>'
+  +'<label>از تاریخ<input id="filter-audit-from" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" value="'+esc(isoToJalali(filters.auditFrom))+'"></label>'
+  +'<label>تا تاریخ<input id="filter-audit-to" type="text" class="jdate-input" data-jdate="1" dir="ltr" autocomplete="off" placeholder="۱۴۰۵/۰۹/۲۴" value="'+esc(isoToJalali(filters.auditTo))+'"></label>'
   +(filters.auditSecurityOnly?'<div><span class="pill warn">فقط رویدادهای امنیتی و دسترسی ناموفق</span> <button class="button secondary small" type="button" id="clear-audit-security">برداشتن این محدودیت</button></div>':'')
   +(auditTenantId?'<div><span class="pill warn">فقط ممیزی یک کسب‌وکار</span> <button class="button secondary small" type="button" id="clear-audit-tenant">برداشتن این محدودیت</button></div>':'');
   $('#filter-audit-result').value=filters.auditResult;
-  [['filter-audit-action','auditAction'],['filter-audit-result','auditResult'],['filter-audit-from','auditFrom'],['filter-audit-to','auditTo']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>{filters[key]=e.target.value;load().catch(err=>msg(err.message))}));
+  [['filter-audit-action','auditAction'],['filter-audit-result','auditResult'],['filter-audit-from','auditFrom'],['filter-audit-to','auditTo']].forEach(([id,key])=>$('#'+id).addEventListener('change',e=>{filters[key]=(key==='auditFrom'||key==='auditTo')?(jalaliToIso(e.target.value)||''):(e.target.value);load().catch(err=>msg(err.message))}));
   const clear=$('#clear-audit-tenant');if(clear)clear.addEventListener('click',()=>{auditTenantId='';load().catch(err=>msg(err.message))});
   const clearSecurity=$('#clear-audit-security');if(clearSecurity)clearSecurity.addEventListener('click',()=>{filters.auditSecurityOnly=false;load().catch(err=>msg(err.message))});
  }

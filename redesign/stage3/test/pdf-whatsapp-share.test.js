@@ -57,7 +57,7 @@ async function call(app, p, { method = 'GET', body, cookie, csrf } = {}) {
 }
 
 test('df17 UI bundle: Telegram & Rubika completely removed, direct PDF share & WhatsApp buttons added cleanly', () => {
-  assert.equal(ASSET_VERSION, '20261214-pdf-wa-df17');
+  assert.equal(ASSET_VERSION, '20261215-jalali-logo-df18');
   assert.doesNotThrow(() => new Function(appJs));
 
   for (const forbidden of ['bot-wizard-panel', 'telegramId', 'rubikaId', 'telegramChannel', 'rubikaChannel', 'open-bot-wizard', 'data-quick-send-sale', '/api/sales/messengers', '/api/sales/deliveries']) {
