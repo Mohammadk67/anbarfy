@@ -1,4 +1,4 @@
-export const ASSET_VERSION = '20261214-phase4-df16';
+export const ASSET_VERSION = '20261214-pdf-wa-df17';
 
 export const provinces = ['آذربایجان شرقی','آذربایجان غربی','اردبیل','اصفهان','البرز','ایلام','بوشهر','تهران','چهارمحال و بختیاری','خراسان جنوبی','خراسان رضوی','خراسان شمالی','خوزستان','زنجان','سمنان','سیستان و بلوچستان','فارس','قزوین','قم','کردستان','کرمان','کرمانشاه','کهگیلویه و بویراحمد','گلستان','گیلان','لرستان','مازندران','مرکزی','هرمزگان','همدان','یزد'];
 
@@ -170,7 +170,7 @@ details.panel{border:1px solid #dfe5ea;border-radius:14px;padding:14px;margin:14
 .product-card img{width:100%;height:170px;object-fit:cover;border-radius:12px;background:#eef2f5}
 .product-photo-placeholder{height:120px;display:flex;align-items:center;justify-content:center;background:#f0f5f3;border-radius:12px;color:#087f6f}.product-photo-placeholder .icon{width:42px;height:42px}
 .stock-list{display:grid;gap:6px;margin:10px 0}.stock-list div{display:flex;justify-content:space-between;gap:10px;background:#f7f9fa;border-radius:9px;padding:6px 10px}
-.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}.scan-quick-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.scan-quick-input{flex:1 1 170px;min-width:140px;margin:0}.scan-card{border:1px solid #cbd5e1;border-radius:14px;padding:8px;margin:8px 0;background:#0f172a;color:#fff;display:grid;gap:8px}.scan-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:0 4px}.scan-feedback{font-size:.84rem;text-align:center}.bot-wiz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-top:10px}.bot-card{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff;display:grid;gap:8px}.bot-card h4{margin:0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.96rem}.bot-steps{margin:0;padding-right:18px;font-size:.81rem;color:#475569;line-height:1.75}.bot-err{margin:0;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#b42318;font-size:.82rem}.send-composer{margin-top:10px;padding:10px;border:1px solid #bfdbfe;border-radius:12px;background:#f8fafc;display:grid;gap:8px}.daily-panel{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#f8fafc;display:grid;gap:10px;margin-bottom:12px}.daily-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.daily-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;display:grid;gap:2px}.daily-kpi span{font-size:.76rem;color:#64748b}.daily-kpi b{font-size:.92rem;color:#0f172a}.daily-preview{margin:0;padding:10px 12px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:inherit;font-size:.82rem;line-height:1.75;white-space:pre-wrap;direction:rtl;text-align:right;overflow-x:auto}
+.low{color:#b42318;font-weight:800}.scan-video{width:100%;max-height:320px;border-radius:14px;background:#111}.scan-quick-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:8px 10px;border:1px solid #cbd5e1;border-radius:12px;background:#f8fafc}.scan-quick-input{flex:1 1 170px;min-width:140px;margin:0}.scan-card{border:1px solid #cbd5e1;border-radius:14px;padding:8px;margin:8px 0;background:#0f172a;color:#fff;display:grid;gap:8px}.scan-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:.82rem;padding:0 4px}.scan-feedback{font-size:.84rem;text-align:center}.bot-card{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#fff;display:grid;gap:8px}.bot-card h4{margin:0;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.96rem}.bot-steps{margin:0;padding-right:18px;font-size:.81rem;color:#475569;line-height:1.75}.bot-err{margin:0;padding:8px 10px;border-radius:10px;background:#fef2f2;color:#b42318;font-size:.82rem}.btn-wa{background:#15803d!important;color:#fff!important;border-color:#15803d!important}.btn-wa:hover{background:#166534!important}.daily-panel{border:1px solid #cbd5e1;border-radius:14px;padding:12px;background:#f8fafc;display:grid;gap:10px;margin-bottom:12px}.daily-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}.daily-kpi{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:8px 10px;display:grid;gap:2px}.daily-kpi span{font-size:.76rem;color:#64748b}.daily-kpi b{font-size:.92rem;color:#0f172a}.daily-preview{margin:0;padding:10px 12px;border-radius:12px;background:#0f172a;color:#f8fafc;font-family:inherit;font-size:.82rem;line-height:1.75;white-space:pre-wrap;direction:rtl;text-align:right;overflow-x:auto}
 .mini-form{display:grid;gap:9px;margin-top:10px;text-align:right}.mini-form label{display:grid;gap:4px;font-weight:650}.mini-form input,.mini-form select{width:100%;border:1px solid #bfcbd5;border-radius:10px;padding:9px;font:inherit}
 .stock-box{border:2px solid #087f6f;background:#eaf7f3;border-radius:16px;padding:16px;margin:4px 0}.stock-box h3{text-align:center;margin:0 0 10px}.stock-total{font-size:1.25rem;text-align:center;font-weight:900;color:#075e54}
 .quick-category{display:grid;grid-template-columns:1fr auto;gap:9px;align-items:end;margin-top:8px}.quick-category label{display:grid;gap:5px;font-weight:650}
@@ -1419,8 +1419,8 @@ if(page==='app'){
  function bindReturnLineButtons(){
   $$('[data-remove-return-line]').forEach(b=>b.addEventListener('click',()=>{returnLines=readReturnLines();returnLines.splice(Number(b.dataset.removeReturnLine),1);$('#return-lines').innerHTML=returnLineRows();bindReturnLineButtons()}));
  }
- let sal=null,salTab='invoices',salInvoices=[],salProformas=[],salCustomers=[],salReceipts=[],salCheques=[],salReturns=[],salReminders=[],salDeliveries=[],salSettings=null;
- let salBots={telegram:null,rubika:null};let salDailyReport=null;
+ let sal=null,salTab='invoices',salInvoices=[],salProformas=[],salCustomers=[],salReceipts=[],salCheques=[],salReturns=[],salReminders=[],salSettings=null;
+ let salDailyReport=null;
  let editingCustomer=null,customerDetail=null,editingSale=null,saleLines=[{productId:'',quantity:'1',unitPriceToman:'',lineDiscountToman:'0'}];
  let editingProforma=null;
  let editingSaleReturn=null,saleReturnDetail=null,saleReturnLines=[{originalItemId:'',quantity:'1'}];
@@ -1600,6 +1600,399 @@ if(page==='app'){
   const pb=w.document.getElementById('standalone-print-btn');
   if(pb)pb.addEventListener('click',()=>{w.focus();w.print()});
  }
+ function normalizeWaPhone(raw){
+  let s=String(raw||'').trim();
+  const fa='۰۱۲۳۴۵۶۷۸۹',ar='٠١٢٣٤٥٦٧٨٩';
+  for(let i=0;i<10;i++){s=s.split(fa[i]).join(String(i)).split(ar[i]).join(String(i))}
+  let d='';
+  for(let i=0;i<s.length;i++){const c=s[i];if(c>='0'&&c<='9')d+=c}
+  if(d.startsWith('0098'))d=d.slice(2);
+  if(d.startsWith('98')&&d.length===12&&d[2]==='9')return d;
+  if(d.startsWith('09')&&d.length===11)return '98'+d.slice(1);
+  if(d.startsWith('9')&&d.length===10)return '98'+d;
+  return '';
+ }
+ function buildInvoiceShareText(f){
+  const NL=String.fromCharCode(10);
+  const seller=f.seller||{},buyer=f.buyer||{};
+  const lines=Array.isArray(f.lines)?f.lines:[];
+  const t=f.totals||{};
+  const grand=Number(t.totalToman!==undefined?t.totalToman:(f.totalToman!==undefined?f.totalToman:lines.reduce((a,x)=>a+Number(x.lineTotalToman||0),0)));
+  const out=[
+   (f.title||'فاکتور فروش')+' '+String(f.displayNumber||''),
+   'فروشنده: '+(seller.brandName||seller.displayName||''),
+   'خریدار: '+(buyer.name||buyer.displayName||'-'),
+   'تاریخ صدور: '+(f.jalaliIssueDate||'')
+  ];
+  if(f.paymentMethodLabel)out.push('نحوه پرداخت: '+f.paymentMethodLabel);
+  if(f.jalaliDueDate)out.push('تاریخ سررسید: '+f.jalaliDueDate);
+  if(f.jalaliValidUntil)out.push('اعتبار پیش‌فاکتور تا: '+f.jalaliValidUntil);
+  if(lines.length){
+   out.push('────────────────');
+   lines.slice(0,12).forEach(x=>{
+    out.push(faDigits(x.row)+'. '+x.productName+' ('+x.qtyText+' '+x.unitName+') — '+moneyFa(x.lineTotalToman));
+   });
+   if(lines.length>12)out.push('… و '+faDigits(lines.length-12)+' قلم دیگر');
+  }
+  out.push('────────────────');
+  out.push('مبلغ قابل پرداخت: '+moneyFa(grand));
+  if(f.totalInWords)out.push('به حروف: '+f.totalInWords);
+  if(f.bankAccount)out.push('شماره حساب: '+faDigits(f.bankAccount));
+  if(f.sheba)out.push('شبا: '+faDigits(f.sheba));
+  return out.join(NL);
+ }
+ function buildPdfFromJpegs(pages){
+  const NL=String.fromCharCode(10);
+  const enc=new TextEncoder();
+  const parts=[];
+  let pos=0;
+  const pushStr=s=>{const b=enc.encode(s);parts.push(b);pos+=b.length};
+  const pushBytes=b=>{parts.push(b);pos+=b.length};
+  const offsets=[0];
+  const totalObjs=2+pages.length*3;
+  const kids=[];
+  for(let i=0;i<pages.length;i++)kids.push((3+i*3+2)+' 0 R');
+  pushStr('%PDF-1.4'+NL+'%'+String.fromCharCode(226,227,207,211)+NL);
+  offsets[1]=pos;
+  pushStr('1 0 obj'+NL+'<< /Type /Catalog /Pages 2 0 R >>'+NL+'endobj'+NL);
+  offsets[2]=pos;
+  pushStr('2 0 obj'+NL+'<< /Type /Pages /Kids ['+kids.join(' ')+'] /Count '+pages.length+' >>'+NL+'endobj'+NL);
+  for(let i=0;i<pages.length;i++){
+   const pg=pages[i];
+   const imgId=3+i*3,cntId=imgId+1,pageId=imgId+2;
+   offsets[imgId]=pos;
+   pushStr(imgId+' 0 obj'+NL+'<< /Type /XObject /Subtype /Image /Width '+pg.w+' /Height '+pg.h+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+pg.bytes.length+' >>'+NL+'stream'+NL);
+   pushBytes(pg.bytes);
+   pushStr(NL+'endstream'+NL+'endobj'+NL);
+   const streamStr='q'+NL+'595.28 0 0 841.89 0 0 cm'+NL+'/Im0 Do'+NL+'Q'+NL;
+   const streamBytes=enc.encode(streamStr);
+   offsets[cntId]=pos;
+   pushStr(cntId+' 0 obj'+NL+'<< /Length '+streamBytes.length+' >>'+NL+'stream'+NL);
+   pushBytes(streamBytes);
+   pushStr('endstream'+NL+'endobj'+NL);
+   offsets[pageId]=pos;
+   pushStr(pageId+' 0 obj'+NL+'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595.28 841.89] /Resources << /XObject << /Im0 '+imgId+' 0 R >> >> /Contents '+cntId+' 0 R >>'+NL+'endobj'+NL);
+  }
+  const xrefPos=pos;
+  pushStr('xref'+NL+'0 '+(totalObjs+1)+NL+'0000000000 65535 f '+NL);
+  for(let i=1;i<=totalObjs;i++){
+   pushStr(String(offsets[i]).padStart(10,'0')+' 00000 n '+NL);
+  }
+  pushStr('trailer'+NL+'<< /Size '+(totalObjs+1)+' /Root 1 0 R >>'+NL+'startxref'+NL+xrefPos+NL+'%%EOF');
+  const out=new Uint8Array(pos);
+  let off=0;
+  for(const p of parts){out.set(p,off);off+=p.length}
+  return out;
+ }
+ function loadImgOptional(src){
+  return new Promise(res=>{
+   if(!src){res(null);return}
+   const im=new Image();
+   im.onload=()=>res(im);
+   im.onerror=()=>res(null);
+   im.src=src;
+  });
+ }
+ function canvasWrapText(ctx,text,maxW,maxLines){
+  const raw=String(text||'').trim();
+  if(!raw)return [];
+  const words=raw.split(' ').filter(Boolean);
+  const res=[];let cur='';
+  for(const w of words){
+   const next=cur?cur+' '+w:w;
+   if(ctx.measureText(next).width<=maxW){cur=next}
+   else{if(cur)res.push(cur);cur=w}
+  }
+  if(cur)res.push(cur);
+  if(maxLines&&res.length>maxLines){
+   const cut=res.slice(0,maxLines);
+   cut[maxLines-1]=cut[maxLines-1]+'…';
+   return cut;
+  }
+  return res;
+ }
+ async function generateFormalPdfFile(f){
+  try{
+   if(document.fonts&&document.fonts.ready){
+    try{await Promise.all([document.fonts.load('400 20px Vazirmatn'),document.fonts.load('700 24px Vazirmatn')])}catch{}
+    await document.fonts.ready;
+   }
+  }catch{}
+  const seller=f.seller||{},buyer=f.buyer||{};
+  const lines=Array.isArray(f.lines)?f.lines:[];
+  const t=f.totals||{};
+  const numOf=(k,fb)=>Number(t[k]!==undefined?t[k]:(f[k]!==undefined?f[k]:fb));
+  const subTotal=numOf('subtotalToman',lines.reduce((a,x)=>a+Number(x.lineTotalToman||0),0));
+  const lineDisc=numOf('lineDiscountToman',0);
+  const docDisc=numOf('documentDiscountToman',0);
+  const taxToman=numOf('taxToman',0);
+  const shipToman=numOf('shippingToman',0);
+  const otherToman=numOf('otherChargesToman',0);
+  const grandTotal=numOf('totalToman',subTotal);
+  const nFa=v=>moneyFa(v).replace(' تومان','').trim();
+  const [logoImg,stampImg]=await Promise.all([
+   loadImgOptional(seller.logoDataUrl||''),
+   loadImgOptional(seller.stampDataUrl||f.stampDataUrl||'')
+  ]);
+
+  const W=1240,H=1754,M=48,INNER=W-M*2;
+  const FONT='Vazirmatn, Tahoma, sans-serif';
+  const pages=[];
+  let cv=null,ctx=null,y=0,pageNum=0;
+
+  const startPage=isCont=>{
+   pageNum++;
+   cv=document.createElement('canvas');cv.width=W;cv.height=H;
+   ctx=cv.getContext('2d');
+   ctx.fillStyle='#ffffff';ctx.fillRect(0,0,W,H);
+   ctx.strokeStyle='#cbd5e1';ctx.lineWidth=2;ctx.strokeRect(M-8,M-8,INNER+16,H-(M-8)*2);
+   ctx.direction='rtl';ctx.textBaseline='top';
+   if(isCont){
+    ctx.fillStyle='#f8fafc';ctx.fillRect(M,M,INNER,58);
+    ctx.strokeStyle='#0f172a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(M,M+58);ctx.lineTo(W-M,M+58);ctx.stroke();
+    ctx.fillStyle='#0f172a';ctx.font='700 22px '+FONT;ctx.textAlign='right';
+    ctx.fillText((f.title||'فاکتور')+' — '+String(f.displayNumber||'')+' (ادامه صفحه '+faDigits(pageNum)+')',W-M-14,M+16);
+    y=M+72;
+   }else{
+    y=M;
+   }
+  };
+  const finishPage=async()=>{
+   ctx.fillStyle='#64748b';ctx.font='400 15px '+FONT;ctx.textAlign='center';
+   ctx.fillText('صادرشده توسط سامانه انبارفی — صفحه '+faDigits(pageNum),W/2,H-M-18);
+   const blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));
+   const bytes=new Uint8Array(await blob.arrayBuffer());
+   pages.push({w:W,h:H,bytes});
+  };
+  const drawTableHeader=()=>{
+   const cols=[
+    {label:'ردیف',w:58,x:W-M},{label:'شرح کالا / خدمات',w:382,x:W-M-58},
+    {label:'مقدار',w:88,x:W-M-440},{label:'واحد',w:84,x:W-M-528},
+    {label:'فی (تومان)',w:140,x:W-M-612},{label:'تخفیف',w:110,x:W-M-752},
+    {label:'مالیات',w:110,x:W-M-862},{label:'مبلغ کل (تومان)',w:172,x:W-M-972}
+   ];
+   ctx.fillStyle='#0f172a';ctx.fillRect(M,y,INNER,46);
+   ctx.fillStyle='#ffffff';ctx.font='700 17px '+FONT;ctx.textAlign='center';
+   cols.forEach(c=>ctx.fillText(c.label,c.x-c.w/2,y+13));
+   y+=46;
+   return cols;
+  };
+
+  startPage(false);
+  ctx.fillStyle='#f8fafc';ctx.fillRect(M,y,INNER,168);
+  ctx.strokeStyle='#0f172a';ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(M,y+168);ctx.lineTo(W-M,y+168);ctx.stroke();
+  if(logoImg){
+   const maxL=132,sc=Math.min(maxL/logoImg.width,maxL/logoImg.height);
+   const lw=logoImg.width*sc,lh=logoImg.height*sc;
+   ctx.drawImage(logoImg,W-M-16-lw,y+(168-lh)/2,lw,lh);
+  }
+  ctx.textAlign='center';ctx.fillStyle='#0f172a';ctx.font='700 30px '+FONT;
+  ctx.fillText(String(seller.brandName||seller.displayName||''),W/2,y+24);
+  ctx.fillStyle='#1d4ed8';ctx.font='700 24px '+FONT;
+  ctx.fillText(String(f.title||'فاکتور فروش'),W/2,y+68);
+  ctx.fillStyle='#64748b';ctx.font='400 16px '+FONT;
+  ctx.fillText(String(f.documentTypeLabel||''),W/2,y+106);
+
+  ctx.fillStyle='#ffffff';ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;
+  ctx.fillRect(M+14,y+14,296,140);ctx.strokeRect(M+14,y+14,296,140);
+  const metaRows=[
+   ['شماره:',String(f.displayNumber||'-')],
+   ['تاریخ:',String(f.jalaliIssueDate||'-')],
+   f.jalaliDueDate?['سررسید:',String(f.jalaliDueDate)]:(f.jalaliValidUntil?['اعتبار تا:',String(f.jalaliValidUntil)]:null),
+   f.paymentMethodLabel?['پرداخت:',String(f.paymentMethodLabel)]:null
+  ].filter(Boolean);
+  let my=y+22;
+  ctx.font='400 15px '+FONT;ctx.textAlign='right';
+  metaRows.slice(0,4).forEach(([k,v])=>{
+   ctx.fillStyle='#64748b';ctx.fillText(k,M+298,my);
+   ctx.fillStyle='#0f172a';ctx.font='700 15px '+FONT;
+   const vShort=v.length>26?v.slice(0,25)+'…':v;
+   ctx.fillText(vShort,M+235,my);
+   ctx.font='400 15px '+FONT;my+=31;
+  });
+  y+=182;
+
+  const partyLines=p=>{
+   const arr=[];
+   arr.push({b:true,t:String(p.brandName||p.displayName||p.name||'-')});
+   const r1=[p.ownerName?'مسئول: '+p.ownerName:'',p.phone?'تلفن: '+faDigits(p.phone):''].filter(Boolean).join('   |   ');
+   if(r1)arr.push({b:false,t:r1});
+   const r2=[p.nationalId?'شناسه ملی: '+faDigits(p.nationalId):'',p.economicCode?'کد اقتصادی: '+faDigits(p.economicCode):''].filter(Boolean).join('   |   ');
+   if(r2)arr.push({b:false,t:r2});
+   const loc=[p.province,p.city].filter(Boolean).join('، ');
+   const r3=[loc,p.postalCode?'کد پستی: '+faDigits(p.postalCode):''].filter(Boolean).join('   |   ');
+   if(r3)arr.push({b:false,t:r3});
+   if(p.address){
+    ctx.font='400 15px '+FONT;
+    canvasWrapText(ctx,'نشانی: '+p.address,526,2).forEach(ln=>arr.push({b:false,t:ln}));
+   }
+   return arr;
+  };
+  const sLines=partyLines(seller),bLines=partyLines(buyer);
+  const boxH=Math.max(126,46+Math.max(sLines.length,bLines.length)*25+12);
+  const halfW=(INNER-14)/2;
+  const drawPartyBox=(title,xLeft,arr)=>{
+   ctx.fillStyle='#f8fafc';ctx.fillRect(xLeft,y,halfW,34);
+   ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.strokeRect(xLeft,y,halfW,boxH);
+   ctx.fillStyle='#0f172a';ctx.font='700 16px '+FONT;ctx.textAlign='right';
+   ctx.fillText(title,xLeft+halfW-12,y+8);
+   let py=y+42;
+   arr.forEach(item=>{
+    ctx.font=(item.b?'700 16px ':'400 15px ')+FONT;
+    ctx.fillStyle=item.b?'#0f172a':'#334155';
+    ctx.fillText(item.t,xLeft+halfW-12,py);
+    py+=25;
+   });
+  };
+  drawPartyBox('مشخصات فروشنده',M+halfW+14,sLines);
+  drawPartyBox('مشخصات خریدار',M,bLines);
+  y+=boxH+16;
+
+  let cols=drawTableHeader();
+  for(let idx=0;idx<lines.length;idx++){
+   const ln=lines[idx];
+   ctx.font='400 16px '+FONT;
+   const nameLines=canvasWrapText(ctx,String(ln.productName||''),362,3);
+   const rowH=Math.max(42,nameLines.length*23+18);
+   if(y+rowH>H-M-60){
+    await finishPage();
+    startPage(true);
+    cols=drawTableHeader();
+   }
+   ctx.fillStyle=idx%2===0?'#ffffff':'#f8fafc';
+   ctx.fillRect(M,y,INNER,rowH);
+   ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1;
+   ctx.strokeRect(M,y,INNER,rowH);
+   cols.forEach(c=>{ctx.beginPath();ctx.moveTo(c.x-c.w,y);ctx.lineTo(c.x-c.w,y+rowH);ctx.stroke()});
+   ctx.fillStyle='#0f172a';ctx.font='400 16px '+FONT;ctx.textAlign='center';
+   const midY=y+(rowH-18)/2;
+   ctx.fillText(faDigits(ln.row||idx+1),cols[0].x-cols[0].w/2,midY);
+   ctx.textAlign='right';
+   nameLines.forEach((nl,ni)=>ctx.fillText(nl,cols[1].x-10,y+10+ni*23));
+   ctx.textAlign='center';
+   ctx.fillText(String(ln.qtyText||''),cols[2].x-cols[2].w/2,midY);
+   ctx.fillText(String(ln.unitName||''),cols[3].x-cols[3].w/2,midY);
+   ctx.fillText(nFa(ln.unitPriceToman||0),cols[4].x-cols[4].w/2,midY);
+   ctx.fillText(nFa(ln.lineDiscountToman||0),cols[5].x-cols[5].w/2,midY);
+   ctx.fillText(nFa(ln.lineTaxToman||0),cols[6].x-cols[6].w/2,midY);
+   ctx.font='700 16px '+FONT;
+   ctx.fillText(nFa(ln.lineTotalToman||0),cols[7].x-cols[7].w/2,midY);
+   y+=rowH;
+  }
+  y+=18;
+
+  const summaryRows=[['جمع اقلام',moneyFa(subTotal)]];
+  if(lineDisc)summaryRows.push(['تخفیف ردیف',moneyFa(lineDisc)]);
+  if(docDisc)summaryRows.push(['تخفیف کلی',moneyFa(docDisc)]);
+  if(taxToman)summaryRows.push(['مالیات',moneyFa(taxToman)]);
+  if(shipToman)summaryRows.push(['هزینه حمل',moneyFa(shipToman)]);
+  if(otherToman)summaryRows.push(['سایر هزینه‌ها',moneyFa(otherToman)]);
+  const bottomNeed=Math.max(185,summaryRows.length*32+64)+210;
+  if(y+bottomNeed>H-M-36){
+   await finishPage();
+   startPage(true);
+  }
+
+  const totW=430,payW=INNER-totW-14;
+  const totH=Math.max(170,summaryRows.length*32+62);
+  ctx.fillStyle='#f8fafc';ctx.fillRect(M,y,totW,totH);
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.strokeRect(M,y,totW,totH);
+  let ty=y+12;
+  summaryRows.forEach(([k,v])=>{
+   ctx.font='400 16px '+FONT;ctx.fillStyle='#475569';ctx.textAlign='right';ctx.fillText(k,M+totW-14,ty);
+   ctx.font='700 16px '+FONT;ctx.fillStyle='#0f172a';ctx.textAlign='left';ctx.fillText(v,M+14,ty);
+   ty+=31;
+  });
+  ctx.fillStyle='#eff6ff';ctx.fillRect(M+2,y+totH-52,totW-4,50);
+  ctx.strokeStyle='#1d4ed8';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(M,y+totH-52);ctx.lineTo(M+totW,y+totH-52);ctx.stroke();
+  ctx.font='700 18px '+FONT;ctx.fillStyle='#1e3a8a';ctx.textAlign='right';ctx.fillText('مبلغ قابل پرداخت',M+totW-14,y+totH-36);
+  ctx.textAlign='left';ctx.fillText(moneyFa(grandTotal),M+14,y+totH-36);
+
+  const payX=M+totW+14;
+  ctx.fillStyle='#ffffff';ctx.fillRect(payX,y,payW,totH);
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;ctx.strokeRect(payX,y,payW,totH);
+  let py=y+14;
+  ctx.textAlign='right';
+  if(f.totalInWords){
+   ctx.font='700 16px '+FONT;ctx.fillStyle='#0f172a';
+   canvasWrapText(ctx,'مبلغ به حروف: '+f.totalInWords,payW-28,2).forEach(ln=>{ctx.fillText(ln,payX+payW-14,py);py+=26});
+   py+=6;
+  }
+  ctx.font='400 15px '+FONT;ctx.fillStyle='#334155';
+  const payMeta=[
+   f.paymentTerms?'شرایط پرداخت: '+f.paymentTerms:'',
+   f.bankAccount?'شماره حساب: '+faDigits(f.bankAccount):'',
+   f.sheba?'شماره شبا: '+faDigits(f.sheba):'',
+   f.notes?'توضیحات: '+f.notes:''
+  ].filter(Boolean);
+  payMeta.forEach(item=>{
+   canvasWrapText(ctx,item,payW-28,2).forEach(ln=>{if(py<y+totH-22){ctx.fillText(ln,payX+payW-14,py);py+=24}});
+  });
+  y+=totH+22;
+
+  const sigH=168,sigW=(INNER-14)/2;
+  ctx.strokeStyle='#cbd5e1';ctx.lineWidth=1.5;
+  ctx.strokeRect(M+sigW+14,y,sigW,sigH);
+  ctx.strokeRect(M,y,sigW,sigH);
+  ctx.fillStyle='#0f172a';ctx.font='700 16px '+FONT;ctx.textAlign='center';
+  ctx.fillText('مهر و امضای فروشنده',M+sigW+14+sigW/2,y+12);
+  ctx.fillText('مهر و امضای خریدار',M+sigW/2,y+12);
+  if(stampImg){
+   const maxSw=180,maxSh=116,sc=Math.min(maxSw/stampImg.width,maxSh/stampImg.height);
+   const sw=stampImg.width*sc,sh=stampImg.height*sc;
+   ctx.drawImage(stampImg,M+sigW+14+(sigW-sw)/2,y+40+(120-sh)/2,sw,sh);
+  }
+
+  await finishPage();
+  const pdfBytes=buildPdfFromJpegs(pages);
+  const cleanNum=String(f.displayNumber||'doc').replace(/[^0-9A-Za-z_-]+/g,'-')||'doc';
+  const prefix=String(f.title||'').includes('پیش')?'proforma':'invoice';
+  return new File([pdfBytes],prefix+'-'+cleanNum+'.pdf',{type:'application/pdf'});
+ }
+ function triggerBlobDownload(file){
+  const u=URL.createObjectURL(file);
+  const a=document.createElement('a');
+  a.href=u;a.download=file.name||'invoice.pdf';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),4000);
+ }
+ async function shareFormalPdf(kind,id,existingFormal,downloadOnly){
+  try{
+   const f=existingFormal||(await api('/api/sales/'+kind+'/'+id+'/formal')).formal;
+   msg('در حال آماده‌سازی فایل PDF...',true);
+   const file=await generateFormalPdfFile(f);
+   const title=(f.title||'فاکتور')+' '+String(f.displayNumber||'');
+   const text=buildInvoiceShareText(f);
+   if(!downloadOnly&&navigator.share){
+    let canFiles=false;
+    try{canFiles=Boolean(navigator.canShare&&navigator.canShare({files:[file]}))}catch{}
+    if(canFiles){
+     try{
+      await navigator.share({title,text,files:[file]});
+      msg('فایل PDF با موفقیت به اشتراک گذاشته شد',true);
+      return;
+     }catch(err){
+      if(err&&err.name==='AbortError')return;
+     }
+    }
+   }
+   triggerBlobDownload(file);
+   msg('فایل PDF ذخیره شد؛ می‌توانید مستقیم در واتساپ یا پیام‌رسان ارسال کنید',true);
+  }catch(err){msg(err.message||'ساخت فایل PDF ناموفق بود')}
+ }
+ async function sendFormalWhatsApp(kind,id,existingFormal){
+  try{
+   const f=existingFormal||(await api('/api/sales/'+kind+'/'+id+'/formal')).formal;
+   const phone=normalizeWaPhone(f.buyer&&f.buyer.phone);
+   const text=buildInvoiceShareText(f);
+   const url=phone
+    ? 'https://wa.me/'+phone+'?text='+encodeURIComponent(text)
+    : 'https://wa.me/?text='+encodeURIComponent(text);
+   const win=window.open(url,'_blank','noopener,noreferrer');
+   if(!win)window.location.href=url;
+   if(!phone)msg('برای این مشتری شماره موبایل معتبر ثبت نشده؛ مخاطب را در واتساپ انتخاب کنید',true);
+  }catch(err){msg(err.message||'باز کردن واتساپ ناموفق بود')}
+ }
  async function openFormal(kind,id){
   try{
    const d=await api('/api/sales/'+kind+'/'+id+'/formal');
@@ -1609,7 +2002,10 @@ if(page==='app'){
    modal.id='formal-modal';modal.className='formal-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-modal','true');
    modal.innerHTML='<div class="formal-modal-box">'
     +'<div class="formal-modal-bar"><b>'+esc(f.title+' — '+f.displayNumber)+'</b><div class="formal-modal-actions">'
-    +'<button type="button" class="button small" id="formal-print-btn">'+icon('receiptText')+'چاپ / ذخیره PDF</button>'
+    +'<button type="button" class="button small" id="formal-share-pdf-btn">'+icon('receiptText')+'اشتراک‌گذاری PDF</button>'
+    +'<button type="button" class="button small btn-wa" id="formal-whatsapp-btn">ارسال به واتساپ</button>'
+    +'<button type="button" class="button secondary small" id="formal-download-pdf-btn">دانلود PDF</button>'
+    +'<button type="button" class="button secondary small" id="formal-print-btn">چاپ</button>'
     +'<button type="button" class="button secondary small" id="formal-tab-btn">صفحه جداگانه</button>'
     +'<button type="button" class="button danger small" id="formal-close-btn">بستن</button>'
     +'</div></div><div class="formal-sheet-wrap">'+formalHtml(f)+'</div></div>';
@@ -1617,6 +2013,9 @@ if(page==='app'){
    modal.addEventListener('click',e=>{if(e.target===modal)closeFormalModal()});
    modal.querySelector('#formal-close-btn').addEventListener('click',closeFormalModal);
    modal.querySelector('#formal-tab-btn').addEventListener('click',()=>openFormalStandalone(f));
+   modal.querySelector('#formal-share-pdf-btn').addEventListener('click',()=>shareFormalPdf(kind,id,f,false));
+   modal.querySelector('#formal-download-pdf-btn').addEventListener('click',()=>shareFormalPdf(kind,id,f,true));
+   modal.querySelector('#formal-whatsapp-btn').addEventListener('click',()=>sendFormalWhatsApp(kind,id,f));
    modal.querySelector('#formal-print-btn').addEventListener('click',async()=>{
     const prevTitle=document.title;
     document.title=f.title+' '+f.displayNumber;
@@ -1669,7 +2068,7 @@ if(page==='app'){
   +'<label>توضیح<textarea name="notes" maxlength="1000" rows="2">'+esc(e.notes||'')+'</textarea></label></details>'
   +'<div id="sale-total-bar" class="sale-total-bar"><div class="sale-total-grand"><span>مبلغ نهایی قابل پرداخت</span><b>'+moneyFa(t.grand)+'</b></div></div>'
   +'<div class="actions sticky-actions"><button class="button secondary" type="submit" data-finalize="0">ثبت پیش‌نویس</button><button class="button" type="submit" data-finalize="1">'+icon('check')+'ثبت و نهایی‌سازی</button>'+(editingSale?'<button class="button secondary" type="button" id="cancel-edit-sale">لغو ویرایش</button>':'')+'</div></form></details>';
-  const list=salInvoices.length?'<div class="compact-grid">'+salInvoices.map(x=>'<article class="compact-card"><h3>'+esc(x.displayNumber)+' <span class="pill '+(x.status==='finalized'?'ok':x.status==='cancelled'?'bad':'warn')+'">'+docStatusFa(x.status)+'</span> '+pmBadge(x)+'</h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>'+esc(x.warehouseName)+'</span><span>'+esc(x.jalaliDate)+'</span><span>'+esc(x.paymentMethodLabel||'')+'</span></div><p><b>'+moneyFa(x.totalToman)+'</b></p>'+(x.status==='finalized'?(x.openToman===0?'<p><span class="pill ok">تسویه‌شده</span></p>':'<p>مانده باز فاکتور: <b>'+moneyFa(x.openToman)+'</b></p>'):'')+'<div class="item-actions"><button class="button secondary small" data-sale-detail="'+esc(x.id)+'">جزئیات</button><button class="button secondary small" data-formal-sale="'+esc(x.id)+'">مشاهده و PDF</button>'+(x.status==='finalized'?'<button class="button secondary small" data-quick-send-sale="'+esc(x.id)+'">ارسال پیام‌رسان</button>':'')+(x.status==='draft'?'<button class="button secondary small" data-edit-sale="'+esc(x.id)+'">ویرایش</button><button class="button small" data-finalize-sale="'+esc(x.id)+'">نهایی‌سازی</button>':'')+(x.status==='finalized'?'<button class="button secondary small" data-return-sale="'+esc(x.id)+'">برگشت فروش</button>'+(x.openToman>0?'<button class="button secondary small" data-receipt-customer="'+esc(x.customerId)+'">ثبت دریافت</button>':''):'')+(x.status!=='cancelled'?'<button class="button danger small" data-cancel-sale="'+esc(x.id)+'">لغو با دلیل</button>':'')+'</div><div id="sale-detail-'+esc(x.id)+'"></div></article>').join('')+'</div>':'<p class="message">فاکتور فروشی با این جست‌وجو پیدا نشد</p>';
+  const list=salInvoices.length?'<div class="compact-grid">'+salInvoices.map(x=>'<article class="compact-card"><h3>'+esc(x.displayNumber)+' <span class="pill '+(x.status==='finalized'?'ok':x.status==='cancelled'?'bad':'warn')+'">'+docStatusFa(x.status)+'</span> '+pmBadge(x)+'</h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>'+esc(x.warehouseName)+'</span><span>'+esc(x.jalaliDate)+'</span><span>'+esc(x.paymentMethodLabel||'')+'</span></div><p><b>'+moneyFa(x.totalToman)+'</b></p>'+(x.status==='finalized'?(x.openToman===0?'<p><span class="pill ok">تسویه‌شده</span></p>':'<p>مانده باز فاکتور: <b>'+moneyFa(x.openToman)+'</b></p>'):'')+'<div class="item-actions"><button class="button secondary small" data-sale-detail="'+esc(x.id)+'">جزئیات</button><button class="button secondary small" data-formal-sale="'+esc(x.id)+'">مشاهده و PDF</button>'+'<button class="button small" data-share-pdf-sale="'+esc(x.id)+'">اشتراک PDF</button><button class="button small btn-wa" data-whatsapp-sale="'+esc(x.id)+'">واتساپ</button>'+(x.status==='draft'?'<button class="button secondary small" data-edit-sale="'+esc(x.id)+'">ویرایش</button><button class="button small" data-finalize-sale="'+esc(x.id)+'">نهایی‌سازی</button>':'')+(x.status==='finalized'?'<button class="button secondary small" data-return-sale="'+esc(x.id)+'">برگشت فروش</button>'+(x.openToman>0?'<button class="button secondary small" data-receipt-customer="'+esc(x.customerId)+'">ثبت دریافت</button>':''):'')+(x.status!=='cancelled'?'<button class="button danger small" data-cancel-sale="'+esc(x.id)+'">لغو با دلیل</button>':'')+'</div><div id="sale-detail-'+esc(x.id)+'"></div></article>').join('')+'</div>':'<p class="message">فاکتور فروشی با این جست‌وجو پیدا نشد</p>';
   return form+list;
  }
  function proformasHtml(){
@@ -1690,7 +2089,7 @@ if(page==='app'){
   +'<label>شرایط پرداخت<input name="paymentTerms" maxlength="500" value="'+esc(e.paymentTerms||'')+'"></label></div></details>'
   +'<label>توضیح<textarea name="notes" maxlength="1000" rows="2">'+esc(e.notes||'')+'</textarea></label>'
   +'<div class="actions sticky-actions"><button class="button">'+icon('check')+(editingProforma?'ثبت ویرایش پیش‌فاکتور':'ثبت پیش‌فاکتور')+'</button>'+(editingProforma?'<button class="button secondary" type="button" id="cancel-edit-proforma">لغو ویرایش</button>':'')+'</div></form></details>';
-  const list=salProformas.length?'<div class="compact-grid">'+salProformas.map(x=>'<article class="compact-card"><h3>'+esc(x.displayNumber)+' <span class="pill '+(x.status==='converted'?'ok':x.status==='cancelled'?'bad':'warn')+'">'+(x.status==='converted'?'تبدیل‌شده':x.status==='cancelled'?'لغوشده':'پیش‌نویس')+'</span></h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>'+esc(x.jalaliDate)+'</span>'+(x.jalaliValidUntil?'<span>اعتبار تا '+esc(x.jalaliValidUntil)+'</span>':'')+'</div><p><b>'+moneyFa(x.totalToman)+'</b></p><div class="item-actions"><button class="button secondary small" data-proforma-detail="'+esc(x.id)+'">جزئیات</button><button class="button secondary small" data-formal-proforma="'+esc(x.id)+'">پیش‌فاکتور و چاپ</button>'+(x.status==='draft'?'<button class="button secondary small" data-edit-proforma="'+esc(x.id)+'">ویرایش</button><button class="button small" data-convert-proforma="'+esc(x.id)+'">تبدیل به فاکتور فروش</button><button class="button danger small" data-cancel-proforma="'+esc(x.id)+'">لغو با دلیل</button>':'')+'</div><div id="proforma-detail-'+esc(x.id)+'"></div></article>').join('')+'</div>':'<p class="message">پیش‌فاکتوری ثبت نشده است</p>';
+  const list=salProformas.length?'<div class="compact-grid">'+salProformas.map(x=>'<article class="compact-card"><h3>'+esc(x.displayNumber)+' <span class="pill '+(x.status==='converted'?'ok':x.status==='cancelled'?'bad':'warn')+'">'+(x.status==='converted'?'تبدیل‌شده':x.status==='cancelled'?'لغوشده':'پیش‌نویس')+'</span></h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>'+esc(x.jalaliDate)+'</span>'+(x.jalaliValidUntil?'<span>اعتبار تا '+esc(x.jalaliValidUntil)+'</span>':'')+'</div><p><b>'+moneyFa(x.totalToman)+'</b></p><div class="item-actions"><button class="button secondary small" data-proforma-detail="'+esc(x.id)+'">جزئیات</button><button class="button secondary small" data-formal-proforma="'+esc(x.id)+'">پیش‌فاکتور و چاپ</button><button class="button small" data-share-pdf-proforma="'+esc(x.id)+'">اشتراک PDF</button><button class="button small btn-wa" data-whatsapp-proforma="'+esc(x.id)+'">واتساپ</button>'+(x.status==='draft'?'<button class="button secondary small" data-edit-proforma="'+esc(x.id)+'">ویرایش</button><button class="button small" data-convert-proforma="'+esc(x.id)+'">تبدیل به فاکتور فروش</button><button class="button danger small" data-cancel-proforma="'+esc(x.id)+'">لغو با دلیل</button>':'')+'</div><div id="proforma-detail-'+esc(x.id)+'"></div></article>').join('')+'</div>':'<p class="message">پیش‌فاکتوری ثبت نشده است</p>';
   return form+list;
  }
  function customersHtml(){
@@ -1703,8 +2102,6 @@ if(page==='app'){
   +'<label>سقف اعتبار به تومان<input name="creditLimitToman" inputmode="numeric" value="'+esc(faDigits(e.creditLimitToman||0))+'"><span class="muted">صفر یعنی بدون سقف؛ فروش بیشتر از سقف در سرور رد می‌شود</span></label></div>'
   +(!editingCustomer?'<label>مانده اول دوره به تومان<input name="openingBalanceToman" inputmode="numeric" value="۰"><span class="muted">عدد مثبت یعنی بدهی مشتری به ما و عدد منفی یعنی طلب مشتری از ما</span></label>':'')+'</div>'
   +'<div class="wiz-step hidden" data-wiz-title="نشانی و پیام‌رسان‌ها"><div class="form-grid">'
-  +'<label>آیدی تلگرام<input name="telegramId" dir="ltr" maxlength="64" placeholder="ali_rezayi (بدون @)" value="'+esc(e.telegramId||'')+'"></label>'
-  +'<label>آیدی روبیکا<input name="rubikaId" dir="ltr" maxlength="64" placeholder="ali_rezayi (بدون @)" value="'+esc(e.rubikaId||'')+'"></label>'
   +'<label>کد اقتصادی<input name="economicCode" maxlength="30" value="'+esc(faDigits(e.economicCode||''))+'"></label>'
   +'<label>شناسه ملی<input name="nationalId" maxlength="30" value="'+esc(faDigits(e.nationalId||''))+'"></label></div>'
   +'<label>نشانی<textarea name="address" maxlength="500" rows="2">'+esc(e.address||'')+'</textarea></label>'
@@ -1713,7 +2110,7 @@ if(page==='app'){
   +(editingCustomer?'<div class="actions" style="margin-top:4px"><button class="button secondary" type="button" id="cancel-edit-customer">لغو ویرایش</button></div>':'')+'</form></details>';
   const hasDefault=salCustomers.some(x=>x.isSystemDefault);
   const walkinBar=hasDefault?'':'<div class="actions" style="margin:10px 0"><button type="button" class="button secondary small" id="ensure-default-customer">'+icon('users')+'ایجاد پروفایل پیش‌فرض «مشتری عمومی (گذری)»</button></div>';
-  const list=salCustomers.length?'<div class="compact-grid">'+salCustomers.map(x=>'<article class="compact-card"><h3>'+esc(x.name)+' <span class="pill '+(x.status==='active'?'ok':'warn')+'">'+docStatusFa(x.status)+'</span>'+(x.isSystemDefault?' <span class="pill">پیش‌فرض گذری</span>':'')+'</h3><p>'+saleBalanceHtml(x.balanceToman)+'</p><div class="meta">'+(x.phone?'<span dir="ltr">'+esc(faDigits(x.phone))+'</span>':'')+(x.city?'<span>'+esc(x.city)+'</span>':'')+(x.telegramId?'<span dir="ltr">تلگرام: @'+esc(x.telegramId)+'</span>':'')+(x.rubikaId?'<span dir="ltr">روبیکا: @'+esc(x.rubikaId)+'</span>':'')+'<span>فروش نهایی '+faDigits(x.finalizedSales)+'</span></div><div class="item-actions"><button class="button secondary small" data-customer-detail="'+esc(x.id)+'">جزئیات و سابقه</button><button class="button secondary small" data-edit-customer="'+esc(x.id)+'">ویرایش</button>'+(x.isSystemDefault?'':(x.status==='active'?'<button class="button danger small" data-customer-status="'+esc(x.id)+'" data-next="archived">بایگانی</button>':'<button class="button small" data-customer-status="'+esc(x.id)+'" data-next="active">فعال‌سازی دوباره</button>'))+'</div></article>').join('')+'</div>':'<p class="message">مشتری‌ای با این جست‌وجو پیدا نشد</p>';
+  const list=salCustomers.length?'<div class="compact-grid">'+salCustomers.map(x=>'<article class="compact-card"><h3>'+esc(x.name)+' <span class="pill '+(x.status==='active'?'ok':'warn')+'">'+docStatusFa(x.status)+'</span>'+(x.isSystemDefault?' <span class="pill">پیش‌فرض گذری</span>':'')+'</h3><p>'+saleBalanceHtml(x.balanceToman)+'</p><div class="meta">'+(x.phone?'<span dir="ltr">'+esc(faDigits(x.phone))+'</span>':'')+(x.city?'<span>'+esc(x.city)+'</span>':'')+'<span>فروش نهایی '+faDigits(x.finalizedSales)+'</span></div><div class="item-actions"><button class="button secondary small" data-customer-detail="'+esc(x.id)+'">جزئیات و سابقه</button><button class="button secondary small" data-edit-customer="'+esc(x.id)+'">ویرایش</button>'+(x.isSystemDefault?'':(x.status==='active'?'<button class="button danger small" data-customer-status="'+esc(x.id)+'" data-next="archived">بایگانی</button>':'<button class="button small" data-customer-status="'+esc(x.id)+'" data-next="active">فعال‌سازی دوباره</button>'))+'</div></article>').join('')+'</div>':'<p class="message">مشتری‌ای با این جست‌وجو پیدا نشد</p>';
   return form+walkinBar+customerDetailHtml()+list;
  }
  function customerDetailHtml(){
@@ -1722,7 +2119,6 @@ if(page==='app'){
   return '<section class="detail-box" id="customer-detail"><h2>'+esc(x.name)+'</h2><p style="text-align:center">'+saleBalanceHtml(x.balanceToman)+'</p><div class="meta">'
   +(x.phone?'<span dir="ltr">'+esc(faDigits(x.phone))+'</span>':'')+(x.city?'<span>'+esc(x.city)+'</span>':'')+(x.address?'<span>'+esc(x.address)+'</span>':'')
   +(x.economicCode?'<span>کد اقتصادی '+esc(faDigits(x.economicCode))+'</span>':'')+(x.nationalId?'<span>شناسه ملی '+esc(faDigits(x.nationalId))+'</span>':'')
-  +(x.telegramId?'<span dir="ltr">تلگرام: @'+esc(x.telegramId)+'</span>':'')+(x.rubikaId?'<span dir="ltr">روبیکا: @'+esc(x.rubikaId)+'</span>':'')
   +'<span>سقف اعتبار '+moneyFa(x.creditLimitToman)+'</span></div>'
   +(x.notes?'<p style="text-align:center">'+esc(x.notes)+'</p>':'')
   +'<details class="panel"><summary>فاکتورهای فروش این مشتری</summary>'+(customerDetail.invoices.length?customerDetail.invoices.map(i=>'<article class="item"><h3>'+esc(i.displayNumber)+' - '+docStatusFa(i.status)+'</h3><div class="meta"><span>'+esc(i.jalaliDate)+'</span><span>'+moneyFa(i.totalToman)+'</span><span>باز '+moneyFa(i.openToman)+'</span></div></article>').join(''):'<p>فاکتوری نیست</p>')+'</details>'
@@ -1790,15 +2186,10 @@ if(page==='app'){
   const rep=salDailyReport;
   if(!rep||!rep.summary)return '';
   const s=rep.summary;
-  const anyBot=Boolean((salBots.telegram&&salBots.telegram.configured)||(salBots.rubika&&salBots.rubika.configured));
-  const sentToday=Array.isArray(s.sentTodayChannels)&&s.sentTodayChannels.length;
   return '<section class="daily-panel">'
    +'<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">'
-   +'<h3 style="margin:0">'+icon('chartColumn')+' گزارش روزانه خودکار و هشدارها ('+esc(s.jalaliDate||'')+')</h3>'
-   +'<div style="display:flex;gap:6px;flex-wrap:wrap">'
-   +'<span class="pill '+(s.dailyReportEnabled?'ok':'warn')+'">'+(s.dailyReportEnabled?'ارسال خودکار فعال — ساعت '+faDigits(s.dailyReportTime||'08:00')+' تهران':'ارسال خودکار غیرفعال')+'</span>'
-   +(sentToday?'<span class="pill ok">امروز ارسال شد</span>':'')
-   +'</div></div>'
+   +'<h3 style="margin:0">'+icon('chartColumn')+' خلاصه عملکرد امروز و هشدارها ('+esc(s.jalaliDate||'')+')</h3>'
+   +'</div>'
    +'<div class="daily-kpis">'
    +'<div class="daily-kpi"><span>فروش امروز ('+faDigits(s.salesCount)+' فاکتور)</span><b>'+moneyFa(s.salesTotalToman)+'</b></div>'
    +'<div class="daily-kpi"><span>دریافتی امروز ('+faDigits(s.receiptsCount)+')</span><b>'+moneyFa(s.receiptsTotalToman)+'</b></div>'
@@ -1807,11 +2198,10 @@ if(page==='app'){
    +'<div class="daily-kpi"><span>کالای کم‌موجود انبار</span><b>'+faDigits(s.lowStockCount)+' قلم</b></div>'
    +'</div>'
    +'<div class="actions" style="margin:0">'
-   +'<button type="button" class="button small" data-send-daily-report="all"'+(anyBot?'':' disabled')+'>'+icon('check')+'ارسال زنده گزارش امروز</button>'
-   +'<button type="button" class="button secondary small" data-toggle-daily-preview>پیش‌نمایش متن گزارش</button>'
-   +'<button type="button" class="button secondary small" data-open-daily-settings>تنظیم ساعت گزارش روزانه</button>'
+   +'<button type="button" class="button secondary small" data-toggle-daily-preview>مشاهده متن گزارش</button>'
+   +'<button type="button" class="button small" data-copy-daily-report>کپی متن گزارش</button>'
+   +'<button type="button" class="button small btn-wa" data-wa-daily-report>ارسال گزارش در واتساپ</button>'
    +'</div>'
-   +(!anyBot?'<p class="muted" style="margin:0;font-size:.81rem">برای ارسال خودکار یا دستی، ابتدا از تب «ارسال‌ها» ربات تلگرام یا روبیکا را متصل کنید.</p>':'')
    +'<pre class="daily-preview" data-daily-preview-box hidden>'+esc(rep.text||'')+'</pre>'
    +'</section>';
  }
@@ -1883,90 +2273,17 @@ if(page==='app'){
   +(st.hasStamp?'<p class="muted" style="text-align:center">مهر شرکت ثبت شده است ('+faDigits(st.stampByteSize)+' بایت) و در کادر مهر و امضای فروشنده روی فاکتور و PDF دیده می‌شود</p><p style="text-align:center"><img src="/api/sales/settings/stamp?t='+Date.now()+'" alt="مهر شرکت" class="stamp-preview"></p>':'<p class="muted" style="text-align:center">هنوز مهر شرکت ثبت نشده است؛ برای درج خودکار در فاکتور رسمی و PDF، تصویر مهر را بارگذاری کنید</p>')
   +'<label>انتخاب تصویر مهر شرکت (PNG یا JPG)<input name="stamp" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">برای بهترین کیفیت، تصویر با زمینه شفاف (PNG) یا سفید واضح انتخاب کنید (حداکثر ۲۰۰ کیلوبایت)</p>'
   +'<label><input type="checkbox" name="removeStamp" value="1"> حذف مهر فعلی</label></details>'
-  +'<details class="panel" open><summary>ارسال فاکتور و گزارش روزانه (تلگرام و روبیکا)</summary>'
-  +'<div class="meta" style="margin-bottom:8px">'
-  +'<span>ربات تلگرام: <span class="pill '+(salBots.telegram&&salBots.telegram.lastTestOk?'ok':salBots.telegram&&salBots.telegram.configured?'warn':'bad')+'">'+(salBots.telegram&&salBots.telegram.lastTestOk?'متصل ('+esc(salBots.telegram.botUsername||'تأییدشده')+')':salBots.telegram&&salBots.telegram.configured?'نیاز به تست':'متصل نشده')+'</span></span>'
-  +'<span>ربات روبیکا: <span class="pill '+(salBots.rubika&&salBots.rubika.lastTestOk?'ok':salBots.rubika&&salBots.rubika.configured?'warn':'bad')+'">'+(salBots.rubika&&salBots.rubika.lastTestOk?'متصل ('+esc(salBots.rubika.botUsername||'تأییدشده')+')':salBots.rubika&&salBots.rubika.configured?'نیاز به تست':'متصل نشده')+'</span></span></div>'
-  +'<div class="actions" style="margin:6px 0 10px"><button type="button" class="button secondary small" id="open-bot-wizard">'+icon('settings')+'باز کردن ویزارد اتصال و تست ربات تلگرام و روبیکا</button></div>'
-  +'<div class="form-grid">'
-  +'<label>کانال تلگرام<input name="telegramChannel" maxlength="120" dir="ltr" value="'+esc(st.telegramChannel||'')+'" placeholder="مثلاً @shop_channel"></label>'
-  +'<label>کانال روبیکا<input name="rubikaChannel" maxlength="120" dir="ltr" value="'+esc(st.rubikaChannel||'')+'"></label>'
-  +'<label>ساعت گزارش روزانه<input name="dailyReportTime" type="time" value="'+esc(st.dailyReportTime||'08:00')+'"></label>'
-  +'<label>گزارش روزانه فعال باشد<input type="checkbox" name="dailyReportEnabled" value="1" '+(st.dailyReportEnabled?'checked':'')+'></label></div></details></div>'
+  +'</div>'
   +'<div class="wiz-nav" data-wiz-nav></div><div class="actions" data-wiz-submit><button class="button">'+icon('check')+'ثبت تنظیمات</button></div></form></section>';
- }
- function botStatusPill(b){
-  if(!b||!b.configured)return '<span class="pill">متصل نشده</span>';
-  if(b.lastTestOk||b.status==='verified')return '<span class="pill ok">متصل و تأییدشده</span>';
-  if(b.status==='error')return '<span class="pill bad">خطای اتصال</span>';
-  return '<span class="pill warn">ذخیره‌شده</span>';
- }
- function deliveryStatusPill(s){
-  if(s==='sent')return '<span class="pill ok">ارسال‌شده</span>';
-  if(s==='failed')return '<span class="pill bad">ناموفق</span>';
-  if(s==='not_configured')return '<span class="pill bad">ربات تنظیم نشده</span>';
-  return '<span class="pill warn">در صف</span>';
- }
- function buildInvoiceDeliveryText(f,inv){
-  const lines=['🧾 فاکتور فروش '+(f.displayNumber||''),'فروشگاه: '+(f.seller.brandName||f.seller.businessName||'')];
-  if(f.seller.phone)lines.push('تلفن فروشگاه: '+faDigits(f.seller.phone));
-  lines.push('مشتری: '+(f.buyer.name||'')+' | تاریخ: '+(f.jalaliIssueDate||''));
-  lines.push('----------------');
-  (f.items||[]).forEach((it,idx)=>{
-   lines.push(faDigits(idx+1)+'. '+it.productName+' — '+qtyFa(it.qtyMilli)+' '+(it.unitName||'')+' × '+moneyFa(it.unitPriceToman)+' = '+moneyFa(it.lineTotalToman));
-  });
-  lines.push('----------------');
-  lines.push('مبلغ نهایی: '+moneyFa(f.totalToman));
-  if(f.paymentMethodLabel)lines.push('نحوه پرداخت: '+f.paymentMethodLabel);
-  if(inv&&inv.openToman===0)lines.push('وضعیت پرداخت: تسویه‌شده ✅');
-  else if(inv&&inv.openToman>0)lines.push('مانده باز فاکتور: '+moneyFa(inv.openToman));
-  if(f.seller.bankAccount)lines.push('حساب / کارت: '+faDigits(f.seller.bankAccount));
-  if(f.seller.sheba)lines.push('شبا: '+f.seller.sheba);
-  return lines.join(String.fromCharCode(10));
- }
- function botWizardCard(ch){
-  const isTg=ch==='telegram';
-  const b=(salBots&&salBots[ch])||{configured:false};
-  const fallbackCh=isTg?(salSettings&&salSettings.telegramChannel||''):(salSettings&&salSettings.rubikaChannel||'');
-  const title=isTg?'ربات تلگرام':'ربات روبیکا';
-  const steps=isTg
-   ? '<ol class="bot-steps"><li>در تلگرام به <b>@BotFather</b> پیام دهید و با دستور <code>/newbot</code> یک ربات بسازید.</li><li>توکن دریافتی را در کادر پایین وارد کنید (به‌صورت رمزنگاری‌شده ذخیره می‌شود).</li><li>برای ارسال به کانال، ربات را ادمین کانال کنید؛ برای ارسال به مشتری، مشتری باید یک بار ربات را Start کند.</li></ol>'
-   : '<ol class="bot-steps"><li>در روبیکا از بخش ربات‌ساز، ربات کسب‌وکار خود را بسازید و توکن API آن را کپی کنید.</li><li>توکن و شناسه کانال یا چت پیش‌فرض را وارد کنید و روی «ذخیره و تست اتصال زنده» بزنید.</li><li>ربات را در کانال مقصد مدیر کنید تا ارسال فاکتور بدون خطا انجام شود.</li></ol>';
-  return '<article class="bot-card"><h4><span>'+title+(b.botUsername?' <small dir="ltr">('+esc(b.botUsername)+')</small>':'')+'</span>'+botStatusPill(b)+'</h4>'
-   +steps
-   +(b.configured?'<div class="meta"><span>توکن ثبت‌شده: <b dir="ltr">'+esc(b.tokenHint||'••••')+'</b></span>'+(b.botDisplayName?'<span>نام ربات: '+esc(b.botDisplayName)+'</span>':'')+(b.lastTestedAt?'<span>آخرین تست: '+esc(faDate(b.lastTestedAt))+'</span>':'')+'</div>':'')
-   +(b.lastError?'<p class="bot-err">'+esc(b.lastError)+'</p>':'')
-   +'<form class="form" data-bot-form="'+ch+'" style="gap:8px">'
-   +'<label>توکن ربات '+title+(b.configured?' (برای نگه داشتن توکن فعلی خالی بگذارید)':'')+'<input name="botToken" type="password" dir="ltr" autocomplete="off" maxlength="300" placeholder="'+(isTg?'123456:ABC-DEF...':'توکن ربات روبیکا')+'"></label>'
-   +'<label>مقصد پیش‌فرض (کانال یا شناسه چت)<input name="defaultTarget" dir="ltr" maxlength="120" value="'+esc(b.defaultTarget||fallbackCh)+'" placeholder="'+(isTg?'@my_channel یا 123456789':'شناسه کانال یا چت روبیکا')+'"></label>'
-   +(!isTg?'<label>آدرس API روبیکا (پیش‌فرض رسمی)<input name="rubikaApiBase" dir="ltr" maxlength="200" value="'+esc(b.rubikaApiBase||'https://botapi.rubika.ir/v3')+'" placeholder="https://botapi.rubika.ir/v3"></label>':'')
-   +'<div class="actions" style="margin:2px 0"><button class="button small" type="submit">'+icon('check')+'ذخیره و تست اتصال زنده</button>'
-   +(b.configured?'<button class="button secondary small" type="button" data-bot-test="'+ch+'">ارسال پیام تست</button><button class="button danger small" type="button" data-bot-delete="'+ch+'">قطع اتصال</button>':'')
-   +'</div></form></article>';
- }
- function deliveriesHtml(){
-  const anyReady=Boolean((salBots.telegram&&salBots.telegram.lastTestOk)||(salBots.rubika&&salBots.rubika.lastTestOk));
-  const wizard='<details class="panel" id="bot-wizard-panel" '+(!anyReady?'open':'')+'><summary>'+icon('settings')+' ویزارد اتصال ربات تلگرام و روبیکا '+(anyReady?'<span class="pill ok">آماده ارسال زنده</span>':'<span class="pill warn">نیاز به اتصال</span>')+'</summary>'
-   +'<p class="muted" style="text-align:center;margin:6px 0">توکن ربات هر کسب‌وکار به‌صورت جداگانه و رمزنگاری‌شده روی سرور نگهداری می‌شود و هرگز نمایش داده نمی‌شود.</p>'
-   +'<div class="bot-wiz-grid">'+botWizardCard('telegram')+botWizardCard('rubika')+'</div></details>';
-  const defTg=(salBots.telegram&&salBots.telegram.defaultTarget)||(salSettings&&salSettings.telegramChannel)||'';
-  const form='<details class="panel" open><summary>'+icon('plus')+' ارسال زنده یا ثبت در صف (تلگرام و روبیکا)</summary><form id="delivery-form" class="form"><div class="form-grid">'
-   +'<label>نوع ارسال<select name="kind"><option value="invoice">ارسال فاکتور</option><option value="daily_report">گزارش روزانه موجودی</option></select></label>'
-   +'<label>کانال<select name="channel"><option value="telegram">تلگرام'+(salBots.telegram&&salBots.telegram.configured?' (متصل)':' (متصل نشده)')+'</option><option value="rubika">روبیکا'+(salBots.rubika&&salBots.rubika.configured?' (متصل)':' (متصل نشده)')+'</option></select></label>'
-   +'<label>مقصد (کانال یا شناسه چت)<input name="target" dir="ltr" required maxlength="120" value="'+esc(defTg)+'" placeholder="@channel یا شناسه چت"></label></div>'
-   +'<label>متن ارسال<textarea name="payloadText" required maxlength="4000" rows="3" placeholder="متن فاکتور یا گزارش روزانه"></textarea></label>'
-   +'<div class="actions sticky-actions"><button class="button secondary" type="submit" data-send-now="0">ثبت در صف ارسال</button><button class="button" type="submit" data-send-now="1">'+icon('check')+'ارسال زنده همین الان</button></div></form></details>';
-  const list=salDeliveries.length?'<div class="compact-grid">'+salDeliveries.map(x=>'<article class="compact-card"><h3>'+esc(x.kind==='invoice'?'ارسال فاکتور':'گزارش روزانه')+' - '+(x.channel==='telegram'?'تلگرام':'روبیکا')+' '+deliveryStatusPill(x.status)+'</h3><div class="meta"><span dir="ltr">'+esc(x.target)+'</span><span>'+esc(faDate(x.createdAt))+'</span></div><p style="white-space:pre-line">'+esc(x.payloadText)+'</p>'+(x.error?'<p class="bot-err">'+esc(x.error)+'</p>':'')+(x.status!=='sent'?'<div class="item-actions"><button type="button" class="button small" data-send-delivery="'+esc(x.id)+'">'+(x.status==='failed'?'تلاش مجدد ارسال زنده':'ارسال زنده همین الان')+'</button></div>':'')+'</article>').join('')+'</div>':'<p class="message">درخواستی در صف ارسال نیست</p>';
-  return wizard+dailyReportCardHtml()+form+list;
  }
  async function loadSales(){
   const invoiceParams=new URLSearchParams();if(salFilter.q)invoiceParams.set('q',salFilter.q);if(salFilter.status)invoiceParams.set('status',salFilter.status);if(salFilter.customerId)invoiceParams.set('customerId',salFilter.customerId);
   const customerParams=new URLSearchParams();if(salFilter.q)customerParams.set('q',salFilter.q);if(salFilter.status)customerParams.set('status',salFilter.status);
-  const [boot,invoices,proformas,customers,receipts,cheques,returns,reminders,deliveries,settings,messengers,dailyRep]=await Promise.all([
+  const [boot,invoices,proformas,customers,receipts,cheques,returns,reminders,settings,dailyRep]=await Promise.all([
    api('/api/sales/bootstrap'),api('/api/sales/invoices?'+invoiceParams.toString()),api('/api/sales/proformas'),
    api('/api/sales/customers?'+customerParams.toString()),api('/api/sales/receipts'),api('/api/sales/cheques'),
-   api('/api/sales/returns'),api('/api/sales/reminders'),api('/api/sales/deliveries'),api('/api/sales/settings'),api('/api/sales/messengers'),api('/api/sales/reports/daily')]);
-  sal=boot;salInvoices=invoices.items;salProformas=proformas.items;salCustomers=customers.items;salReceipts=receipts.items;salCheques=cheques.items;salReturns=returns.items;salReminders=reminders.items;salDeliveries=deliveries.items;salSettings=settings.settings;salBots=(messengers&&messengers.bots)||{telegram:null,rubika:null};salDailyReport=dailyRep||null;
+   api('/api/sales/returns'),api('/api/sales/reminders'),api('/api/sales/settings'),api('/api/sales/reports/daily')]);
+  sal=boot;salInvoices=invoices.items;salProformas=proformas.items;salCustomers=customers.items;salReceipts=receipts.items;salCheques=cheques.items;salReturns=returns.items;salReminders=reminders.items;salSettings=settings.settings;salDailyReport=dailyRep||null;
   if(salTab==='customers'&&customerDetail){
    try{customerDetail=await api('/api/sales/customers/'+customerDetail.item.id)}catch{customerDetail=null}
   }
@@ -1983,12 +2300,12 @@ if(page==='app'){
     if(messageText)msg(messageText,true);
     return;
    }
-   const tabs=[['invoices','receiptText','فاکتور فروش'],['proformas','clipboardList','پیش‌فاکتور'],['customers','users','مشتری'],['receipts','check','دریافت'],['cheques','clipboardList','چک'],['returns','history','برگشت فروش'],['reminders','calendarClock','یادآوری'],['deliveries','truck','ارسال']];
+   const tabs=[['invoices','receiptText','فاکتور فروش'],['proformas','clipboardList','پیش‌فاکتور'],['customers','users','مشتری'],['receipts','check','دریافت'],['cheques','clipboardList','چک'],['returns','history','برگشت فروش'],['reminders','calendarClock','یادآوری']];
    const filterHtml=(salTab==='invoices'||salTab==='customers')
     ?'<form id="sale-filter" class="toolbar"><input id="sal-q" placeholder="جست‌وجو" value="'+esc(salFilter.q)+'"><select id="sal-status"><option value="">همه وضعیت‌ها</option>'+(salTab==='invoices'?'<option value="draft">پیش‌نویس</option><option value="finalized">نهایی‌شده</option><option value="cancelled">لغوشده</option>':'<option value="active">فعال</option><option value="archived">بایگانی</option>')+'</select>'
       +(salTab==='invoices'?'<select id="sal-customer"><option value="">همه مشتری‌ها</option>'+salCustomerOptions(salFilter.customerId,false)+'</select>':'')
       +'<button class="button small">'+icon('search')+'جست‌وجو</button></form>':'';
-   const body=salTab==='invoices'?saleInvoicesHtml():salTab==='proformas'?proformasHtml():salTab==='customers'?customersHtml():salTab==='receipts'?receiptsHtml():salTab==='cheques'?chequesHtml():salTab==='returns'?saleReturnsHtml():salTab==='reminders'?remindersHtml():salTab==='settings'?settingsHtml():deliveriesHtml();
+   const body=salTab==='invoices'?saleInvoicesHtml():salTab==='proformas'?proformasHtml():salTab==='customers'?customersHtml():salTab==='receipts'?receiptsHtml():salTab==='cheques'?chequesHtml():salTab==='returns'?saleReturnsHtml():salTab==='reminders'?remindersHtml():salTab==='settings'?settingsHtml():saleInvoicesHtml();
    root.innerHTML='<section class="card section-sales">'+nav('sales')+'<div class="hero-icon">'+icon('receiptText')+'</div><h1>فروش و مشتری</h1>'
    +'<div class="grid"><div class="stat"><span>مانده مشتریان</span><b>'+saleBalanceHtml(s.customerBalanceToman)+'</b></div><div class="stat"><span>فاکتور فروش باز</span><b>'+faDigits(s.openSalesInvoices)+' - '+moneyFa(s.openSalesToman)+'</b></div><div class="stat"><span>پیش‌نویس فروش</span><b>'+faDigits(s.draftSales)+'</b></div><div class="stat"><span>چک در انتظار</span><b>'+faDigits(s.pendingCheques)+'</b></div></div>'
    +'<nav class="purchase-tabs sale-tabs" aria-label="بخش‌های فروش">'+tabs.map(t=>'<button type="button" class="tab '+(salTab===t[0]?'active':'')+'" data-sal-tab="'+t[0]+'">'+icon(t[1])+t[2]+'</button>').join('')+'</nav>'
@@ -2090,9 +2407,10 @@ if(page==='app'){
   $$('[data-sale-detail]').forEach(b=>b.addEventListener('click',async()=>{
    const box=document.getElementById('sale-detail-'+b.dataset.saleDetail);
    if(box.innerHTML){box.innerHTML='';return}
-   try{const d=await api('/api/sales/invoices/'+b.dataset.saleDetail);box.innerHTML='<div class="detail-box">'+d.items.map(x=>'<div class="stock-list"><div><span>'+esc(x.productName)+' - '+qtyFa(x.qtyMilli)+' '+esc(x.unitName)+' × '+moneyFa(x.unitPriceToman)+'</span><b>'+moneyFa(x.lineTotalToman)+'</b></div></div>').join('')+'<div class="meta"><span>جمع '+moneyFa(d.item.subtotalToman)+'</span><span>تخفیف ردیف '+moneyFa(d.item.lineDiscountToman)+'</span><span>تخفیف کلی '+moneyFa(d.item.documentDiscountToman)+'</span><span>مالیات '+moneyFa(d.item.taxToman)+'</span><span>حمل '+moneyFa(d.item.shippingToman)+'</span><span>سایر '+moneyFa(d.item.otherChargesToman)+'</span><span>نهایی '+moneyFa(d.item.totalToman)+'</span></div><div class="actions"><button class="button secondary small" data-queue-invoice="'+esc(d.item.id)+'">ارسال فاکتور به صف تلگرام یا روبیکا</button></div></div>';
-    const qb=box.querySelector('[data-queue-invoice]');
-    if(qb)qb.addEventListener('click',()=>openInvoiceSendComposer(d.item.id,box));
+   try{const d=await api('/api/sales/invoices/'+b.dataset.saleDetail);box.innerHTML='<div class="detail-box">'+d.items.map(x=>'<div class="stock-list"><div><span>'+esc(x.productName)+' - '+qtyFa(x.qtyMilli)+' '+esc(x.unitName)+' × '+moneyFa(x.unitPriceToman)+'</span><b>'+moneyFa(x.lineTotalToman)+'</b></div></div>').join('')+'<div class="meta"><span>جمع '+moneyFa(d.item.subtotalToman)+'</span><span>تخفیف ردیف '+moneyFa(d.item.lineDiscountToman)+'</span><span>تخفیف کلی '+moneyFa(d.item.documentDiscountToman)+'</span><span>مالیات '+moneyFa(d.item.taxToman)+'</span><span>حمل '+moneyFa(d.item.shippingToman)+'</span><span>سایر '+moneyFa(d.item.otherChargesToman)+'</span><span>نهایی '+moneyFa(d.item.totalToman)+'</span></div><div class="actions"><button type="button" class="button small" data-detail-pdf="'+esc(d.item.id)+'">اشتراک PDF</button><button type="button" class="button small btn-wa" data-detail-wa="'+esc(d.item.id)+'">ارسال واتساپ</button><button type="button" class="button secondary small" data-detail-copy="'+esc(d.item.id)+'">کپی متن فاکتور</button></div></div>';
+    const bPdf=box.querySelector('[data-detail-pdf]');if(bPdf)bPdf.addEventListener('click',()=>shareFormalPdf('invoices',d.item.id,null,false));
+    const bWa=box.querySelector('[data-detail-wa]');if(bWa)bWa.addEventListener('click',()=>sendFormalWhatsApp('invoices',d.item.id,null));
+    const bCp=box.querySelector('[data-detail-copy]');if(bCp)bCp.addEventListener('click',async()=>{try{const fr=await api('/api/sales/invoices/'+d.item.id+'/formal');await navigator.clipboard.writeText(buildInvoiceShareText(fr.formal));msg('متن فاکتور کپی شد',true)}catch{msg('کپی متن انجام نشد')}});
    }catch(e){msg(e.message)}
   }));
   $$('[data-formal-sale]').forEach(b=>b.addEventListener('click',()=>openFormal('invoices',b.dataset.formalSale)));
@@ -2198,7 +2516,7 @@ if(page==='app'){
   }
   const settingsForm=$('#settings-form');
   if(settingsForm)settingsForm.addEventListener('submit',async e=>{
-   e.preventDefault();const data=formData(settingsForm);data.dailyReportEnabled=settingsForm.querySelector('[name=dailyReportEnabled]').checked;
+   e.preventDefault();const data=formData(settingsForm);
    const file=settingsForm.querySelector('input[name=logo]').files[0];
    const stampFile=settingsForm.querySelector('input[name=stamp]')?.files[0];
    try{
@@ -2211,113 +2529,26 @@ if(page==='app'){
     salSettings=d.settings;await renderSales(d.message);
    }catch(err){msg(err.message)}
   });
-  async function openInvoiceSendComposer(invoiceId,targetBox){
-   if(!targetBox)return;
-   const existing=targetBox.querySelector('.send-composer');
-   if(existing){existing.remove();return}
-   try{
-    const fRes=await api('/api/sales/invoices/'+invoiceId+'/formal');
-    const inv=salInvoices.find(x=>x.id===invoiceId)||null;
-    const cust=inv?salCustomers.find(c=>c.id===inv.customerId):null;
-    const tgTarget=(cust&&cust.telegramId?'@'+cust.telegramId:'')||(salBots.telegram&&salBots.telegram.defaultTarget)||(salSettings&&salSettings.telegramChannel)||'';
-    const rbTarget=(cust&&cust.rubikaId?cust.rubikaId:'')||(salBots.rubika&&salBots.rubika.defaultTarget)||(salSettings&&salSettings.rubikaChannel)||'';
-    const defaultCh=(salBots.telegram&&salBots.telegram.configured)?'telegram':((salBots.rubika&&salBots.rubika.configured)?'rubika':(tgTarget?'telegram':(rbTarget?'rubika':'telegram')));
-    const initTarget=defaultCh==='telegram'?tgTarget:rbTarget;
-    const text=buildInvoiceDeliveryText(fRes.formal,inv);
-    const wrap=document.createElement('div');
-    wrap.className='send-composer';
-    wrap.innerHTML='<h4 style="margin:0">ارسال فاکتور '+esc(fRes.formal.displayNumber)+' به پیام‌رسان</h4>'
-     +'<form class="form" data-inline-send-form style="gap:8px"><div class="form-grid">'
-     +'<label>پیام‌رسان<select name="channel"><option value="telegram"'+(defaultCh==='telegram'?' selected':'')+'>تلگرام'+(salBots.telegram&&salBots.telegram.configured?' (متصل)':' (ربات تنظیم نشده)')+'</option><option value="rubika"'+(defaultCh==='rubika'?' selected':'')+'>روبیکا'+(salBots.rubika&&salBots.rubika.configured?' (متصل)':' (ربات تنظیم نشده)')+'</option></select></label>'
-     +'<label>مقصد (آیدی مشتری یا کانال)<input name="target" dir="ltr" required maxlength="120" value="'+esc(initTarget)+'" placeholder="@username یا شناسه چت"></label></div>'
-     +'<label>متن پیام فاکتور<textarea name="payloadText" required maxlength="4000" rows="5">'+esc(text)+'</textarea></label>'
-     +'<div class="actions" style="margin:0"><button type="submit" class="button small" data-send-now="1">'+icon('check')+'ارسال زنده همین الان</button><button type="submit" class="button secondary small" data-send-now="0">ثبت در صف</button><button type="button" class="button secondary small" data-close-composer>بستن</button></div></form>';
-    targetBox.appendChild(wrap);
-    const chSel=wrap.querySelector('[name=channel]');
-    const tInp=wrap.querySelector('[name=target]');
-    chSel.addEventListener('change',()=>{tInp.value=chSel.value==='telegram'?tgTarget:rbTarget});
-    wrap.querySelector('[data-close-composer]').addEventListener('click',()=>wrap.remove());
-    wrap.querySelector('[data-inline-send-form]').addEventListener('submit',async ev=>{
-     ev.preventDefault();
-     const sendNow=ev.submitter&&ev.submitter.dataset.sendNow==='1';
-     const fd=formData(ev.currentTarget);
-     const payload={kind:'invoice',channel:fd.channel,target:fd.target,referenceType:'sales_invoice',referenceId:invoiceId,payloadText:fd.payloadText};
-     if(sendNow)payload.sendNow=true;
-     try{
-      const r=await api('/api/sales/deliveries',{method:'POST',body:JSON.stringify(payload)});
-      msg(r.message,Boolean(r.sent||!sendNow));
-      if(r.sent||!sendNow)wrap.remove();
-     }catch(err){msg(err.message)}
-    });
-   }catch(err){msg(err.message)}
-  }
-  $$('[data-quick-send-sale]').forEach(b=>b.addEventListener('click',()=>openInvoiceSendComposer(b.dataset.quickSendSale,document.getElementById('sale-detail-'+b.dataset.quickSendSale))));
-  const openBotWiz=$('#open-bot-wizard');
-  if(openBotWiz)openBotWiz.addEventListener('click',async()=>{salTab='deliveries';await renderSales();const el=$('#bot-wizard-panel');if(el){el.open=true;el.scrollIntoView({behavior:'smooth'})}});
-  $$('[data-bot-form]').forEach(f=>f.addEventListener('submit',async e=>{
-   e.preventDefault();
-   const ch=f.dataset.botForm;
-   const d=formData(f);
-   const body={defaultTarget:d.defaultTarget||'',testConnection:true};
-   if(d.botToken&&d.botToken.trim())body.botToken=d.botToken.trim();
-   if(ch==='rubika')body.rubikaApiBase=d.rubikaApiBase||'';
-   try{
-    const r=await api('/api/sales/messengers/'+ch,{method:'PUT',body:JSON.stringify(body)});
-    await renderSales(r.message);
-   }catch(err){msg(err.message)}
-  }));
-  $$('[data-bot-test]').forEach(b=>b.addEventListener('click',async()=>{
-   const ch=b.dataset.botTest;
-   const form=document.querySelector('[data-bot-form="'+ch+'"]');
-   const target=form?form.querySelector('[name=defaultTarget]').value.trim():'';
-   try{
-    const r=await api('/api/sales/messengers/'+ch+'/test',{method:'POST',body:JSON.stringify({sendTestMessage:true,target})});
-    await renderSales(r.message);
-   }catch(err){msg(err.message)}
-  }));
-  $$('[data-bot-delete]').forEach(b=>b.addEventListener('click',async()=>{
-   const ch=b.dataset.botDelete;
-   if(!confirm('اتصال ربات '+(ch==='telegram'?'تلگرام':'روبیکا')+' حذف شود؟'))return;
-   try{
-    const r=await api('/api/sales/messengers/'+ch+'/disconnect',{method:'POST',body:'{}'});
-    await renderSales(r.message);
-   }catch(err){msg(err.message)}
-  }));
-  const deliveryForm=$('#delivery-form');
-  if(deliveryForm){
-   const dCh=deliveryForm.querySelector('[name=channel]');
-   const dTgt=deliveryForm.querySelector('[name=target]');
-   if(dCh&&dTgt)dCh.addEventListener('change',()=>{
-    const defT=dCh.value==='telegram'?((salBots.telegram&&salBots.telegram.defaultTarget)||(salSettings&&salSettings.telegramChannel)||''):((salBots.rubika&&salBots.rubika.defaultTarget)||(salSettings&&salSettings.rubikaChannel)||'');
-    if(defT)dTgt.value=defT;
-   });
-   deliveryForm.addEventListener('submit',async e=>{
-    e.preventDefault();const data=formData(deliveryForm);
-    const sendNow=e.submitter&&e.submitter.dataset.sendNow==='1';
-    if(sendNow)data.sendNow=true;
-    try{const d=await api('/api/sales/deliveries',{method:'POST',body:JSON.stringify(data)});await renderSales(d.message)}catch(err){msg(err.message)}
-   });
-  }
+  $$('[data-share-pdf-sale]').forEach(b=>b.addEventListener('click',()=>shareFormalPdf('invoices',b.dataset.sharePdfSale,null,false)));
+  $$('[data-whatsapp-sale]').forEach(b=>b.addEventListener('click',()=>sendFormalWhatsApp('invoices',b.dataset.whatsappSale,null)));
+  $$('[data-share-pdf-proforma]').forEach(b=>b.addEventListener('click',()=>shareFormalPdf('proformas',b.dataset.sharePdfProforma,null,false)));
+  $$('[data-whatsapp-proforma]').forEach(b=>b.addEventListener('click',()=>sendFormalWhatsApp('proformas',b.dataset.whatsappProforma,null)));
   $$('[data-toggle-daily-preview]').forEach(b=>b.addEventListener('click',()=>{
    const p=b.closest('.daily-panel')?.querySelector('[data-daily-preview-box]');
    if(p)p.hidden=!p.hidden;
   }));
-  $$('[data-open-daily-settings]').forEach(b=>b.addEventListener('click',async()=>{
-   salTab='settings';await renderSales();
-   const el=document.querySelector('[name=dailyReportTime]');
-   if(el)el.scrollIntoView({behavior:'smooth',block:'center'});
-  }));
-  $$('[data-send-daily-report]').forEach(b=>b.addEventListener('click',async()=>{
-   b.disabled=true;
+  $$('[data-copy-daily-report]').forEach(b=>b.addEventListener('click',async()=>{
    try{
-    const r=await api('/api/sales/reports/daily/send',{method:'POST',body:JSON.stringify({channel:b.dataset.sendDailyReport||'all',sendNow:true})});
-    await renderSales(r.message);
-   }catch(err){msg(err.message);b.disabled=false}
+    const txt=(salDailyReport&&salDailyReport.text)||'';
+    await navigator.clipboard.writeText(txt);
+    msg('متن گزارش امروز کپی شد',true);
+   }catch{msg('کپی متن انجام نشد')}
   }));
-  $$('[data-send-delivery]').forEach(b=>b.addEventListener('click',async()=>{
-   b.disabled=true;
-   try{const d=await api('/api/sales/deliveries/'+b.dataset.sendDelivery+'/send',{method:'POST',body:'{}'});await renderSales(d.message)}
-   catch(err){msg(err.message);b.disabled=false}
+  $$('[data-wa-daily-report]').forEach(b=>b.addEventListener('click',()=>{
+   const txt=(salDailyReport&&salDailyReport.text)||'';
+   const url='https://wa.me/?text='+encodeURIComponent(txt);
+   const win=window.open(url,'_blank','noopener,noreferrer');
+   if(!win)window.location.href=url;
   }));
  }
  function bindSaleLineButtons(){
@@ -2528,7 +2759,7 @@ if(page==='admin'){
   +(x.onboardingPreview&&x.onboardingPreview.length?'<details class="panel"><summary>بخش‌های آماده‌شده از راه‌اندازی</summary><ul class="preview-list">'+x.onboardingPreview.map(v=>'<li>'+icon('check')+'<span>'+esc(v)+'</span></li>').join('')+'</ul></details>':'')
   +'</div>';
  }
- function stage5KindLabel(k){return {overview:'نمای کلی فروش',invoices:'فاکتورهای فروش',customers:'مشتریان',receipts:'دریافت‌ها',cheques:'چک‌ها',settings:'سربرگ و تنظیمات',deliveries:'صف ارسال'}[k]||k}
+ function stage5KindLabel(k){return {overview:'نمای کلی فروش',invoices:'فاکتورهای فروش',customers:'مشتریان',receipts:'دریافت‌ها',cheques:'چک‌ها',settings:'سربرگ و تنظیمات'}[k]||k}
  function stage5StatusOptions(kind){
   const opts={invoices:[['','همه وضعیت‌ها'],['draft','پیش‌نویس'],['finalized','نهایی‌شده'],['cancelled','لغوشده']],
    customers:[['','همه وضعیت‌ها'],['active','فعال'],['archived','بایگانی']],
@@ -2547,7 +2778,7 @@ if(page==='admin'){
  }
  function stage5Html(d,kind,q,status){
   const s=d.summary;
-  const tabs=['overview','invoices','customers','receipts','cheques','settings','deliveries'].map(k=>'<button type="button" class="tab '+(kind===k?'active':'')+'" data-stage5-kind="'+k+'" data-stage5-tenant="'+esc(d.tenant.id)+'">'+stage5KindLabel(k)+'</button>').join('');
+  const tabs=['overview','invoices','customers','receipts','cheques','settings'].map(k=>'<button type="button" class="tab '+(kind===k?'active':'')+'" data-stage5-kind="'+k+'" data-stage5-tenant="'+esc(d.tenant.id)+'">'+stage5KindLabel(k)+'</button>').join('');
   const summaryStrip='<div class="meta"><span>مشتری فعال '+faDigits(s.activeCustomers)+'</span><span>مانده خالص مشتریان '+faMoneyAdmin(s.customerBalanceToman)+'</span><span>فاکتور فروش نهایی '+faDigits(s.finalizedSales)+' به مبلغ '+faMoneyAdmin(s.finalizedSalesTotalToman)+'</span><span>پیش‌نویس فروش '+faDigits(s.draftSales)+'</span><span>فاکتور باز '+faDigits(s.openSalesInvoices)+' به مبلغ '+faMoneyAdmin(s.openSalesToman)+'</span><span>دریافت از مشتری '+faMoneyAdmin(s.receiptsTotalToman)+'</span><span>چک در انتظار '+faDigits(s.pendingCheques)+' به مبلغ '+faMoneyAdmin(s.pendingChequesTotalToman)+'</span><span>'+(s.lastSaleDate?'آخرین فروش '+esc(faDigits(s.lastSaleDate)):'فروش نهایی ندارد')+'</span></div>';
   let body='';
   if(!d.stage5Available)body='<p class="message error">جدول‌های مرحله پنج در این پایگاه داده نیست و مدیریت فروش در دسترس نیست</p>';
@@ -2563,15 +2794,9 @@ if(page==='admin'){
   else if(kind==='cheques'){body=d.cheques&&d.cheques.length?d.cheques.map(x=>'<article class="item"><h3>'+faMoneyAdmin(x.amountToman)+' '+statusPill(x.status)+'</h3><div class="meta"><span>'+esc(x.customerName)+'</span><span>چک '+esc(faDigits(x.chequeNumber))+'</span>'+(x.bankName?'<span>'+esc(x.bankName)+'</span>':'')+'<span>سررسید '+esc(faDigits(x.dueDate))+'</span></div><p class="muted" style="text-align:center">تغییر وضعیت چک با مالک کسب‌وکار است و مدیرکل فقط می‌بیند</p></article>').join(''):'<p class="message">با این جست‌وجو چک نیست</p>'}
   else if(kind==='settings'){
     const st=d.settings;
-    body='<div class="detail-box admin-stage5-settings"><h4>سربرگ فاکتور رسمی همین کسب‌وکار</h4><div class="meta"><span>نام نمایشی: '+esc(st.displayName)+'</span><span>برند: '+esc(st.brandName)+'</span><span>مالک یا مسئول: '+esc(st.ownerName)+'</span><span dir="ltr">'+esc(faDigits(st.phone))+'</span><span>'+esc(st.province)+'، '+esc(st.city)+'</span><span>نشانی: '+esc(st.address||'ثبت نشده')+'</span><span>کد پستی '+esc(faDigits(st.postalCode||'—'))+'</span><span>کد اقتصادی '+esc(faDigits(st.economicCode||'—'))+'</span><span>شناسه ملی '+esc(faDigits(st.nationalId||'—'))+'</span><span>مالیات پیش‌فرض '+(st.taxPercent===null||st.taxPercent===undefined?'—':faDigits(st.taxPercent)+'٪')+'</span><span>شرایط پرداخت: '+esc(st.paymentTerms||'ثبت نشده')+'</span><span>حساب بانکی '+esc(faDigits(st.bankAccount||'—'))+'</span><span>شبا '+esc(st.sheba||'—')+'</span><span>'+(st.hasLogo?'لوگو ثبت شده است ('+faDigits(st.logoByteSize)+' بایت)':'لوگو ثبت نشده است')+'</span><span>کانال تلگرام '+esc(st.telegramChannel||'ثبت نشده')+'</span><span>کانال روبیکا '+esc(st.rubikaChannel||'ثبت نشده')+'</span><span>گزارش روزانه '+(st.dailyReportEnabled?'فعال، ساعت '+esc(faDigits(st.dailyReportTime)):'غیرفعال')+'</span></div>'
+    body='<div class="detail-box admin-stage5-settings"><h4>سربرگ فاکتور رسمی همین کسب‌وکار</h4><div class="meta"><span>نام نمایشی: '+esc(st.displayName)+'</span><span>برند: '+esc(st.brandName)+'</span><span>مالک یا مسئول: '+esc(st.ownerName)+'</span><span dir="ltr">'+esc(faDigits(st.phone))+'</span><span>'+esc(st.province)+'، '+esc(st.city)+'</span><span>نشانی: '+esc(st.address||'ثبت نشده')+'</span><span>کد پستی '+esc(faDigits(st.postalCode||'—'))+'</span><span>کد اقتصادی '+esc(faDigits(st.economicCode||'—'))+'</span><span>شناسه ملی '+esc(faDigits(st.nationalId||'—'))+'</span><span>مالیات پیش‌فرض '+(st.taxPercent===null||st.taxPercent===undefined?'—':faDigits(st.taxPercent)+'٪')+'</span><span>شرایط پرداخت: '+esc(st.paymentTerms||'ثبت نشده')+'</span><span>حساب بانکی '+esc(faDigits(st.bankAccount||'—'))+'</span><span>شبا '+esc(st.sheba||'—')+'</span><span>'+(st.hasLogo?'لوگو ثبت شده است ('+faDigits(st.logoByteSize)+' بایت)':'لوگو ثبت نشده است')+'</span></div>'
     +(st.configured?'':'<p class="muted" style="text-align:center">مالک هنوز تنظیمات سربرگ را کامل نکرده است و مقادیر بالا از ثبت‌نام آمده است</p>')
     +'<p class="muted" style="text-align:center">فاکتور رسمی داخلی کسب‌وکار است و فاکتور مالیاتی نیست و به سامانه مالیاتی وصل نمی‌شود</p></div>';
-  }
-  else if(kind==='deliveries'){
-    const by=(d.deliveries&&d.deliveries.byStatus)||[];
-    body='<div class="meta">'+(by.length?by.map(x=>'<span>'+({invoice:'ارسال فاکتور',daily_report:'گزارش روزانه'}[x.kind]||x.kind)+' - '+(x.channel==='telegram'?'تلگرام':'روبیکا')+' - '+statusPill(x.status)+' '+faDigits(x.count)+'</span>').join(''):'<span>درخواستی در صف ارسال نیست</span>')+'<span>یادآوری در انتظار '+faDigits(d.pendingReminders||0)+'</span></div>'
-    +((d.deliveries&&d.deliveries.recent&&d.deliveries.recent.length)?d.deliveries.recent.map(x=>'<article class="item"><h3>'+({invoice:'ارسال فاکتور',daily_report:'گزارش روزانه'}[x.kind]||x.kind)+' - '+(x.channel==='telegram'?'تلگرام':'روبیکا')+' '+statusPill(x.status)+'</h3><div class="meta"><span>'+esc(x.target)+'</span><span>'+esc(faDate(x.createdAt))+'</span></div></article>').join(''):'')
-    +'<p class="muted" style="text-align:center">ارسال زنده تلگرام و روبیکا در مرحله هفت فعال می‌شود و اکنون فقط صف دیده می‌شود و چیزی ارسال نمی‌شود</p>';
   }
   return '<nav class="stage5-tabs tabs" aria-label="بخش‌های مدیریت مرحله پنج">'+tabs+'</nav>'
    +'<form class="search" data-stage5-search data-stage5-tenant="'+esc(d.tenant.id)+'" data-kind="'+kind+'"><input name="q" placeholder="جست‌وجوی مشتری یا شماره" value="'+esc(q)+'">'+stage5StatusOptions(kind)+'<button class="button secondary small" type="submit">جست‌وجو</button></form>'

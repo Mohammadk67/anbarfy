@@ -318,16 +318,6 @@ test('stage 5 sales customers receipts cheques reminders settings formal invoice
   assert.equal(r.data.formal.seller.businessName, 'فروشگاه نمونه جدید');
   assert.match(r.data.formal.seller.logoDataUrl || '', /^data:image\/png;base64,/);
 
-  // Delivery is queued only; no live Telegram/Rubika sending in Stage 5.
-  r = await call(app, '/api/sales/deliveries', { method: 'POST', cookie: a.cookie, csrf: a.csrf,
-    body: { kind: 'invoice', channel: 'telegram', target: '@sanjarkhan', referenceType: 'sales_invoice', referenceId: invoiceId, payloadText: 'فاکتور فروش شماره ۱ به مبلغ ۳۳۳٬۵۰۰ تومان' } });
-  assert.equal(r.res.status, 201, JSON.stringify(r.data));
-  assert.equal(r.data.status, 'queued');
-  r = await call(app, '/api/sales/deliveries', { cookie: a.cookie });
-  assert.equal(r.data.liveSending, false);
-  assert.equal(r.data.items.length, 1);
-  assert.equal(r.data.items[0].status, 'queued');
-
   // Reminders: invoice 1 is overdue after time advances, converted invoice is due soon.
   advance(2 * 86400000);
   r = await call(app, '/api/sales/reminders', { cookie: a.cookie });
@@ -397,7 +387,7 @@ test('stage 5 sales customers receipts cheques reminders settings formal invoice
   const actions = sqlite.prepare("SELECT action FROM audit_events WHERE tenant_id=? AND action LIKE 'sales.%'").all(a.tenantId).map(x => x.action);
   for (const action of ['sales.customer_create', 'sales.invoice_draft_create', 'sales.invoice_finalize', 'sales.proforma_create',
     'sales.proforma_convert', 'sales.return_finalize', 'sales.receipt_create', 'sales.receipt_reverse',
-    'sales.cheque_create', 'sales.cheque_clear', 'sales.cheque_bounce', 'sales.settings_update', 'sales.delivery_queue']) {
+    'sales.cheque_create', 'sales.cheque_clear', 'sales.cheque_bounce', 'sales.settings_update']) {
     assert.ok(actions.includes(action), action);
   }
 

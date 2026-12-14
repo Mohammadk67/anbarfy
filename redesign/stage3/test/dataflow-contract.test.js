@@ -26,8 +26,8 @@ test('dataflow contract: customer form retains messenger fields', () => {
   assert.ok(start > 0, 'customer-form must exist');
   const end = appJs.indexOf('</form>', start);
   const custHtml = appJs.slice(start, end);
-  assert.match(custHtml, /name="telegramId"/);
-  assert.match(custHtml, /name="rubikaId"/);
+  assert.doesNotMatch(custHtml, /name="telegramId"/);
+  assert.doesNotMatch(custHtml, /name="rubikaId"/);
 });
 
 test('dataflow contract: requireObject reports exact unknown field name', () => {

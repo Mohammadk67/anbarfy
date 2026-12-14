@@ -895,9 +895,6 @@ export function createApp(options) {
         console.error('stage4_error', err?.message || err);
         return json({ ok:false, error:{ code:'internal', message:'خطای داخلی رخ داد' } }, 500);
       }
-    },
-    async scheduled(event = {}) {
-      return sales.runScheduledDailyReports(event);
     }
   };
 }

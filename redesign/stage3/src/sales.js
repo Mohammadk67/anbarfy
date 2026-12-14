@@ -25,7 +25,6 @@
 import { normalizeName } from './inventory.js';
 import { lineTotalToman, documentTotals } from './purchases.js';
 import { faDigits, groupFa, jalaliText, jalaliShort, jalaliYearKey, amountInWordsToman, normalizeSheba, isValidSheba } from './format.js';
-import { DEFAULT_RUBIKA_API_BASE, maskToken, validateRubikaApiBase, testBotConnection, sendBotMessage } from './messengers.js';
 
 export const MAX_LOGO_BYTES = 204800;
 
@@ -147,18 +146,12 @@ export function createSales(deps) {
     return new Date(ms + days * 86400000).toISOString().slice(0, 10);
   }
 
-  function parseHhmmMinutes(hhmm) {
-    const m = String(hhmm || '08:00').trim().match(/^([01]\d|2[0-3]):([0-5]\d)$/);
-    if (!m) return 8 * 60;
-    return Number(m[1]) * 60 + Number(m[2]);
-  }
-
   const fmtTomanFa = v => `${faDigits(groupFa(Math.max(0, Math.round(Number(v) || 0))))} تومان`;
 
   async function buildDailyReport(tenant, dateIso = tehranNowParts().dateIso) {
     const { profile } = await getSettings(tenant);
     const soonDate = addDaysIso(dateIso, 3);
-    const [salesRow, receiptsRow, lowStockRows, chequeRows, openInvRows, sentTodayRows] = await Promise.all([
+    const [salesRow, receiptsRow, lowStockRows, chequeRows, openInvRows] = await Promise.all([
       db.first(`SELECT COUNT(*) cnt,
         COALESCE(SUM(total_toman), 0) total_toman,
         COALESCE(SUM(CASE WHEN payment_method IN ('instant_cash','instant_card','instant_transfer') THEN total_toman ELSE 0 END), 0) instant_toman,
@@ -175,7 +168,7 @@ export function createSales(deps) {
         GROUP BY p.id, p.name, p.low_stock_threshold_milli, u.name
         HAVING COALESCE(SUM(sb.qty_milli), 0) <= p.low_stock_threshold_milli
         ORDER BY qty_milli ASC, p.name ASC`, [tenant.id]),
-      db.all(`SELECT c.id, c.customer_id, cu.name customer_name, c.cheque_number cheque_number, c.bank_name bank_name, c.due_date, c.amount_toman
+      db.all(`SELECT c.id, c.customer_id, cu.name customer_name, c.cheque_number, c.bank_name, c.due_date, c.amount_toman
         FROM cheques c
         JOIN customers cu ON cu.tenant_id=c.tenant_id AND cu.id=c.customer_id
         WHERE c.tenant_id=? AND c.status='pending' AND c.due_date <= ?
@@ -185,10 +178,7 @@ export function createSales(deps) {
         FROM sales_invoices i
         JOIN customers cu ON cu.tenant_id=i.tenant_id AND cu.id=i.customer_id
         WHERE i.tenant_id=? AND i.status='finalized'
-        ORDER BY i.due_date ASC`, [tenant.id]),
-      db.all(`SELECT channel, status, created_at FROM delivery_queue
-        WHERE tenant_id=? AND kind='daily_report' AND reference_type='daily_report' AND reference_id=?
-        ORDER BY created_at DESC`, [tenant.id, dateIso])
+        ORDER BY i.due_date ASC`, [tenant.id])
     ]);
 
     const openInvoices = openInvRows
@@ -234,8 +224,6 @@ export function createSales(deps) {
       dateIso,
       jalaliDate: jalaliText(dateIso),
       brandName: profile.brandName || profile.displayName || tenant.business_name,
-      dailyReportEnabled: profile.dailyReportEnabled,
-      dailyReportTime: profile.dailyReportTime || '08:00',
       salesCount: Number(salesRow?.cnt || 0),
       salesTotalToman: Number(salesRow?.total_toman || 0),
       instantSalesToman: Number(salesRow?.instant_toman || 0),
@@ -247,123 +235,41 @@ export function createSales(deps) {
       overdueInvoicesCount: overdueInvoices.length,
       dueSoonInvoicesCount: dueSoonInvoices.length,
       chequesAlertCount: cheques.length,
-      lowStockCount: lowStock.length,
-      sentTodayChannels: [...new Set(sentTodayRows.filter(x => x.status === 'sent').map(x => x.channel))]
+      lowStockCount: lowStock.length
     };
 
     const lines = [
-      `📊 گزارش روزانه ${summary.brandName}`,
-      `📅 ${summary.jalaliDate}`,
+      `گزارش روزانه ${summary.brandName}`,
+      `تاریخ: ${summary.jalaliDate}`,
       '────────────────',
-      `💰 فروش امروز: ${faDigits(summary.salesCount)} فاکتور | ${fmtTomanFa(summary.salesTotalToman)}`,
-      `• تسویه آنی: ${fmtTomanFa(summary.instantSalesToman)} | اعتباری/چکی: ${fmtTomanFa(summary.creditSalesToman)}`,
-      `📥 دریافتی امروز: ${faDigits(summary.receiptsCount)} مورد | ${fmtTomanFa(summary.receiptsTotalToman)}`,
-      `🧾 مطالبات باز کل: ${fmtTomanFa(summary.totalOpenReceivablesToman)} (${faDigits(summary.openInvoicesCount)} فاکتور)`
+      `فروش امروز: ${faDigits(summary.salesCount)} فاکتور | ${fmtTomanFa(summary.salesTotalToman)}`,
+      `تسویه آنی: ${fmtTomanFa(summary.instantSalesToman)} | اعتباری/چکی: ${fmtTomanFa(summary.creditSalesToman)}`,
+      `دریافتی امروز: ${faDigits(summary.receiptsCount)} مورد | ${fmtTomanFa(summary.receiptsTotalToman)}`,
+      `مطالبات باز کل: ${fmtTomanFa(summary.totalOpenReceivablesToman)} (${faDigits(summary.openInvoicesCount)} فاکتور)`
     ];
-
     if (cheques.length) {
-      lines.push('', `🏦 هشدار سررسید چک‌ها (${faDigits(cheques.length)} فقره):`);
+      lines.push('', `چک‌های در سررسید (${faDigits(cheques.length)} فقره):`);
       cheques.slice(0, 6).forEach(c => {
         const tag = c.kind === 'overdue' ? 'سررسیدگذشته' : (c.kind === 'due_today' ? 'سررسید امروز' : 'نزدیک سررسید');
         lines.push(`• [${tag}] ${c.customerName} — چک ${faDigits(c.chequeNumber)}${c.bankName ? ' (' + c.bankName + ')' : ''} | ${fmtTomanFa(c.amountToman)} | ${c.jalaliDueDate}`);
       });
-      if (cheques.length > 6) lines.push(`… و ${faDigits(cheques.length - 6)} چک دیگر`);
-    } else {
-      lines.push('', '🏦 چک در سررسید (تا ۳ روز آینده): ندارد ✅');
     }
-
     const alertInvoices = [...overdueInvoices, ...dueSoonInvoices];
     if (alertInvoices.length) {
-      lines.push('', `⏰ فاکتورهای سررسیدگذشته و نزدیک سررسید (${faDigits(alertInvoices.length)} فقره):`);
+      lines.push('', `فاکتورهای سررسیدگذشته/نزدیک سررسید (${faDigits(alertInvoices.length)} فقره):`);
       alertInvoices.slice(0, 6).forEach(inv => {
         const tag = inv.dueDate < dateIso ? 'معوق' : 'نزدیک سررسید';
         lines.push(`• [${tag}] ${inv.customerName} — فاکتور ${inv.displayNumber} | مانده ${fmtTomanFa(inv.openToman)} | سررسید ${inv.jalaliDueDate}`);
       });
-      if (alertInvoices.length > 6) lines.push(`… و ${faDigits(alertInvoices.length - 6)} فاکتور دیگر`);
-    } else {
-      lines.push('', '⏰ فاکتور سررسیدگذشته یا نزدیک سررسید: ندارد ✅');
     }
-
     if (lowStock.length) {
-      lines.push('', `📦 هشدار کم‌موجودی انبار (${faDigits(lowStock.length)} کالا):`);
+      lines.push('', `کالاهای کم‌موجود انبار (${faDigits(lowStock.length)} کالا):`);
       lowStock.slice(0, 8).forEach(p => {
         lines.push(`• ${p.name}: ${qtyText(p.qtyMilli)} ${p.unitName} (حد هشدار: ${qtyText(p.thresholdMilli)})`);
       });
-      if (lowStock.length > 8) lines.push(`… و ${faDigits(lowStock.length - 8)} کالای کم‌موجود دیگر`);
-    } else {
-      lines.push('', '📦 موجودی انبار: همه کالاها بالای حد هشدار ✅');
     }
 
-    let text = lines.join('\n');
-    if (text.length > 3900) text = text.slice(0, 3890) + '\n…';
-
-    return {
-      summary,
-      text,
-      cheques,
-      lowStock,
-      overdueInvoices,
-      dueSoonInvoices
-    };
-  }
-
-  async function runScheduledDailyReports(event = {}) {
-    const now = nowFn();
-    const tehran = tehranNowParts(now);
-    const tenants = await db.all(
-      `SELECT * FROM tenants WHERE status='active' AND access_until > ?`,
-      [now]
-    );
-    const results = [];
-    for (const tenant of tenants) {
-      const { profile } = await getSettings(tenant);
-      if (!profile.dailyReportEnabled) continue;
-      const targetMinutes = parseHhmmMinutes(profile.dailyReportTime || '08:00');
-      if (tehran.minutesOfDay < targetMinutes) continue;
-
-      const botRows = await db.all('SELECT * FROM tenant_messenger_bots WHERE tenant_id=?', [tenant.id]);
-      if (!botRows.length) continue;
-
-      let report = null;
-      for (const botRow of botRows) {
-        const channel = botRow.channel;
-        const target = botRow.default_target || (channel === 'telegram' ? profile.telegramChannel : profile.rubikaChannel);
-        if (!target) continue;
-
-        const alreadySent = await db.first(
-          `SELECT id FROM delivery_queue WHERE tenant_id=? AND kind='daily_report' AND channel=? AND reference_type='daily_report' AND reference_id=? AND status='sent' LIMIT 1`,
-          [tenant.id, channel, tehran.dateIso]
-        );
-        if (alreadySent) {
-          results.push({ tenantId: tenant.id, channel, status: 'skipped_already_sent' });
-          continue;
-        }
-
-        if (!report) report = await buildDailyReport(tenant, tehran.dateIso);
-        const id = uuid();
-        const token = await cipher.decrypt(botRow.bot_token_enc);
-        const sendRes = await sendBotMessage({
-          channel,
-          token,
-          target,
-          text: report.text,
-          rubikaApiBase: botRow.rubika_api_base || DEFAULT_RUBIKA_API_BASE,
-          fetchFn
-        });
-        const status = sendRes.ok ? 'sent' : 'failed';
-        const errText = sendRes.ok ? null : (sendRes.error || 'ارسال خودکار گزارش روزانه ناموفق بود');
-
-        const stmts = [{
-          sql: `INSERT INTO delivery_queue(tenant_id,id,kind,channel,target,reference_type,reference_id,payload_text,status,error,version,created_by,created_at,updated_at)
-            VALUES (?,?,?,?,?,?,?,?,?,?,1,'system:cron',?,?)`,
-          params: [tenant.id, id, 'daily_report', channel, target, 'daily_report', tehran.dateIso, report.text, status, errText, now, now]
-        }];
-        
-        await db.batch(stmts);
-        results.push({ tenantId: tenant.id, channel, status, id, error: errText });
-      }
-    }
-    return { ok: true, dateIso: tehran.dateIso, tehranTime: tehran.hhmm, processed: results.length, results };
+    return { summary, text: lines.join('\n'), cheques, lowStock, overdueInvoices, dueSoonInvoices };
   }
 
   async function getSettings(tenant, { includeLogo = false } = {}) {
@@ -1725,357 +1631,11 @@ export function createSales(deps) {
           message: 'وضعیت پیگیری ثبت شد' });
       }
 
-      // ---- Phase 3: Telegram & Rubika bot connections + live delivery ----
-      const publicBot = (channel, row) => row ? {
-        channel,
-        configured: true,
-        status: row.status,
-        tokenHint: row.token_hint,
-        botUsername: row.bot_username || null,
-        botDisplayName: row.bot_display_name || null,
-        defaultTarget: row.default_target || null,
-        rubikaApiBase: channel === 'rubika' ? (row.rubika_api_base || DEFAULT_RUBIKA_API_BASE) : null,
-        lastTestedAt: row.last_tested_at || null,
-        lastTestOk: Boolean(row.last_test_ok),
-        lastError: row.last_error || null,
-        updatedAt: row.updated_at
-      } : {
-        channel,
-        configured: false,
-        status: 'not_configured',
-        tokenHint: null,
-        botUsername: null,
-        botDisplayName: null,
-        defaultTarget: null,
-        rubikaApiBase: channel === 'rubika' ? DEFAULT_RUBIKA_API_BASE : null,
-        lastTestedAt: null,
-        lastTestOk: false,
-        lastError: null,
-        updatedAt: null
-      };
-
-      async function getTenantBots(tenantId) {
-        const rows = await db.all('SELECT * FROM tenant_messenger_bots WHERE tenant_id=?', [tenantId]);
-        const byCh = { telegram: null, rubika: null };
-        for (const r of rows) if (r.channel === 'telegram' || r.channel === 'rubika') byCh[r.channel] = r;
-        return {
-          raw: byCh,
-          public: { telegram: publicBot('telegram', byCh.telegram), rubika: publicBot('rubika', byCh.rubika) },
-          liveSending: Boolean(byCh.telegram || byCh.rubika)
-        };
-      }
-
-      async function dispatchDeliveryRow(row) {
-        const botRow = await db.first('SELECT * FROM tenant_messenger_bots WHERE tenant_id=? AND channel=?', [ctx.tenant.id, row.channel]);
-        const chFa = row.channel === 'telegram' ? 'تلگرام' : 'روبیکا';
-        if (!botRow) {
-          const msgErr = `ربات ${chFa} هنوز متصل نشده است؛ ابتدا از بخش ویزارد ربات، توکن ربات ${chFa} را ثبت و تست کنید`;
-          await db.batch([
-            { sql: 'UPDATE delivery_queue SET status=?,error=?,version=version+1,updated_at=? WHERE tenant_id=? AND id=?',
-              params: ['not_configured', msgErr, now, ctx.tenant.id, row.id] },
-            await audit(meta, ctx, 'sales.delivery_send', 'delivery_queue', row.id, { status: row.status }, { status: 'not_configured', channel: row.channel, error: msgErr })
-          ]);
-          return { status: 'not_configured', sent: false, error: msgErr };
-        }
-        const token = await cipher.decrypt(botRow.bot_token_enc);
-        const sendRes = await sendBotMessage({
-          channel: row.channel,
-          token,
-          target: row.target,
-          text: row.payload_text,
-          rubikaApiBase: botRow.rubika_api_base || DEFAULT_RUBIKA_API_BASE,
-          fetchFn
-        });
-        const nextStatus = sendRes.ok ? 'sent' : 'failed';
-        const nextErr = sendRes.ok ? null : (sendRes.error || 'ارسال پیام ناموفق بود');
-        await db.batch([
-          { sql: 'UPDATE delivery_queue SET status=?,error=?,version=version+1,updated_at=? WHERE tenant_id=? AND id=?',
-            params: [nextStatus, nextErr, now, ctx.tenant.id, row.id] },
-          await audit(meta, ctx, 'sales.delivery_send', 'delivery_queue', row.id, { status: row.status },
-            { status: nextStatus, channel: row.channel, target: row.target, externalMessageId: sendRes.externalMessageId || null, error: nextErr })
-        ]);
-        return { status: nextStatus, sent: sendRes.ok, error: nextErr, externalMessageId: sendRes.externalMessageId || null };
-      }
-
-      if (req.method === 'GET' && path === '/api/sales/messengers') {
-        const bots = await getTenantBots(ctx.tenant.id);
-        return json({ ok: true, bots: bots.public, liveSending: bots.liveSending });
-      }
-
-      const messengerMatch = path.match(/^\/api\/sales\/messengers\/(telegram|rubika)(?:\/(test|disconnect))?$/);
-      if (messengerMatch) {
-        const channel = messengerMatch[1];
-        const subRoute = messengerMatch[2] || '';
-        const isTestRoute = subRoute === 'test';
-        const isDisconnectRoute = subRoute === 'disconnect';
-        const chFa = channel === 'telegram' ? 'تلگرام' : 'روبیکا';
-
-        if (req.method === 'PUT' && !subRoute) {
-          const body = await readJson(req);
-          requireObject(body, ['botToken', 'defaultTarget', 'rubikaApiBase', 'testConnection']);
-          const existing = await db.first('SELECT * FROM tenant_messenger_bots WHERE tenant_id=? AND channel=?', [ctx.tenant.id, channel]);
-          const incomingToken = body.botToken !== undefined && body.botToken !== null ? String(body.botToken).trim() : '';
-          if (!existing && !incomingToken) err(400, 'validation', `توکن ربات ${chFa} لازم است`);
-          if (incomingToken && (incomingToken.length < 10 || incomingToken.length > 300 || /\s/.test(incomingToken))) {
-            err(400, 'validation', `فرمت توکن ربات ${chFa} معتبر نیست`);
-          }
-          let rubikaApiBase = existing?.rubika_api_base || DEFAULT_RUBIKA_API_BASE;
-          if (channel === 'rubika' && body.rubikaApiBase !== undefined) {
-            try { rubikaApiBase = validateRubikaApiBase(body.rubikaApiBase); }
-            catch (e) { err(400, 'validation', e.message); }
-          }
-          const defaultTarget = body.defaultTarget !== undefined
-            ? optionalText(body.defaultTarget, 120, 'مقصد پیش‌فرض')
-            : (existing?.default_target || null);
-
-          const plainToken = incomingToken || await cipher.decrypt(existing.bot_token_enc);
-          const tokenEnc = incomingToken ? await cipher.encrypt(incomingToken) : existing.bot_token_enc;
-          const tokenHint = incomingToken ? maskToken(incomingToken) : existing.token_hint;
-
-          let status = existing?.status || 'configured';
-          let botUsername = existing?.bot_username || null;
-          let botDisplayName = existing?.bot_display_name || null;
-          let lastTestedAt = existing?.last_tested_at || null;
-          let lastTestOk = existing?.last_test_ok ? 1 : 0;
-          let lastError = existing?.last_error || null;
-          let testResult = null;
-
-          if (body.testConnection !== false) {
-            testResult = await testBotConnection({ channel, token: plainToken, rubikaApiBase, fetchFn });
-            lastTestedAt = now;
-            lastTestOk = testResult.ok ? 1 : 0;
-            status = testResult.ok ? 'verified' : 'error';
-            lastError = testResult.ok ? null : testResult.error;
-            if (testResult.ok) {
-              botUsername = testResult.botUsername || botUsername;
-              botDisplayName = testResult.botDisplayName || botDisplayName;
-            }
-          }
-
-          await db.batch([
-            {
-              sql: `INSERT INTO tenant_messenger_bots(tenant_id,channel,bot_token_enc,token_hint,bot_username,bot_display_name,default_target,rubika_api_base,status,last_tested_at,last_test_ok,last_error,updated_by,created_at,updated_at)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-                ON CONFLICT(tenant_id,channel) DO UPDATE SET
-                  bot_token_enc=excluded.bot_token_enc,
-                  token_hint=excluded.token_hint,
-                  bot_username=excluded.bot_username,
-                  bot_display_name=excluded.bot_display_name,
-                  default_target=excluded.default_target,
-                  rubika_api_base=excluded.rubika_api_base,
-                  status=excluded.status,
-                  last_tested_at=excluded.last_tested_at,
-                  last_test_ok=excluded.last_test_ok,
-                  last_error=excluded.last_error,
-                  updated_by=excluded.updated_by,
-                  updated_at=excluded.updated_at`,
-              params: [ctx.tenant.id, channel, tokenEnc, tokenHint, botUsername, botDisplayName, defaultTarget,
-                channel === 'rubika' ? rubikaApiBase : null, status, lastTestedAt, lastTestOk, lastError,
-                ctx.session.user_id, existing?.created_at || now, now]
-            },
-            await audit(meta, ctx, 'sales.bot_save', 'tenant_messenger_bots', channel,
-              existing ? { status: existing.status, tokenHint: existing.token_hint } : null,
-              { channel, status, tokenHint, botUsername, defaultTarget, lastTestOk: Boolean(lastTestOk) })
-          ]);
-
-          const saved = await db.first('SELECT * FROM tenant_messenger_bots WHERE tenant_id=? AND channel=?', [ctx.tenant.id, channel]);
-          const message = testResult
-            ? (testResult.ok
-                ? `ربات ${chFa} (${botUsername || botDisplayName || tokenHint}) ذخیره و اتصال زنده تأیید شد`
-                : `توکن ربات ${chFa} ذخیره شد اما تست اتصال ناموفق بود: ${testResult.error}`)
-            : `تنظیمات ربات ${chFa} ذخیره شد`;
-          return json({ ok: true, bot: publicBot(channel, saved), testResult, message });
-        }
-
-        if (req.method === 'POST' && isTestRoute) {
-          const body = await readJson(req);
-          requireObject(body, ['sendTestMessage', 'target']);
-          const existing = await db.first('SELECT * FROM tenant_messenger_bots WHERE tenant_id=? AND channel=?', [ctx.tenant.id, channel]);
-          if (!existing) err(404, 'not_found', `ابتدا توکن ربات ${chFa} را ثبت کنید`);
-          const token = await cipher.decrypt(existing.bot_token_enc);
-          const rubikaApiBase = existing.rubika_api_base || DEFAULT_RUBIKA_API_BASE;
-          const meRes = await testBotConnection({ channel, token, rubikaApiBase, fetchFn });
-
-          let messageSent = false;
-          let sendErr = null;
-          let finalOk = meRes.ok;
-          let finalErr = meRes.ok ? null : meRes.error;
-
-          if (meRes.ok && body.sendTestMessage) {
-            const { profile } = await getSettings(ctx.tenant);
-            const fallbackTarget = channel === 'telegram' ? profile.telegramChannel : profile.rubikaChannel;
-            const target = optionalText(body.target, 120, 'مقصد تست') || existing.default_target || fallbackTarget;
-            if (!target) err(400, 'validation', `برای ارسال پیام تست، مقصد (کانال یا شناسه ${chFa}) را وارد کنید`);
-            const testText = `✅ تست اتصال زنده انبارفی\nکسب‌وکار: ${profile.brandName || profile.businessName}\nکانال: ${chFa}\nاتصال ربات آماده ارسال فاکتور است.`;
-            const sRes = await sendBotMessage({ channel, token, target, text: testText, rubikaApiBase, fetchFn });
-            messageSent = sRes.ok;
-            sendErr = sRes.ok ? null : sRes.error;
-            if (!sRes.ok) { finalOk = false; finalErr = sRes.error; }
-          }
-
-          await db.batch([
-            {
-              sql: 'UPDATE tenant_messenger_bots SET bot_username=?,bot_display_name=?,status=?,last_tested_at=?,last_test_ok=?,last_error=?,updated_by=?,updated_at=? WHERE tenant_id=? AND channel=?',
-              params: [meRes.botUsername || existing.bot_username, meRes.botDisplayName || existing.bot_display_name,
-                finalOk ? 'verified' : 'error', now, finalOk ? 1 : 0, finalErr, ctx.session.user_id, now, ctx.tenant.id, channel]
-            },
-            await audit(meta, ctx, 'sales.bot_test', 'tenant_messenger_bots', channel, null,
-              { channel, verified: meRes.ok, messageSent, error: finalErr })
-          ]);
-          const updated = await db.first('SELECT * FROM tenant_messenger_bots WHERE tenant_id=? AND channel=?', [ctx.tenant.id, channel]);
-          const message = !meRes.ok
-            ? `تست اتصال ربات ${chFa} ناموفق بود: ${meRes.error}`
-            : (body.sendTestMessage
-                ? (messageSent ? `پیام تست با موفقیت در ${chFa} ارسال شد` : `ربات متصل است اما ارسال پیام تست ناموفق بود: ${sendErr}`)
-                : `اتصال زنده ربات ${chFa} (${updated.bot_username || updated.bot_display_name || ''}) برقرار است`);
-          return json({ ok: true, verified: meRes.ok, messageSent, bot: publicBot(channel, updated), error: finalErr, message });
-        }
-
-        if (req.method === 'POST' && isDisconnectRoute) {
-          const existing = await db.first('SELECT * FROM tenant_messenger_bots WHERE tenant_id=? AND channel=?', [ctx.tenant.id, channel]);
-          if (!existing) err(404, 'not_found', `ربات ${chFa} ثبت نشده است`);
-          await db.batch([
-            { sql: 'DELETE FROM tenant_messenger_bots WHERE tenant_id=? AND channel=?', params: [ctx.tenant.id, channel] },
-            await audit(meta, ctx, 'sales.bot_delete', 'tenant_messenger_bots', channel, { tokenHint: existing.token_hint }, null)
-          ]);
-          return json({ ok: true, bot: publicBot(channel, null), message: `اتصال ربات ${chFa} حذف شد` });
-        }
-      }
-
-      // ---- delivery queue (queued or live send via connected Telegram/Rubika bot) ----
-      if (req.method === 'GET' && path === '/api/sales/deliveries') {
-        const [rows, bots] = await Promise.all([
-          db.all('SELECT * FROM delivery_queue WHERE tenant_id=? ORDER BY created_at DESC LIMIT 100', [ctx.tenant.id]),
-          getTenantBots(ctx.tenant.id)
-        ]);
-        return json({ ok: true, items: rows.map(r => ({ id: r.id, kind: r.kind, channel: r.channel, target: r.target,
-          referenceType: r.reference_type, referenceId: r.reference_id, payloadText: r.payload_text,
-          status: r.status, error: r.error, createdAt: r.created_at, updatedAt: r.updated_at })),
-          liveSending: bots.liveSending,
-          bots: bots.public,
-          note: bots.liveSending
-            ? 'ارسال زنده از طریق ربات متصل‌شده فعال است و می‌توانید هر پیام صف را با یک کلیک ارسال کنید'
-            : 'برای ارسال زنده، ابتدا از ویزارد اتصال ربات توکن تلگرام یا روبیکا را ثبت و تست کنید' });
-      }
-      if (req.method === 'POST' && path === '/api/sales/deliveries') {
-        const body = await readJson(req);
-        requireObject(body, ['kind','channel','target','referenceType','referenceId','payloadText','sendNow']);
-        if (!['invoice', 'daily_report'].includes(body.kind)) err(400, 'validation', 'نوع ارسال معتبر نیست');
-        if (!['telegram', 'rubika'].includes(body.channel)) err(400, 'validation', 'کانال ارسال معتبر نیست');
-        const target = cleanText(body.target, 2, 120, 'مقصد ارسال');
-        const payloadText = cleanText(body.payloadText, 1, 4000, 'متن ارسال');
-        const id = uuid();
-        await db.batch([{ sql: `INSERT INTO delivery_queue(tenant_id,id,kind,channel,target,reference_type,reference_id,payload_text,status,version,created_by,created_at,updated_at)
-          VALUES (?,?,?,?,?,?,?,?,'queued',1,?,?,?)`, params: [ctx.tenant.id, id, body.kind, body.channel, target,
-          optionalText(body.referenceType, 60, 'نوع مرجع'), optionalText(body.referenceId, 80, 'شناسه مرجع'),
-          payloadText, ctx.session.user_id, now, now] },
-          await audit(meta, ctx, 'sales.delivery_queue', 'delivery_queue', id, null,
-            { kind: body.kind, channel: body.channel, target, status: 'queued', sendNow: Boolean(body.sendNow) })]);
-        if (body.sendNow) {
-          const row = await db.first('SELECT * FROM delivery_queue WHERE tenant_id=? AND id=?', [ctx.tenant.id, id]);
-          const resSend = await dispatchDeliveryRow(row);
-          const chFa = body.channel === 'telegram' ? 'تلگرام' : 'روبیکا';
-          return json({ ok: true, id, status: resSend.status, sent: resSend.sent, error: resSend.error || null,
-            message: resSend.sent
-              ? `پیام با موفقیت از طریق ربات ${chFa} ارسال شد`
-              : (resSend.error || `ارسال زنده در ${chFa} ناموفق بود و در صف نگهداری شد`) }, 201);
-        }
-        return json({ ok: true, id, status: 'queued', sent: false,
-          message: 'درخواست ارسال در صف ثبت شد؛ هر زمان می‌توانید از بخش ارسال‌ها آن را زنده بفرستید' }, 201);
-      }
-      const deliverySendMatch = path.match(/^\/api\/sales\/deliveries\/([^/]+)\/send$/);
-      if (req.method === 'POST' && deliverySendMatch) {
-        const id = deliverySendMatch[1];
-        const row = await db.first('SELECT * FROM delivery_queue WHERE tenant_id=? AND id=?', [ctx.tenant.id, id]);
-        if (!row) err(404, 'not_found', 'آیتم صف ارسال پیدا نشد');
-        if (row.status === 'sent') err(409, 'already_sent', 'این پیام قبلاً با موفقیت ارسال شده است');
-        const resSend = await dispatchDeliveryRow(row);
-        const updated = await db.first('SELECT * FROM delivery_queue WHERE tenant_id=? AND id=?', [ctx.tenant.id, id]);
-        const chFa = row.channel === 'telegram' ? 'تلگرام' : 'روبیکا';
-        return json({
-          ok: true,
-          item: { id: updated.id, kind: updated.kind, channel: updated.channel, target: updated.target,
-            referenceType: updated.reference_type, referenceId: updated.reference_id, payloadText: updated.payload_text,
-            status: updated.status, error: updated.error, createdAt: updated.created_at, updatedAt: updated.updated_at },
-          status: resSend.status,
-          sent: resSend.sent,
-          error: resSend.error || null,
-          message: resSend.sent
-            ? `پیام با موفقیت به ${chFa} ارسال شد`
-            : (resSend.error || `ارسال پیام در ${chFa} ناموفق بود`)
-        });
-      }
-
-      // ---- Phase 4: Daily report preview & manual live dispatch ----
       if (req.method === 'GET' && path === '/api/sales/reports/daily') {
         const dateParam = optionalText(url.searchParams.get('date'), 20, 'تاریخ گزارش');
         const dateIso = dateParam ? parseDate(dateParam, 'تاریخ گزارش', true) : tehranNowParts().dateIso;
-        const [report, bots] = await Promise.all([
-          buildDailyReport(ctx.tenant, dateIso),
-          getTenantBots(ctx.tenant.id)
-        ]);
-        return json({ ok: true, ...report, bots: bots.public, liveSending: bots.liveSending });
-      }
-      if (req.method === 'POST' && path === '/api/sales/reports/daily/send') {
-        const body = await readJson(req);
-        requireObject(body, ['channel', 'target', 'date', 'sendNow']);
-        const reqCh = body.channel || 'all';
-        if (!['telegram', 'rubika', 'all'].includes(reqCh)) err(400, 'validation', 'کانال ارسال معتبر نیست');
-        const dateIso = body.date ? parseDate(body.date, 'تاریخ گزارش', true) : tehranNowParts().dateIso;
-        const sendNow = body.sendNow !== false;
-        const [report, bots, settingsObj] = await Promise.all([
-          buildDailyReport(ctx.tenant, dateIso),
-          getTenantBots(ctx.tenant.id),
-          getSettings(ctx.tenant)
-        ]);
-        const profile = settingsObj.profile;
-
-        let channels = reqCh === 'all'
-          ? ['telegram', 'rubika'].filter(ch => bots.raw[ch])
-          : [reqCh];
-        if (!channels.length) {
-          err(400, 'not_configured', 'هیچ ربات تلگرام یا روبیکایی متصل نیست؛ ابتدا از بخش ارسال‌ها ویزارد ربات را تنظیم کنید');
-        }
-
-        const outcomes = [];
-        for (const ch of channels) {
-          const chFa = ch === 'telegram' ? 'تلگرام' : 'روبیکا';
-          const botRow = bots.raw[ch];
-          const fallbackTarget = ch === 'telegram' ? profile.telegramChannel : profile.rubikaChannel;
-          const target = (reqCh !== 'all' && body.target ? optionalText(body.target, 120, 'مقصد ارسال') : null)
-            || botRow?.default_target || fallbackTarget;
-          if (!target) {
-            if (reqCh !== 'all') err(400, 'validation', `مقصد پیش‌فرض ${chFa} مشخص نشده است`);
-            outcomes.push({ channel: ch, status: 'failed', sent: false, error: `مقصد پیش‌فرض ${chFa} تنظیم نشده است` });
-            continue;
-          }
-          const id = uuid();
-          await db.batch([
-            {
-              sql: `INSERT INTO delivery_queue(tenant_id,id,kind,channel,target,reference_type,reference_id,payload_text,status,version,created_by,created_at,updated_at)
-                VALUES (?,?,?,?,?,?,?,?,'queued',1,?,?,?)`,
-              params: [ctx.tenant.id, id, 'daily_report', ch, target, 'daily_report', dateIso, report.text, ctx.session.user_id, now, now]
-            },
-            await audit(meta, ctx, 'sales.delivery_queue', 'delivery_queue', id, null,
-              { kind: 'daily_report', channel: ch, target, dateIso, sendNow })
-          ]);
-          if (sendNow) {
-            const row = await db.first('SELECT * FROM delivery_queue WHERE tenant_id=? AND id=?', [ctx.tenant.id, id]);
-            const resSend = await dispatchDeliveryRow(row);
-            outcomes.push({ channel: ch, id, target, ...resSend });
-          } else {
-            outcomes.push({ channel: ch, id, target, status: 'queued', sent: false, error: null });
-          }
-        }
-
-        const sentCount = outcomes.filter(x => x.sent).length;
-        const firstErr = outcomes.find(x => x.error)?.error || null;
-        const message = !sendNow
-          ? 'گزارش روزانه در صف ارسال ثبت شد'
-          : (sentCount > 0
-              ? `گزارش روزانه با موفقیت به ${faDigits(sentCount)} کانال ارسال شد`
-              : (firstErr || 'ارسال زنده گزارش روزانه ناموفق بود'));
-        return json({ ok: true, dateIso, outcomes, sentCount, message }, 201);
+        const report = await buildDailyReport(ctx.tenant, dateIso);
+        return json({ ok: true, ...report });
       }
 
       err(404, 'not_found', 'مسیر فروش و مشتری پیدا نشد');
@@ -2083,5 +1643,5 @@ export function createSales(deps) {
     return req.method === 'GET' ? execute() : withLock(`tenant:${ctx.tenant.id}`, execute);
   }
 
-  return { handle, tenantSummary, runScheduledDailyReports };
+  return { handle, tenantSummary };
 }

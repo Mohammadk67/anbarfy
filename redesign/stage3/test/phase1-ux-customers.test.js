@@ -14,8 +14,8 @@ test('phase 1: color-coded stock badges and customer messenger + walk-in UI exis
   assert.match(appCss, /\.stock-badge\.ok/);
   assert.match(appCss, /\.stock-badge\.warn/);
   assert.match(appCss, /\.stock-badge\.bad/);
-  assert.match(appJs, /name="telegramId"/);
-  assert.match(appJs, /name="rubikaId"/);
+  assert.doesNotMatch(appJs, /name="telegramId"/);
+  assert.doesNotMatch(appJs, /name="rubikaId"/);
   assert.match(appJs, /id="ensure-default-customer"/);
   assert.doesNotThrow(() => new Function(appJs));
 });

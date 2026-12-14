@@ -153,11 +153,7 @@ test('stage 5 admin management: real sales data, filters, settings and delivery 
   assert.equal(r.data.settings.hasLogo, true);
   assert.equal(r.data.settings.configured, true);
   assert.equal(r.data.settings.telegramChannel, null);
-
-  // Deliveries: nothing queued yet, reported honestly as empty.
-  r = await call(app, `/api/admin/tenants/${a.tenantId}/stage5?kind=deliveries`, { cookie: admin.cookie });
-  assert.deepEqual(r.data.deliveries.byStatus, []);
-  assert.deepEqual(r.data.deliveries.recent, []);
+
 
   // Tenant isolation: the other business sees only its own empty data.
   r = await call(app, `/api/admin/tenants/${b.tenantId}/stage5?kind=overview`, { cookie: admin.cookie });
