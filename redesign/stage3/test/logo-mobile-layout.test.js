@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { appJs, appCss, ASSET_VERSION } from '../src/ui.js';
 
 test('df18 logo & mobile layout: auto-resize <= 360px, .logo-preview bounded & global mobile overflow guards present', () => {
-  assert.equal(ASSET_VERSION, '20261215-jalali-logo-df18');
+  assert.equal(ASSET_VERSION, '20261215-phase2-invoice-df20');
   assert.doesNotThrow(() => new Function(appJs));
 
   // Global responsive image & flex/grid min-width guards prevent mobile horizontal scroll

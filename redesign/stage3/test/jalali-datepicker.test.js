@@ -13,7 +13,7 @@ function loadJalaliHelpers() {
 }
 
 test('df18 UI bundle: zero native type="date" inputs left, all 15 date fields use Jalali picker', () => {
-  assert.equal(ASSET_VERSION, '20261215-jalali-logo-df18');
+  assert.equal(ASSET_VERSION, '20261215-phase2-invoice-df20');
   assert.doesNotThrow(() => new Function(appJs));
   assert.equal((appJs.match(/type=["']date["']/gi) || []).length, 0, 'No native Gregorian type="date" input may remain');
   const jdateCount = (appJs.match(/data-jdate="1"/g) || []).length;
